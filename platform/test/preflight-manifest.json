@@ -939,10 +939,10 @@
       "lane": "parallel"
     },
     {
-      "id": "ci-runner-policy",
+      "id": "ci-workflow-policy",
       "cmd": [
         "node",
-        "platform/test/run-ci-runner-policy.js"
+        "platform/test/run-ci-workflow-policy.js"
       ],
       "lane": "parallel"
     },
