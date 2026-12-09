@@ -65,13 +65,13 @@ function candidateErrors(source) {
   const body = jobBody(source, "preflight");
   const errors = [];
   if (!body) return ["missing preflight job"];
-  const hasLinuxLeg = /- platform: linux\s*\n\s*runner: sauce\b/.test(body);
-  const hasMacosLeg = /- platform: macos\s*\n\s*runner: \[self-hosted, macOS, ARM64\]/.test(body);
+  const hasLinuxLeg = /- platform: linux\s*\n\s*runner: ubuntu-latest\s*\n/.test(body);
+  const hasMacosLeg = /- platform: macos\s*\n\s*runner: macos-latest\s*\n/.test(body);
   if (!hasLinuxLeg || !hasMacosLeg) {
-    errors.push("required linux/macOS self-hosted matrix changed");
+    errors.push("required linux/macOS GitHub-hosted matrix changed");
   }
-  if (/\b(?:ubuntu|macos|windows)-latest\b/.test(body)) {
-    errors.push("required preflight still targets a GitHub-hosted runner");
+  if (/self-hosted/.test(body)) {
+    errors.push("required preflight targets a self-hosted runner");
   }
   if (!body.includes("uses: actions/checkout@v4")) {
     errors.push("candidate source is not checked out");
@@ -129,7 +129,7 @@ function releasedFormulaEvidenceErrors(source) {
   if (!body.includes("continue-on-error: true")) {
     errors.push("released-formula evidence is not explicitly non-required");
   }
-  if (!body.includes("runs-on: [self-hosted, macOS, ARM64]")) {
+  if (!body.includes("runs-on: macos-latest")) {
     errors.push("released-formula evidence is not macOS-only");
   }
   if (!body.includes("brew install willfell/sauce/sauce")) {
@@ -275,14 +275,14 @@ if (candidateBaseline.length === 0 && releasedBaseline.length === 0) {
     "candidate bootstrap cannot leave the required macOS matrix arm"
   );
 
-  const hostedLinuxLeg = replaceOnce(
+  const selfHostedMacosLeg = replaceOnce(
     workflow,
-    "            runner: sauce",
-    "            runner: ubuntu-latest"
+    "            runner: macos-latest",
+    "            runner: [self-hosted, macOS, ARM64]"
   );
   check(
-    candidateErrors(hostedLinuxLeg).length > 0,
-    "required preflight matrix cannot drift the linux leg back onto a GitHub-hosted runner"
+    candidateErrors(selfHostedMacosLeg).length > 0,
+    "required preflight matrix cannot drift the macOS leg back onto a self-hosted runner"
   );
 
   const formulaInRequired = replaceOnce(

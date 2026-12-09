@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 "use strict";
 
-// CI runner policy: every job in every workflow runs on a self-hosted pool, so
-// this public repo never spends a GitHub-hosted (or billed larger-runner)
-// minute, and a wedged self-hosted job cannot hold a pool for the 6h default.
+// CI runner policy: every job in every workflow runs on a standard
+// GitHub-hosted runner. This repo is public, so standard runners cost nothing;
+// larger runners (`*-large`, `*-xlarge`, custom labels) are billed even for
+// public repos, and self-hosted labels would put CI back on the Mac mini. Both
+// are refused: a job must name one of the standard labels in ALLOWED_LABELS.
+// A bounded timeout keeps a wedged job from running for the 6h default.
 //
-// The audit is per job, not per file. A file-level scan passed a workflow whose
-// reusable-workflow job had lost its `with: runner:` — that job then runs on the
-// callee's default (`ubuntu-latest` for wac.lab.actions' actionlint), and the
-// callee's own runner-policy step is skipped in exactly that case. Per-job
-// resolution closes that hole; the mutation fixtures at the bottom prove each
-// rule still bites.
+// The audit is per job, not per file. A reusable-workflow job's runner is the
+// callee's: wac.lab.actions' actionlint defaults to `ubuntu-latest`, so omitting
+// `with: runner:` is fine, and passing one must name an allowed label. Calling
+// any other reusable workflow is a finding, since its runner is invisible from
+// here. The mutation fixtures at the bottom prove each rule still bites.
 //
 // Regex rather than a YAML parser -- harnesses are zero-dependency. The parser
 // assumes the two-space indentation every workflow here uses; a job it cannot
@@ -22,20 +24,31 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "../..");
 const WORKFLOW_DIR = path.join(ROOT, ".github/workflows");
 
-const GITHUB_HOSTED = /^(?:ubuntu|macos|windows)-/i;
-const ALLOWED_LABELS = new Set(["sauce", "self-hosted", "macOS", "ARM64"]);
-const RAW_HOSTED = /(ubuntu|macos|windows)-(latest|\d)/i;
+// Standard GitHub-hosted labels: free in a public repo. Anything else (a
+// self-hosted label, a larger-runner label, a runner group) is a finding.
+const ALLOWED_LABELS = new Set([
+  "ubuntu-latest",
+  "ubuntu-24.04",
+  "ubuntu-22.04",
+  "ubuntu-24.04-arm",
+  "ubuntu-22.04-arm",
+  "macos-latest",
+  "macos-15",
+  "macos-14",
+]);
+const RAW_SELF_HOSTED = /(^|[\s\[,'"])self-hosted([\s\],'"]|$)/;
 const MAX_TIMEOUT_MINUTES = 60;
 
-// Reusable workflows whose `runs-on` is known to be `${{ inputs.runner }}`.
-// Calling anything else is a finding: its runner is invisible from here.
+// Reusable workflows whose `runs-on` is known to be `${{ inputs.runner }}`
+// with an `ubuntu-latest` default. Calling anything else is a finding: its
+// runner is invisible from here.
 const REUSABLE_WITH_RUNNER_INPUT = new Set([
   "willfell/wac.lab.actions/.github/workflows/actionlint.yml",
 ]);
 
-// Triggers that run with base-repo privileges on fork-supplied input. On a
-// persistent self-hosted runner in a public repo they bypass the fork-PR
-// approval gate that is the runner's only protection.
+// Triggers that run with base-repo privileges (secrets, a write token) on
+// fork-supplied input in this public repo, bypassing the fork-PR approval
+// gate.
 const FORBIDDEN_TRIGGERS = /(^|[\s\[,])(pull_request_target|workflow_run)\s*(:|,|\]|$)/;
 
 let passed = 0;
@@ -174,7 +187,7 @@ function resolveRunsOn(job) {
 }
 
 function badLabels(labels) {
-  return labels.filter((label) => GITHUB_HOSTED.test(label) || !ALLOWED_LABELS.has(label));
+  return labels.filter((label) => !ALLOWED_LABELS.has(label));
 }
 
 function auditWorkflow(source) {
@@ -185,7 +198,7 @@ function auditWorkflow(source) {
     .split("\n")
     .forEach((line, index) => {
       const code = stripComment(line);
-      if (RAW_HOSTED.test(code)) add("raw-hosted-token", index + 1, code.trim());
+      if (RAW_SELF_HOSTED.test(code)) add("raw-self-hosted-token", index + 1, code.trim());
       if (FORBIDDEN_TRIGGERS.test(code)) add("forbidden-trigger", index + 1, code.trim());
     });
 
@@ -202,13 +215,10 @@ function auditWorkflow(source) {
     if (job.uses) {
       const target = String(job.uses.value).replace(/@.*$/, "");
       if (!REUSABLE_WITH_RUNNER_INPUT.has(target)) {
-        add("unknown-reusable", job.uses.line, `${where} calls ${job.uses.value}, whose runner is not known to be self-hosted`);
+        add("unknown-reusable", job.uses.line, `${where} calls ${job.uses.value}, whose runner is not known`);
         continue;
       }
-      if (!job.runner) {
-        add("reusable-missing-runner", job.uses.line, `${where} calls ${target} without with.runner, so it falls back to the callee's GitHub-hosted default`);
-        continue;
-      }
+      if (!job.runner) continue; // callee default: ubuntu-latest
       const bad = badLabels(job.runner.values || []);
       if (bad.length || !(job.runner.values || []).length) {
         add("reusable-bad-runner", job.runner.line, `${where} passes runner ${JSON.stringify(job.runner.values)}`);
@@ -221,7 +231,7 @@ function auditWorkflow(source) {
       add("unresolvable-runs-on", job.runsOn.line, `${where}: ${resolved.error}`);
     } else {
       const bad = badLabels(resolved.labels);
-      if (bad.length) add("hosted-or-unknown-label", job.runsOn.line, `${where} targets ${bad.join(", ")}`);
+      if (bad.length) add("non-standard-label", job.runsOn.line, `${where} targets ${bad.join(", ")}`);
     }
 
     if (!job.timeout) {
@@ -236,7 +246,7 @@ function auditWorkflow(source) {
   return { jobs, findings };
 }
 
-console.log("\n--- CI runner policy: every job on a self-hosted pool ---");
+console.log("\n--- CI runner policy: every job on a standard GitHub-hosted runner ---");
 
 const files = workflowFiles();
 check(files.length > 0, "workflow directory is non-empty", WORKFLOW_DIR);
@@ -249,7 +259,7 @@ for (const file of files) {
   check(jobs.length > 0, `${file} declares at least one job`);
   check(
     findings.length === 0,
-    `${file}: all ${jobs.length} job(s) resolve to self-hosted pools with bounded timeouts`,
+    `${file}: all ${jobs.length} job(s) resolve to standard GitHub-hosted runners with bounded timeouts`,
     findings.map((f) => `line ${f.line} [${f.rule}] ${f.detail}`).join("; ")
   );
 }
@@ -269,21 +279,18 @@ jobs:
       matrix:
         include:
           - platform: linux
-            runner: sauce
+            runner: ubuntu-latest
           - platform: macos
-            runner: [self-hosted, macOS, ARM64]
+            runner: macos-latest
     runs-on: \${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - run: echo ok
   lint:
     uses: willfell/wac.lab.actions/.github/workflows/actionlint.yml@v1.10.5
-    with:
-      runner: sauce
   mac:
     runs-on:
-      - self-hosted
-      - macOS
+      - macos-15
     timeout-minutes: 10
     steps:
       - run: echo ok
@@ -297,24 +304,25 @@ check(
 );
 
 const MUTATIONS = [
-  ["reusable call drops with.runner", "reusable-missing-runner", (s) => s.replace("    with:\n      runner: sauce\n", "")],
-  ["reusable call passes a hosted runner", "reusable-bad-runner", (s) => s.replace("    with:\n      runner: sauce\n", "    with:\n      runner: ubuntu-latest\n")],
+  ["reusable call passes a self-hosted runner", "reusable-bad-runner", (s) => s.replace("actionlint.yml@v1.10.5\n", "actionlint.yml@v1.10.5\n    with:\n      runner: sauce\n")],
+  ["reusable call passes a larger runner", "reusable-bad-runner", (s) => s.replace("actionlint.yml@v1.10.5\n", "actionlint.yml@v1.10.5\n    with:\n      runner: ubuntu-latest-8-cores\n")],
   ["unknown reusable workflow", "unknown-reusable", (s) => s.replace("willfell/wac.lab.actions/.github/workflows/actionlint.yml", "someone/else/.github/workflows/x.yml")],
-  ["include-form matrix runner is hosted", "hosted-or-unknown-label", (s) => s.replace("            runner: sauce\n", "            runner: ubuntu-24.04-arm\n")],
-  ["larger hosted runner label", "hosted-or-unknown-label", (s) => s.replace("      - macOS\n", "      - macos-latest-xlarge\n")],
-  ["unknown label", "hosted-or-unknown-label", (s) => s.replace("      - macOS\n", "      - gpu\n")],
+  ["include-form matrix runner is self-hosted pool", "non-standard-label", (s) => s.replace("            runner: ubuntu-latest\n", "            runner: sauce\n")],
+  ["larger hosted runner label", "non-standard-label", (s) => s.replace("      - macos-15\n", "      - macos-latest-xlarge\n")],
+  ["unknown label", "non-standard-label", (s) => s.replace("      - macos-15\n", "      - gpu\n")],
+  ["self-hosted label", "raw-self-hosted-token", (s) => s.replace("      - macos-15\n", "      - self-hosted\n      - macOS\n")],
   ["runs-on from vars", "unresolvable-runs-on", (s) => s.replace("\${{ matrix.runner }}", "\${{ vars.RUNNER }}")],
-  ["runs-on with a hosted fallback", "unresolvable-runs-on", (s) => s.replace("\${{ matrix.runner }}", "\${{ matrix.runner || 'sauce' }}")],
-  ["runs-on mapping form", "unresolvable-runs-on", (s) => s.replace("    runs-on:\n      - self-hosted\n      - macOS\n", "    runs-on:\n      group: big\n")],
+  ["runs-on with a fallback", "unresolvable-runs-on", (s) => s.replace("\${{ matrix.runner }}", "\${{ matrix.runner || 'ubuntu-latest' }}")],
+  ["runs-on mapping form", "unresolvable-runs-on", (s) => s.replace("    runs-on:\n      - macos-15\n", "    runs-on:\n      group: big\n")],
   ["matrix key missing", "unresolvable-runs-on", (s) => s.replace("\${{ matrix.runner }}", "\${{ matrix.os }}")],
-  ["job with neither runs-on nor uses", "runs-on-xor-uses", (s) => s.replace("    runs-on:\n      - self-hosted\n      - macOS\n", "")],
+  ["job with neither runs-on nor uses", "runs-on-xor-uses", (s) => s.replace("    runs-on:\n      - macos-15\n", "")],
   ["missing timeout", "missing-timeout", (s) => s.replace("    timeout-minutes: 10\n", "")],
   ["unbounded timeout", "bad-timeout", (s) => s.replace("timeout-minutes: 10", "timeout-minutes: 360")],
   ["expression timeout", "bad-timeout", (s) => s.replace("timeout-minutes: 10", "timeout-minutes: \${{ inputs.t }}")],
   ["pull_request_target trigger", "forbidden-trigger", (s) => s.replace("  pull_request:\n", "  pull_request_target:\n")],
   ["workflow_run trigger", "forbidden-trigger", (s) => s.replace("  push:\n", "  workflow_run:\n")],
   ["flow-list pull_request_target", "forbidden-trigger", (s) => s.replace("on:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n", "on: [push, pull_request_target]\n")],
-  ["hosted token hidden in an os matrix", "raw-hosted-token", (s) => s.replace("          - platform: linux\n", "          - platform: linux\n            os: windows-2022\n")],
+  ["self-hosted hidden in an os matrix", "raw-self-hosted-token", (s) => s.replace("          - platform: linux\n", "          - platform: linux\n            os: [self-hosted, linux]\n")],
 ];
 
 if (baseline.findings.length !== 0) {

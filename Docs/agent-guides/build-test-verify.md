@@ -134,7 +134,7 @@ Direct-push to `origin/main` remains possible (admin override) but the preferred
 
 1. Branch off `origin/main`: `git switch -c cycle/v0.X.Y-<topic>` (or use a worktree under `.worktrees/`).
 2. Cycle stages commit normally; push to the branch instead of main: `git push -u origin cycle/v0.X.Y-<topic>`.
-3. Open a PR (`gh pr create`). The existing `.github/workflows/ci.yml` triggers on `pull_request: branches: [main]` and runs `npm run release:preflight` on both self-hosted pools (`preflight (linux)` + `preflight (macos)`). The harness `platform/test/run-seed-migrations.js` runs as part of that chain.
+3. Open a PR (`gh pr create`). The existing `.github/workflows/ci.yml` triggers on `pull_request: branches: [main]` and runs `npm run release:preflight` on GitHub-hosted Linux and macOS (`preflight (linux)` + `preflight (macos)`). The harness `platform/test/run-seed-migrations.js` runs as part of that chain.
 4. CI red → merge blocked (once branch protection is on; see below).
 5. Merge to main via the PR.
 6. On merge to `main`, the **release pipeline takes over automatically** — it bumps every version record, opens + auto-merges the release PR, tags `v<X.Y.Z>`, and ships to brew (§ Release workflow). You do **not** bump / tag by hand. The seed vault is **not** auto-rebaselined — that's a manual, reviewed action (§ Seed-vault rebaseline).
@@ -167,90 +167,28 @@ gh api -X PUT repos/wacwini/sauce/branches/main/protection \
 
 **Done** — the rule now requires exactly `preflight (linux)` + `preflight (macos)`, strict, confirmed against the live API. The old `preflight (macos-latest)` / `preflight (ubuntu-latest)` contexts are gone. The auto-merge release pipeline relies on it (required checks gate the release PR's auto-merge) plus the repo's "Allow auto-merge" setting (also ON).
 
-### Self-hosted runner pools
+### GitHub-hosted runners
 
-Every job in this repo runs on the Mac mini. Nothing runs on GitHub-hosted runners:
+Every job in this repo runs on a **standard GitHub-hosted runner**. The repo is public, so standard runners cost nothing and have no minute quota; larger runners (`*-large`, `*-xlarge`, custom labels) are billed even for public repos and are refused.
 
-| Workflow | Job | Pool |
+| Workflow | Job | Runner |
 | --- | --- | --- |
-| `ci.yml` | `preflight (linux)` | A — `sauce` |
-| `ci.yml` | `preflight (macos)` | B — `[self-hosted, macOS, ARM64]` |
-| `ci.yml` | `pr-title-bump` | A |
-| `ci.yml` | `released-formula-smoke` | B |
-| `codeql.yml` | `analyze` | B |
-| `release.yml` | `prepare-release` | A |
-| `release.yml` | `tag-and-ship` | A |
-| `ci.yml` | `lint / actionlint` (reusable, `with: runner: sauce`) | A |
+| `ci.yml` | `preflight (linux)` | `ubuntu-latest` |
+| `ci.yml` | `preflight (macos)` | `macos-latest` (Apple silicon) |
+| `ci.yml` | `pr-title-bump` | `ubuntu-latest` |
+| `ci.yml` | `released-formula-smoke` | `macos-latest` |
+| `ci.yml` | `lint / actionlint` (reusable, no `with: runner:`, so the callee's `ubuntu-latest` default) | `ubuntu-latest` |
+| `codeql.yml` | `analyze` | `ubuntu-latest` |
+| `release.yml` | `prepare-release` | `ubuntu-latest` |
+| `release.yml` | `tag-and-ship` | `ubuntu-latest` |
 
-`platform/test/run-ci-runner-policy.js` (preflight step `ci-runner-policy`) enforces this **per job**: every `runs-on` must resolve statically to the allowed self-hosted labels (a bare `${{ matrix.X }}` resolves; `vars`/`inputs`/fallback expressions and `group:` mappings are refused), every reusable-workflow call must be an allowlisted callee that is passed `with: runner:`, every `runs-on` job must set `timeout-minutes` in 1..60, and no workflow may trigger on `pull_request_target` or `workflow_run`. Its mutation fixtures prove each rule still fires. The reusable-call rule exists because dropping `with: runner:` silently falls back to the callee's `ubuntu-latest` default — and the callee's own runner-policy step skips itself in exactly that case. Adding a new pool label or reusable workflow means extending `ALLOWED_LABELS` / `REUSABLE_WITH_RUNNER_INPUT` in that harness.
+`platform/test/run-ci-runner-policy.js` (preflight step `ci-runner-policy`) enforces this **per job**: every `runs-on` must resolve statically to a label in its `ALLOWED_LABELS` set of standard hosted labels (a bare `${{ matrix.X }}` resolves; `vars`/`inputs`/fallback expressions and `group:` mappings are refused), a literal `self-hosted` anywhere in a workflow is a finding, every reusable-workflow call must be an allowlisted callee whose default is `ubuntu-latest` and, if it passes `with: runner:`, must pass an allowed label, every `runs-on` job must set `timeout-minutes` in 1..60, and no workflow may trigger on `pull_request_target` or `workflow_run` (both run fork-supplied input with base-repo secrets). Its mutation fixtures prove each rule still fires. Adding a new label or reusable workflow means extending `ALLOWED_LABELS` / `REUSABLE_WITH_RUNNER_INPUT` in that harness.
 
-One job type is outside the workflow files and still runs GitHub-hosted: **Dependabot security updates** (`dynamic/dependabot/dependabot-updates`, `ubuntu-latest`). They are free because the repo is public; moving them requires the repo's "Dependabot on self-hosted runners" setting plus a Linux runner labelled `dependabot` with Docker, which Pool A deliberately lacks.
+Chrome comes preinstalled on both `ubuntu-latest` and `macos-latest`, which the three DevTools-geometry harnesses need (landmine #35). `gh` is preinstalled too, so the release jobs call it without installing it.
 
-CodeQL is on Pool B by necessity, not preference: GitHub publishes no linux-arm64 CodeQL bundle (`codeql-bundle-v2.26.2` ships `linux64` / `osx64` / `win64` only), and the Colima VM registers `qemu-x86_64` binfmt rather than Rosetta, so emulating it would be the slow path. Everything touching Homebrew is on B for the same reason it needs macOS.
+The required checks are still `preflight (linux)` + `preflight (macos)`: the job names did not change when the runners did, so branch protection needs no edit.
 
-Two pools back `wacwini/sauce` CI, both fed by the runner GitHub App. Pool A registers through its `wacwini` installation (Kubernetes Secret `arc-wacwini-app`, which reuses the `arc-github-app` App ID and key). The source of truth for the App's credentials is 1Password, vault `Lab`, item `arc-github-app`, fields `app-id` / `installation-id` / `private-key` — read them with `op read "op://Lab/arc-github-app/private-key"` (swap the field name for the others). The `arc-github-app` Kubernetes Secret in namespace `arc-runners` is *materialized from* those references by the `lab` repo's `k8s/secrets/registry.yaml`; it is a derivative, not the source. Recover from 1Password rather than from the cluster — a machine rebuild is precisely the moment the cluster does not exist yet. Don't hardcode any of these values here: this file is public.
-
-**Pool A — `sauce` ARC scale set.** Linux runners, label `runs-on: sauce`. Declared as an Argo CD `Application` in the `lab` repo at `k8s/argocd-apps/arc-runner-sauce.yaml` (chart `gha-runner-scale-set` 0.14.2, `minRunners: 0`, `maxRunners: 3`, no `containerMode: dind` since nothing in sauce builds an image, runner image `localhost:30500/sauce-runner:2.336.0`, built from `ghcr.io/actions/actions-runner:2.336.0` with Chromium, `gh` and Node 20 baked in, resources `requests: cpu 1 / memory 2Gi`, `limits: cpu 4 / memory 8Gi`). Fully reconciled by Argo CD (`selfHeal`, `prune`) — a machine rebuild just needs the `lab` repo re-synced; no manual steps here.
-
-The image's Dockerfile lives in the `lab` repo at `host/sauce-runner/Dockerfile`, and `lab host image build` builds and pushes it. Bumping the runner version is a **three-file** change there — `RUNNER_VERSION` in `src/lab/host.py`, the `FROM` tag in the Dockerfile, and the `image:` tag in `arc-runner-sauce.yaml` — bound by a test, so missing one fails `lab`'s CI rather than silently shipping a mismatched pair. Rebuild after any bump; the image carries a hash of the Dockerfile it was built from, and `lab host doctor` compares the two.
-
-**Pool B — `sauce-macos` runner.** macOS runner on the Mac mini, labels `self-hosted`, `macOS`, `ARM64`, `sauce-macos`. A stock `actions/runner` installed as a LaunchAgent — outside Argo CD's reach, but **no longer hand-managed**: its plist is committed in the `lab` repo at `host/launchagents/`, and `lab host` installs and checks it.
-
-Reproduction after a machine rebuild:
-
-```bash
-mkdir -p ~/actions-runner-sauce && cd ~/actions-runner-sauce
-V=2.336.0   # must match RUNNER_VERSION in lab's src/lab/host.py
-curl -fsSL -O "https://github.com/actions/runner/releases/download/v${V}/actions-runner-osx-arm64-${V}.tar.gz"
-tar xzf "actions-runner-osx-arm64-${V}.tar.gz"
-lab host runner enroll
-```
-
-`lab host runner enroll` mints a registration token from the `arc-github-app` GitHub App via 1Password — no human `gh` session required — then runs `config.sh`, `svc.sh install`, restores the committed plist, and starts the service. Verify with `lab host doctor`, or directly:
-`gh api repos/wacwini/sauce/actions/runners --jq '.runners[] | {name, status, labels: [.labels[].name]}'`; expect `status: online`.
-
-**Do not run `./svc.sh install` by hand.** See *Surviving a reboot* — it silently drops `KeepAlive`, and `enroll` exists to make that unreachable.
-
-The workflows target `[self-hosted, macOS, ARM64]`, which GitHub assigns automatically from the platform — `sauce-macos` is an extra handle, not the thing being matched.
-
-**Why not ephemeral VMs.** Tartelet + Tart was the original design and was abandoned during implementation. Three defects, in ascending order of severity: it silently failed to store the GitHub App private key (no log line, and the one documented cause — a corrupt `Local Items` keychain — did not match this host); its SSH retry window is roughly 18 seconds, too tight for two macOS VMs booting against a host where Colima already holds 8 of 14 cores; and [tartelet#98](https://github.com/framna-dk/tartelet/issues/98) means a host screen lock locks the login Keychain, after which runner creation stops silently — Pool A keeps working, so CI goes half-alive rather than down. That last one is disqualifying for an unattended release train. The stock runner authenticates from a token file on disk, so none of the three apply. The tradeoff accepted in exchange is that this runner is persistent rather than ephemeral; the mitigation is the repo's fork-PR approval policy, set to `all_external_contributors`.
-
-### Surviving a reboot
-
-Both pools hang off **user LaunchAgents**, so neither starts until someone logs in. **FileVault is on**, which means macOS refuses automatic login — after any reboot or power loss, CI stays down until the Mac is unlocked at the pre-boot screen. That is the single biggest availability constraint on self-hosted CI here, and it is a deliberate trade: turning FileVault off would allow unattended recovery, on a host holding SSH keys, a cluster-admin kubeconfig, and the Obsidian vaults.
-
-Once the user session exists, recovery is automatic and needs no commands:
-
-| Agent | Plist | Effect |
-| --- | --- | --- |
-| Colima | `~/Library/LaunchAgents/com.willfell.colima-autostart.plist` | runs `colima start`; k3s, Argo CD and the ARC controller come back with the VM, then Pool A reconciles itself |
-| Runner | `~/Library/LaunchAgents/actions.runner.willfell-sauce.sauce-macos.plist` | starts the runner, with `KeepAlive` so a crash restarts it |
-
-**Both plists are now in git**, in the `lab` repo at `host/launchagents/`, committed byte-for-byte identical to what is installed. `lab host apply` installs them; `lab host doctor` fails if the machine drifts from the committed copy. They were the single biggest reproducibility risk here — the boot chain hung on two files that existed nowhere else.
-
-`colima start` is idempotent — if the VM is already up it logs `already running, ignoring` and exits, so the agent is safe to fire on every login.
-
-`KeepAlive` is **not** part of what `svc.sh` writes. `runsvc.sh` execs the runner and waits with no restart loop, so without it a crashed runner stays dead until someone notices — and **re-running `./svc.sh install` rewrites the plist and silently drops it**.
-
-It used to be re-added by hand after every runner upgrade. It no longer is: the key is in the committed plist, and `lab host runner enroll` restores that plist *between* `svc.sh install` and `svc.sh start`, which is the whole reason to use it instead of the raw commands. If you ever do run `svc.sh install` directly, re-run `lab host apply` afterwards — or `lab host doctor` will tell you the installed plist no longer matches git.
-
-Verify both pools after a reboot with one command:
-
-```bash
-lab host doctor
-```
-
-It checks both LaunchAgents (installed, loaded, matching git), the power settings, Colima's size, the runner image, Pool B's registration, the Argo apps, and reports FileVault state. Exit 0 means every link in the chain is intact. The underlying checks, if you want them individually:
-
-```bash
-colima status
-kubectl get autoscalingrunnerset sauce -n arc-runners
-gh api repos/wacwini/sauce/actions/runners --jq '.runners[] | {name, status}'
-```
-
-Expect Colima running, the `sauce` scale set present with `0`/`3`, and `sauce-macos` `online`. Pool A reports zero registered runners when idle — that is scale-to-zero, not a fault; pods appear per assigned job. If the scale set is missing after Colima returns, force a reconcile with `kubectl annotate application root -n argocd argocd.argoproj.io/refresh=hard --overwrite`.
-
-A **queued job that never starts** is the symptom to know: it looks identical whether the pool is dead or merely busy. Pool B is a *single* runner, so `preflight (macos)` and CodeQL serialise behind each other and a wait of a few minutes is normal. If it is longer than that, run `lab host doctor` — a dead pool shows up there, a busy one does not. Jobs sent to a dead pool sit in `queued` indefinitely rather than failing, so nothing will time out and tell you.
+**History.** Until December 2026, CI ran on two self-hosted pools on the Mac mini (an ARC scale set labelled `sauce` and a macOS LaunchAgent runner `sauce-macos`), which made CI unavailable whenever the mini was rebooted and locked behind FileVault. Their setup lives in the `lab` repo; `Docs/superpowers/specs/2026-08-11-self-hosted-runners-design.md` records the original design. Decommissioning them is a `lab` change, not a sauce one.
 
 ## Cycle-close artifacts
 

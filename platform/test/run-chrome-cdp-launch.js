@@ -135,7 +135,11 @@ async function captureCounted(executable, log, url, options) {
   const flaky = script('flaky-chrome.sh',
     'if [ "$LAUNCH_ATTEMPT" -le 1 ]; then sleep 30 & exec sleep 30; fi\n'
     + 'exec "$REAL_CHROME" "$@"');
-  const rescued = await captureCounted(flaky, flakyLog, pathToFileURL(page).href, { readyTimeoutMs: 1500 });
+  // The budget covers each attempt, so the real browser on the second launch
+  // gets it too. 1500ms failed on a cold GitHub-hosted macOS runner, where
+  // Chrome's first start is slower than that; the silent first attempt costs
+  // the full budget, so keep it well under the 60s default.
+  const rescued = await captureCounted(flaky, flakyLog, pathToFileURL(page).href, { readyTimeoutMs: 15000 });
   ok(`LAUNCH-7: a silent first launch followed by a working one still captures the page${rescued.failure ? ` (${rescued.failure.message})` : ''}`,
     !!rescued.captured && rescued.captured.marker && rescued.captured.marker.ready === 'true'
     && rescued.captured.screenshot.length > 1000);

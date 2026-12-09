@@ -105,7 +105,7 @@ const mutants = [
   ['never-cancel-running', swap(RELEASE, 'group: release-ship\n      cancel-in-progress: false', 'group: release-ship\n      cancel-in-progress: true'), CI],
   ['prepare-no-preflight', swap(RELEASE, '      - name: Read computed version', '      - name: Gate\n        run: npm run release:preflight\n      - name: Read computed version'), CI],
   ['ship-keeps-preflight', swap(RELEASE, '        run: npm run release:preflight\n      - name: Create + push annotated tag', '        run: true\n      - name: Create + push annotated tag'), CI],
-  ['no-push-to-main', `${RELEASE}\n  seed:\n    runs-on: sauce\n    steps:\n      - run: git push origin HEAD:main\n`, CI],
+  ['no-push-to-main', `${RELEASE}\n  seed:\n    runs-on: ubuntu-latest\n    steps:\n      - run: git push origin HEAD:main\n`, CI],
   ['pr-checks-cover-bumped-state', RELEASE, swap(CI, '  pull_request:\n    branches: [main]\n', '')],
 ];
 for (const [rule, releaseSrc, ciSrc] of mutants) {
