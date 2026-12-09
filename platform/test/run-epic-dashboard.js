@@ -150,6 +150,15 @@ function cdpPipe(child) {
   const pending = new Map();
   let nextId = 1;
   let buffer = '';
+  // Chrome dying, or being killed in renderGeometry's finally, resets these
+  // pipes. Unhandled, that ECONNRESET crashes the harness and hides the error
+  // that actually ended the render, so fail the pending commands instead.
+  const failPending = (error) => {
+    for (const { reject } of pending.values()) reject(new Error(`CDP pipe: ${error && error.message}`));
+    pending.clear();
+  };
+  input.on('error', failPending);
+  output.on('error', failPending);
   output.on('data', (chunk) => {
     buffer += chunk.toString('utf8');
     let boundary;
@@ -183,11 +192,16 @@ async function renderGeometry(chrome, profile, visualPath, viewportWidth) {
   ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
   let stderr = '';
   child.stderr.on('data', (chunk) => { stderr += chunk; });
+  child.stderr.on('error', () => {});
   const closed = new Promise((resolve) => child.once('close', resolve));
   try {
     const cdp = cdpPipe(child);
     const send = (method, params = {}, sessionId = undefined) => deadline(
-      cdp.command(method, params, sessionId), 10000, `CDP ${method}`,
+      // The readiness budget, not a fixed 10s: on a cold GitHub-hosted runner
+      // with the suite four wide, the first Target.createTarget can take longer
+      // than 10s, and exceeding the budget should mean Chrome is broken, never
+      // that the machine was busy.
+      cdp.command(method, params, sessionId), CHROME_READY_TIMEOUT_MS, `CDP ${method}`,
     );
     const target = await send('Target.createTarget', { url: 'about:blank' });
     const attached = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
