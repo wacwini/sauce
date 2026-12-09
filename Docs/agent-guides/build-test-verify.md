@@ -188,7 +188,7 @@ Chrome comes preinstalled on both `ubuntu-latest` and `macos-latest`, which the 
 
 The required checks are still `preflight (linux)` + `preflight (macos)`: the job names did not change when the runners did, so branch protection needs no edit.
 
-**History.** Until December 2026, CI ran on two self-hosted pools on the Mac mini (an ARC scale set labelled `sauce` and a macOS LaunchAgent runner `sauce-macos`), which made CI unavailable whenever the mini was rebooted and locked behind FileVault. Their setup lives in the `lab` repo; `Docs/superpowers/specs/2026-08-11-self-hosted-runners-design.md` records the original design. Decommissioning them is a `lab` change, not a sauce one.
+**History.** Until December 2026, CI ran on two self-hosted pools on the Mac mini (an ARC scale set labelled `sauce` and a macOS LaunchAgent runner `sauce-macos`), which made CI unavailable whenever the mini was rebooted and locked behind FileVault. Both are gone: wacwini/wac.lab#956 removed the `sauce-macos` runner and the `sauce-runner` image from lab's host declaration (the `sauce` ARC pool went on 2026-12-01). `Docs/superpowers/specs/2026-08-11-self-hosted-runners-design.md` records the original design.
 
 ## Cycle-close artifacts
 

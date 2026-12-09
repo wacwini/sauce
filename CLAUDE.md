@@ -111,7 +111,7 @@ A crate never:
 - Changes a version, creates a tag or merges a `chore(release)` PR. The release pipeline computes versions from conventional commits, opens the release PR, merges it, tags and ships to the tap; a PR title names the bump its commits carry, which `pr-title-bump` checks.
 - Writes to a consumer vault under `~/obsidian/`, or to `.obsidian/` outside the installer's allowlist (landmine #12 in [`Docs/landmines.md`](Docs/landmines.md)).
 - Edits inside a `claude-surface` marker pair in `CLAUDE.md`.
-- Changes branch protection, repository secrets, the tap `willfell/homebrew-sauce`, or the `sauce` and `sauce-macos` runners.
+- Changes branch protection, repository secrets or the tap `willfell/homebrew-sauce`, or moves a job off the standard GitHub-hosted runners (`ci-runner-policy` in [`Docs/agent-guides/build-test-verify.md`](Docs/agent-guides/build-test-verify.md)).
 - Force-pushes `main` or skips hooks.
 - Adds a top-level path outside the sanctioned set.
 
