@@ -426,22 +426,20 @@ Also set an explicit job `name:` — without one GitHub derives the check name
 from every matrix key, so `platform`/`runner` keys would yield
 `preflight (linux, sauce)`.
 
-### 35. The self-hosted Linux pool needs a browser baked into its image
-Trigger: adding a preflight harness that drives Chrome, or debugging
-`Chrome is required for ...` on the `sauce` pool.
-Rule: Chromium comes from the custom runner image
-(`localhost:30500/sauce-runner:<runner-version>`, built from
-`k8s/argocd-apps/arc-runner-sauce.yaml`'s pinned runner version), exposed as
-`/usr/local/bin/chromium` with `CHROME_BIN` set. Rebuild and retag it when the
-runner version bumps.
+### 35. Preflight needs a real Chrome on every CI runner
+Trigger: adding a preflight harness that drives Chrome, changing a CI job's
+runner label, or debugging `Chrome is required for ...`.
+Rule: preflight runs on `ubuntu-latest` and `macos-latest`, where Chrome is
+preinstalled. Do not move a preflight leg to arm64 Linux
+(`ubuntu-24.04-arm`) or to any image without a browser.
 Why: three harnesses — `epic-dashboard`, `operator-station`,
 `cross-blueprint-style-adoption` — assert on rendered geometry over DevTools.
-They passed on `ubuntu-latest` because Chrome is preinstalled there. On
-arm64 Linux there is no apt path: Google ships no arm64 Linux Chrome, and
+On arm64 Linux there is no apt path: Google ships no arm64 Linux Chrome, and
 Ubuntu 24.04's `chromium-browser` is a snap stub that cannot run in a
-container. `run-preflight.js` has no skip/filter, so the three cannot be
-excluded per-platform. `release.yml` runs preflight too, so a missing browser
-breaks the release train, not just the CI matrix leg.
+container (the old self-hosted `sauce` pool needed a custom image with
+Chromium baked in for this reason). `run-preflight.js` has no skip/filter, so
+the three cannot be excluded per-platform. `release.yml` runs preflight too,
+so a missing browser breaks the release train, not just the CI matrix leg.
 
 ## Operational gotchas
 

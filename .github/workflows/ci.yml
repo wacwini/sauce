@@ -22,9 +22,9 @@ jobs:
       matrix:
         include:
           - platform: linux
-            runner: sauce
+            runner: ubuntu-latest
           - platform: macos
-            runner: [self-hosted, macOS, ARM64]
+            runner: macos-latest
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
@@ -68,7 +68,7 @@ jobs:
 
   pr-title-bump:
     if: github.event_name == 'pull_request'
-    runs-on: sauce
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout sauce repo
@@ -91,7 +91,7 @@ jobs:
     name: released formula smoke (non-required)
     if: github.event_name != 'pull_request'
     continue-on-error: true
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: macos-latest
     timeout-minutes: 15
     env:
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -118,7 +118,5 @@ jobs:
 
   lint:
     uses: willfell/wac.lab.actions/.github/workflows/actionlint.yml@v1.10.5
-    with:
-      runner: sauce
     permissions:
       contents: read

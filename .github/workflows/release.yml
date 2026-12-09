@@ -14,7 +14,7 @@ jobs:
   # ---- maintain the standing release PR on every main push (skip the bot's own commits) ----
   prepare-release:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'chore(release):') && !startsWith(github.event.head_commit.message, 'chore(seed):') && !startsWith(github.event.head_commit.message, 'docs(prompts):')) }}
-    runs-on: sauce
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
       group: release-prepare
@@ -64,9 +64,6 @@ jobs:
             `compute-release.js` computed these per-component + umbrella bumps from the conventional
             commits since the last release. Its required checks run preflight on this bumped state on
             Linux and macOS, and it merges itself when they pass.
-      - name: Install gh
-        if: steps.diff.outputs.changed == 'true' && steps.cpr.outputs.pull-request-number != ''
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq gh
       - name: Auto-merge the release PR when checks pass (squash)
         if: steps.diff.outputs.changed == 'true' && steps.cpr.outputs.pull-request-number != ''
         env:
@@ -79,7 +76,7 @@ jobs:
   # ---- on release-PR merge: preflight -> tag -> patch + auto-merge the tap (GITHUB_TOKEN + TAP_PR_TOKEN; no PAT) ----
   tag-and-ship:
     if: ${{ github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore(release):') }}
-    runs-on: sauce
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
       group: release-ship
@@ -161,9 +158,6 @@ jobs:
 
             - URL: `${{ steps.sha.outputs.url }}`
             - SHA256: `${{ steps.sha.outputs.sha }}`
-      - name: Install gh
-        if: ${{ steps.cpr_tap.outputs.pull-request-number != '' }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq gh
       - name: Auto-merge the tap PR
         if: ${{ steps.cpr_tap.outputs.pull-request-number != '' }}
         env:
