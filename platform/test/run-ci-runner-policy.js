@@ -9,8 +9,8 @@
 // A bounded timeout keeps a wedged job from running for the 6h default.
 //
 // The audit is per job, not per file. A reusable-workflow job's runner is the
-// callee's: wac.lab.actions' actionlint defaults to `ubuntu-latest`, so omitting
-// `with: runner:` is fine, and passing one must name an allowed label. Calling
+// callee's: wac.lab.actions' actionlint at `main` defaults to a self-hosted
+// variable, so the call must pass `with: runner:` with an allowed label. Calling
 // any other reusable workflow is a finding, since its runner is invisible from
 // here. The mutation fixtures at the bottom prove each rule still bites.
 //
@@ -39,9 +39,9 @@ const ALLOWED_LABELS = new Set([
 const RAW_SELF_HOSTED = /(^|[\s\[,'"])self-hosted([\s\],'"]|$)/;
 const MAX_TIMEOUT_MINUTES = 60;
 
-// Reusable workflows whose `runs-on` is known to be `${{ inputs.runner }}`
-// with an `ubuntu-latest` default. Calling anything else is a finding: its
-// runner is invisible from here.
+// Reusable workflows whose `runs-on` is `${{ inputs.runner }}` when it is
+// passed. Calling anything else is a finding: its runner is invisible from
+// here.
 const REUSABLE_WITH_RUNNER_INPUT = new Set([
   "willfell/wac.lab.actions/.github/workflows/actionlint.yml",
 ]);
@@ -218,7 +218,10 @@ function auditWorkflow(source) {
         add("unknown-reusable", job.uses.line, `${where} calls ${job.uses.value}, whose runner is not known`);
         continue;
       }
-      if (!job.runner) continue; // callee default: ubuntu-latest
+      if (!job.runner) {
+        add("reusable-no-runner", job.uses.line, `${where} passes no runner; the callee's default is self-hosted`);
+        continue;
+      }
       const bad = badLabels(job.runner.values || []);
       if (bad.length || !(job.runner.values || []).length) {
         add("reusable-bad-runner", job.runner.line, `${where} passes runner ${JSON.stringify(job.runner.values)}`);
@@ -287,7 +290,9 @@ jobs:
     steps:
       - run: echo ok
   lint:
-    uses: willfell/wac.lab.actions/.github/workflows/actionlint.yml@v1.10.5
+    uses: willfell/wac.lab.actions/.github/workflows/actionlint.yml@main
+    with:
+      runner: ubuntu-latest
   mac:
     runs-on:
       - macos-15
@@ -304,8 +309,9 @@ check(
 );
 
 const MUTATIONS = [
-  ["reusable call passes a self-hosted runner", "reusable-bad-runner", (s) => s.replace("actionlint.yml@v1.10.5\n", "actionlint.yml@v1.10.5\n    with:\n      runner: sauce\n")],
-  ["reusable call passes a larger runner", "reusable-bad-runner", (s) => s.replace("actionlint.yml@v1.10.5\n", "actionlint.yml@v1.10.5\n    with:\n      runner: ubuntu-latest-8-cores\n")],
+  ["reusable call passes a self-hosted runner", "reusable-bad-runner", (s) => s.replace("      runner: ubuntu-latest\n  mac:", "      runner: sauce\n  mac:")],
+  ["reusable call passes a larger runner", "reusable-bad-runner", (s) => s.replace("      runner: ubuntu-latest\n  mac:", "      runner: ubuntu-latest-8-cores\n  mac:")],
+  ["reusable call passes no runner", "reusable-no-runner", (s) => s.replace("    with:\n      runner: ubuntu-latest\n  mac:", "  mac:")],
   ["unknown reusable workflow", "unknown-reusable", (s) => s.replace("willfell/wac.lab.actions/.github/workflows/actionlint.yml", "someone/else/.github/workflows/x.yml")],
   ["include-form matrix runner is self-hosted pool", "non-standard-label", (s) => s.replace("            runner: ubuntu-latest\n", "            runner: sauce\n")],
   ["larger hosted runner label", "non-standard-label", (s) => s.replace("      - macos-15\n", "      - macos-latest-xlarge\n")],
