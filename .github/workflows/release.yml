@@ -51,7 +51,7 @@ jobs:
       - name: Open/update the standing release PR
         id: cpr
         if: steps.diff.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c
+        uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ secrets.RELEASE_PAT }}
           branch: release/next
@@ -145,7 +145,7 @@ jobs:
           head -8 "$FORMULA"
       - name: Open tap PR
         id: cpr_tap
-        uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c
+        uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ secrets.TAP_PR_TOKEN }}
           path: tap

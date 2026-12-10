@@ -117,6 +117,8 @@ jobs:
           rm -rf "$RUNNER_TEMP/sauce-released-formula-vault" 2>/dev/null || true
 
   lint:
-    uses: willfell/wac.lab.actions/.github/workflows/actionlint.yml@v1.10.5
+    uses: willfell/wac.lab.actions/.github/workflows/actionlint.yml@main
+    with:
+      runner: ubuntu-latest
     permissions:
       contents: read

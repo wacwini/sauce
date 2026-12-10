@@ -177,12 +177,12 @@ Every job in this repo runs on a **standard GitHub-hosted runner**. The repo is 
 | `ci.yml` | `preflight (macos)` | `macos-latest` (Apple silicon) |
 | `ci.yml` | `pr-title-bump` | `ubuntu-latest` |
 | `ci.yml` | `released-formula-smoke` | `macos-latest` |
-| `ci.yml` | `lint / actionlint` (reusable, no `with: runner:`, so the callee's `ubuntu-latest` default) | `ubuntu-latest` |
+| `ci.yml` | `lint / actionlint` (reusable, `with: runner: ubuntu-latest`) | `ubuntu-latest` |
 | `codeql.yml` | `analyze` | `ubuntu-latest` |
 | `release.yml` | `prepare-release` | `ubuntu-latest` |
 | `release.yml` | `tag-and-ship` | `ubuntu-latest` |
 
-`platform/test/run-ci-runner-policy.js` (preflight step `ci-runner-policy`) enforces this **per job**: every `runs-on` must resolve statically to a label in its `ALLOWED_LABELS` set of standard hosted labels (a bare `${{ matrix.X }}` resolves; `vars`/`inputs`/fallback expressions and `group:` mappings are refused), a literal `self-hosted` anywhere in a workflow is a finding, every reusable-workflow call must be an allowlisted callee whose default is `ubuntu-latest` and, if it passes `with: runner:`, must pass an allowed label, every `runs-on` job must set `timeout-minutes` in 1..60, and no workflow may trigger on `pull_request_target` or `workflow_run` (both run fork-supplied input with base-repo secrets). Its mutation fixtures prove each rule still fires. Adding a new label or reusable workflow means extending `ALLOWED_LABELS` / `REUSABLE_WITH_RUNNER_INPUT` in that harness.
+`platform/test/run-ci-runner-policy.js` (preflight step `ci-runner-policy`) enforces this **per job**: every `runs-on` must resolve statically to a label in its `ALLOWED_LABELS` set of standard hosted labels (a bare `${{ matrix.X }}` resolves; `vars`/`inputs`/fallback expressions and `group:` mappings are refused), a literal `self-hosted` anywhere in a workflow is a finding, every reusable-workflow call must be an allowlisted callee and must pass `with: runner:` with an allowed label, since `willfell/wac.lab.actions` is called at `main`, where the default runner is self-hosted, every `runs-on` job must set `timeout-minutes` in 1..60, and no workflow may trigger on `pull_request_target` or `workflow_run` (both run fork-supplied input with base-repo secrets). Its mutation fixtures prove each rule still fires. Adding a new label or reusable workflow means extending `ALLOWED_LABELS` / `REUSABLE_WITH_RUNNER_INPUT` in that harness.
 
 Chrome comes preinstalled on both `ubuntu-latest` and `macos-latest`, which the three DevTools-geometry harnesses need (landmine #35). `gh` is preinstalled too, so the release jobs call it without installing it.
 
