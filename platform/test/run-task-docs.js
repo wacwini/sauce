@@ -157,6 +157,23 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
   ok('TD-RENDER-OPEN clicking a row opens the note', app._opened[0] === `${T}/notes/Plan (Backup Script).md`);
   byCls(section, 'sauce-tnv-doc-add')[0]._l.click();
   ok('TD-RENDER-ADD + Note offers every kind', menus[0] && menus[0].entries.map((e) => e.label).join(',') === 'Prompt,Handoff,Comms,Plan,Context,Findings,Questions,Note');
+  {
+    const agent = byCls(section, 'sauce-tnv-doc-agent')[0];
+    const row = byCls(section, 'sauce-tnv-notes-actions')[0];
+    ok('TD-RENDER-AGENT Copy for agent sits in one row with + Note, after it',
+      !!agent && !!row && row.children.length === 2 && row.children[0] === byCls(section, 'sauce-tnv-doc-add')[0] && row.children[1] === agent
+      && agent.children.some((c) => c.textContent === 'Copy for agent'));
+    const menuCalls = [];
+    win.customJS.TaskRecipes = { openMenu: (o) => menuCalls.push(o) };
+    agent._l.click();
+    ok('TD-RENDER-AGENT-MENU it opens TaskRecipes\' menu for this task, anchored to itself',
+      menuCalls.length === 1 && menuCalls[0].taskPath === `${T}/Backup Script.md` && menuCalls[0].anchor === agent && menuCalls[0].app === app);
+    delete win.customJS.TaskRecipes;
+    const trashApp = makeApp({ 'spice/tasks/_trash/Gone/Gone.md': { fm: { type: 'task', title: 'Gone' } } });
+    const trashed = TD.render(makeEl('div'), { app: trashApp, taskPath: 'spice/tasks/_trash/Gone/Gone.md' });
+    ok('TD-RENDER-AGENT-TRASH a task under _trash/ has + Note but no Copy for agent',
+      !!trashed && byCls(trashed, 'sauce-tnv-doc-add').length === 1 && byCls(trashed, 'sauce-tnv-doc-agent').length === 0);
+  }
   const none = TD.render(makeEl('div'), { app, taskPath: 'spice/tasks/Flat.md' });
   const empty = TD.render(makeEl('div'), { app, taskPath: 'spice/tasks/Other/Other.md' });
   ok('TD-RENDER-NONE a flat task draws no Notes section', none === null && empty !== null);
@@ -843,7 +860,7 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
     const card = header(N);
     ok('FL1-HEADER-UNSENT an unsent comms note has Mark sent and no sent chip or Got reply',
       shown(card, 'sauce-tdv-sent') && !shown(card, 'sauce-tdv-reply') && by(card, 'sauce-tdv-chip').filter((c) => c.classList.contains('is-sent')).length === 0
-      && !shown(card, 'sauce-tdv-claude') && !shown(card, 'sauce-tdv-resume'));
+      && !shown(card, 'sauce-tdv-agent') && !shown(card, 'sauce-tdv-resume'));
     by(card, 'sauce-tdv-sent')[0]._l.click();
     const overlay = by(fakeDoc.body, 'sauce-tdv-pop-overlay')[0];
     const toInput = overlay && by(overlay, 'sauce-tdv-pop-input')[0];
@@ -884,24 +901,24 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
     ok('FL1-PANEL-ESCAPE Escape closes the panel without writing', fakeDoc.body.children.length === 0 && mutations.length === 2);
     app.isMobile = false;
 
+    const recipeCalls = [];
+    win.customJS.TaskRecipes = { copy: async (a, taskPath, key, o) => { recipeCalls.push({ a, taskPath, key, o }); return { ok: true }; } };
     const prompt = header(`${R}/notes/Kickoff.md`);
-    ok('FL2-CLAUDE-BUTTON a prompt note has Copy for Claude next to Copy prompt', shown(prompt, 'sauce-tdv-claude') && shown(prompt, 'sauce-tdv-copy')
-      && by(prompt, 'sauce-tdv-actions')[0].children.indexOf(by(prompt, 'sauce-tdv-claude')[0]) === 1);
-    await by(prompt, 'sauce-tdv-claude')[0]._l.click();
-    const text = copied[copied.length - 1];
-    const ctx = text.split('\n\n---\n')[1] || '';
-    ok('FL2-CLAUDE-COPY it copies the prompt, a --- line, then a short context block: the task and its path, the notes folder, and how to write results',
-      text.indexOf('Read the rollout plan.\n\n---\n') === 0
-      && ctx.split('\n').length <= 5
-      && /^Task: PR rollout \(\/Vault\/spice\/tasks\/Rollout\/Rollout\.md\)$/m.test(ctx)
-      && /^Notes folder: \/Vault\/spice\/tasks\/Rollout\/notes\/$/m.test(ctx)
-      && /type: task-doc, kind: findings, comms or handoff, title:, task: "\[\[Rollout\]\]" and created_at:/.test(ctx)
-      && /header blocks/.test(ctx) && /set session:/.test(ctx), JSON.stringify(text));
-    ok('FL2-CLAUDE-PURE claudeContext and forClaude are plain text from their inputs',
-      TD.forClaude('P  \n', { taskTitle: 'T', taskName: 'T', taskPath: 'a/T/T.md', notesPath: 'a/T/notes' }).split('\n')[0] === 'P'
-      && TD.claudeContext({ taskTitle: 'T', taskName: 'T', taskPath: 'x', notesPath: 'a/T/notes/' }).split('\n')[2] === 'Notes folder: a/T/notes/');
+    const agentBtn = by(prompt, 'sauce-tdv-agent')[0];
+    ok('FL2-AGENT-BUTTON a prompt note has Copy for agent next to Copy prompt, and no Copy for Claude', shown(prompt, 'sauce-tdv-agent') && shown(prompt, 'sauce-tdv-copy')
+      && by(prompt, 'sauce-tdv-actions')[0].children.indexOf(agentBtn) === 1 && agentBtn.children.some((c) => c._text === 'Copy for agent')
+      && by(prompt, 'sauce-tdv-claude').length === 0 && typeof TD.forClaude === 'undefined' && typeof TD.claudeContext === 'undefined');
+    await agentBtn._l.click();
+    const call = recipeCalls[0];
+    ok('FL2-AGENT-COPY it copies TaskRecipes\' Run recipe for the note\'s task, with this note\'s prompt',
+      recipeCalls.length === 1 && call.a === app && call.taskPath === `${R}/Rollout.md` && call.key === 'run'
+      && call.o.prompt.text === 'Read the rollout plan.' && call.o.prompt.name === 'Kickoff', JSON.stringify(call && [call.taskPath, call.key, call.o]));
     const commsCard = header(N);
-    ok('FL2-CLAUDE-KIND only prompt notes have it', !shown(commsCard, 'sauce-tdv-claude'));
+    ok('FL2-AGENT-KIND only prompt notes have it', !shown(commsCard, 'sauce-tdv-agent'));
+    delete win.customJS.TaskRecipes;
+    const copiedBefore = copied.length;
+    await by(header(`${R}/notes/Kickoff.md`), 'sauce-tdv-agent')[0]._l.click();
+    ok('FL2-AGENT-COLD without TaskRecipes it copies nothing', copied.length === copiedBefore);
 
     ok('FL2-RESUME-PURE session: a link opens, an id becomes claude --resume <id>, blank is nothing',
       JSON.stringify(TD.resumeAction('https://claude.ai/code/session_1')) === JSON.stringify({ kind: 'url', url: 'https://claude.ai/code/session_1' })

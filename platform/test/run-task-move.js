@@ -803,6 +803,28 @@ const overOf = (d) => ({ types: d.types.slice(), getData: () => '', dropEffect: 
         JSON.stringify(menus[0]) === JSON.stringify(['Remove date', 'Pick date…', 'Move up', 'Move down', 'Make subtask of…', 'Make top-level', 'Move to project…', 'Delete'])
         && JSON.stringify(menus[1]) === JSON.stringify(['Move to backlog', 'Pick date…', 'Delete']), JSON.stringify(menus));
     }
+    {
+      const app = makeApp(base({ 'spice/tasks/Flat.md': { status: 'open', title: 'Flat' } }));
+      const { cjs } = setup(app, { noMove: true });
+      const menus = [];
+      cjs.MenuPopover = { open: (entries) => { menus.push(entries); } };
+      const recipeMenus = [];
+      cjs.TaskRecipes = { openMenu: (o) => { recipeMenus.push(o); } };
+      global.document = undefined;
+      const host = makeEl('div');
+      const row = TTLClass.renderTaskRow(host, { path: 'spice/tasks/C/C.md', title: 'C', status: 'open' }, null, { todayStr: '2026-11-13' });
+      const more = row.querySelector('sauce-task-action-more');
+      await more.fire('click', {});
+      const labels = (menus[0] || []).map((e) => e.label);
+      const entry = (menus[0] || []).find((e) => e.label === 'Copy for agent…');
+      if (entry) entry.onSelect();
+      const flat = TTLClass.renderTaskRow(host, { path: 'spice/tasks/Flat.md', title: 'Flat', status: 'open' }, null, { todayStr: '2026-11-13' });
+      await flat.querySelector('sauce-task-action-more').fire('click', {});
+      ok('TM-ROW-AGENT the ⋯ menu has Copy for agent… just before Delete; it opens the recipe menu for the task on the ⋯ button; a flat task has none',
+        JSON.stringify(labels) === JSON.stringify(['Move to backlog', 'Pick date…', 'Copy for agent…', 'Delete'])
+        && recipeMenus.length === 1 && recipeMenus[0].taskPath === 'spice/tasks/C/C.md' && recipeMenus[0].anchor === more
+        && !menus[1].some((e) => e.label === 'Copy for agent…'), JSON.stringify([labels, menus[1] && menus[1].map((e) => e.label)]));
+    }
 
     // ----- TaskNoteView: rank among siblings, the card's index move -----
     {

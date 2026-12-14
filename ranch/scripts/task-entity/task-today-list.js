@@ -2049,6 +2049,14 @@ class TaskTodayList {
                     const pin = DP && typeof DP.menuEntry === 'function' ? DP.menuEntry(task) : null;
                     if (pin) entries.push(pin);
                 } catch (_e) {}
+                // Copy for agent…: the task's recipe menu (TaskRecipes), on
+                // the same anchor once this menu has closed.
+                try {
+                    const TR = window.customJS && window.customJS.TaskRecipes;
+                    if (path && TR && typeof TR.openMenu === 'function' && TE && typeof TE.isFolderNote === 'function' && TE.isFolderNote(path)) {
+                        entries.push({ label: 'Copy for agent…', onSelect: () => { TR.openMenu({ taskPath: path, anchor: moreBtn || (ev && ev.currentTarget) || undefined }); } });
+                    }
+                } catch (_e) {}
                 entries.push({ label: 'Delete', danger: true, onSelect: () => doDelete() });
                 MP.open(entries, { anchor: moreBtn || (ev && ev.currentTarget) || undefined });
             } catch (e) {
