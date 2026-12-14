@@ -237,7 +237,7 @@ class TaskDocs {
     static isBlank(text) {
         let s = String(text == null ? '' : text).replace(/\r\n/g, '\n');
         s = s.replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '');
-        s = s.replace(/<!--[\s\S]*?-->/g, '');
+        s = TaskDocs._withoutComments(s);
         const lines = s.split('\n');
         let fence = null;
         for (const line of lines) {
@@ -253,6 +253,28 @@ class TaskDocs {
             return false;
         }
         return true;
+    }
+
+    /**
+     * `s` with each HTML comment taken out, read left to right as a browser
+     * does: a comment runs from `<!--` to the first `-->` after it, and what
+     * lies outside comments is kept as written. An unclosed `<!--` and
+     * everything after it stay as text. Pure.
+     */
+    static _withoutComments(s) {
+        const text = String(s == null ? '' : s);
+        const out = [];
+        let at = 0;
+        for (;;) {
+            const open = text.indexOf('<!--', at);
+            if (open < 0) break;
+            const close = text.indexOf('-->', open + 4);
+            if (close < 0) break;
+            out.push(text.slice(at, open));
+            at = close + 3;
+        }
+        out.push(text.slice(at));
+        return out.join('');
     }
 
     /** The notes of the task at `taskPath`, in kind order then newest first. */

@@ -201,6 +201,11 @@ for (let i = 0; i <= 10; i++) {
     TD.isBlank(header) && TD.isBlank(headings) && TD.isBlank(callouts) && TD.isBlank('') && TD.isBlank(null));
   ok('TR-BLANK-TEXT one line of text is not blank, in a callout or not',
     !TD.isBlank(header + 'Look at the dir.\n') && !TD.isBlank(callouts + '> It works.\n') && !TD.isBlank(headings + '- one\n'));
+  ok('TR-BLANK-COMMENTS comments are read left to right: two comments are blank; text left outside a comment, nested or overlapping, is not',
+    TD.isBlank(header + '<!-- a --><!-- b\n c -->\n') && TD.isBlank(header + '<!-- a <!-- b -->\n')
+    && !TD.isBlank(header + '<!-<!-- x -->-\n') && !TD.isBlank(header + '<!-- a <!-- b --> c -->\n'));
+  ok('TR-BLANK-UNCLOSED an unclosed <!-- and what follows count as text, so the note is not blank',
+    !TD.isBlank(header + '<!-- never closed\n') && !TD.isBlank(header + '<!-- a -->\n<!--\n'));
   ok('TR-BLANK-INSTANCE the class reaches isBlank and copyText from its customJS instance',
     win.customJS.TaskDocs.isBlank(header) === true && typeof win.customJS.TaskDocs.copyText === 'function'
     && typeof win.customJS.TaskDocs.forClaude === 'undefined' && typeof TD.claudeContext === 'undefined');
