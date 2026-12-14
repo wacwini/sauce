@@ -164,9 +164,8 @@ Comms follow-ups and the Claude loop (spec:
   under `_done/` or `_trash/` never wait and have no Mark sent or Got
   reply. A follow-up Got reply cannot close leaves the reply saved and
   says how many are still open.
-- **Copy for Claude.** A prompt note's card copies the prompt, a `---` line,
-  and a short block: the task and its path, the notes folder, and how to
-  write results there as `type: task-doc` notes.
+- **Copy for agent.** A prompt note's card copies the Run recipe with that
+  note's prompt (see Recipes below). It replaces Copy for Claude.
 - **New.** A note changed since this device last opened it (its header card
   last rendered; `localStorage` key `sauce-taskdoc-seen`) shows New on the
   task card, and its task's To-Do row shows `New note` / `2 new notes`,
@@ -176,6 +175,41 @@ Comms follow-ups and the Claude loop (spec:
 - **Resume.** A handoff with `session:` has Resume: an `http(s)://` or
   `claude.ai/` link opens; an id of letters, digits, `_` and `-` is copied
   as `claude --resume <id>`; anything else copies nothing and says so.
+
+## Recipes: Copy for agent
+
+`TaskRecipes` (`task-recipes.js`; spec:
+`Docs/superpowers/specs/2026-12-14-task-recipes-design.md`) copies a prompt
+for an agent session on a task. Nothing is written to the vault; the text goes
+to the clipboard.
+
+- **Where.** `Copy for agent` beside `+ Note` in the task card's Notes section
+  (not for a task under `_trash/`), `Copy for agent…` in a To-Do row's More
+  actions menu (folder tasks only), and `Copy for agent` on a prompt note's
+  header card, which copies Run with that note's prompt.
+- **The menu.** `Copy for agent`, a `MenuPopover` (a sheet on a phone): Start a
+  new session (Run this task, Investigate) and For the session you are in
+  (Checkpoint, Set up project, Wrap up). Choosing one copies it and says
+  `<Entry> copied (<n> characters)`.
+- **The text.** The recipe's steps, the task facts, then the rules. The facts
+  are read at click time (`gather`, then the pure `facts`): the vault root on
+  this device, the task, its notes (filled or blank, `TaskDocs.isBlank`), the
+  parent chain, the project task (the top of the folder chain) and its Context
+  note, the subtasks in card order, and the project. Every other path is
+  relative to the vault root.
+- **Targets.** A recipe names the note it writes (`target`): the task's oldest
+  blank note of that kind, else a new `<Title> (<Task>).md`, `Prompt 2`,
+  `Prompt 3` and so on, with ` 2`, ` 3` added while the name is taken anywhere
+  in the vault. A task has one Context note.
+- **Rules.** Ten rules follow every recipe (`rules`), then a note skeleton
+  that is `TaskDocs.compose`'s output. Rule 2 names the agent guide,
+  `ranch/scripts/task-entity/agent-guide.md` (`TaskRecipes.GUIDE`), which this
+  mechanism installs and overwrites: how a Context, Prompt and Findings note
+  and the Log are shaped. Set up project adds a subtask skeleton from
+  `TaskEntity.composeNote`.
+- **Log.** Each recipe that writes a note appends one dated line to the Log
+  section of the project context (`logStep`); on the project task, its own
+  Context note.
 
 ## Jump to task or note
 

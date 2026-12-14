@@ -14,6 +14,9 @@ class TaskDocs {
     // a Claude session; a note changed since this device last opened it shows
     // New; a handoff with session: offers Resume.
     // Spec: Docs/superpowers/specs/2026-11-13-task-flow-design.md §1-2.
+    // Copy for agent (the Notes section, and a prompt note's header card)
+    // copies a TaskRecipes recipe filled with the task's facts.
+    // Spec: Docs/superpowers/specs/2026-12-14-task-recipes-design.md.
 
     render(container, opts) { return TaskDocs.render(container, opts); }
     create(app, taskPath, kind, title) { return TaskDocs.create(app, taskPath, kind, title); }
@@ -50,8 +53,8 @@ class TaskDocs {
     gotReply(app, docPath, stamp) { return TaskDocs.gotReply(app, docPath, stamp); }
     openSendPanel(opts) { return TaskDocs.openSendPanel(opts); }
     renderWaitingRow(container, item, opts) { return TaskDocs.renderWaitingRow(container, item, opts); }
-    claudeContext(info) { return TaskDocs.claudeContext(info); }
-    forClaude(prompt, info) { return TaskDocs.forClaude(prompt, info); }
+    isBlank(text) { return TaskDocs.isBlank(text); }
+    copyText(text) { return TaskDocs._copyText(text); }
     resumeAction(session) { return TaskDocs.resumeAction(session); }
     isNew(mtime, seenAt, now) { return TaskDocs.isNew(mtime, seenAt, now); }
     readSeen(storage) { return TaskDocs.readSeen(storage); }
@@ -223,6 +226,55 @@ class TaskDocs {
             kept.push(line);
         }
         return kept.join('\n').trim();
+    }
+
+    /**
+     * Whether a note has nothing written in it: true when nothing is left
+     * after taking out the frontmatter, the dataviewjs blocks, headings,
+     * callout title lines, empty quote lines, HTML comments and white space.
+     * A header-only note and an unfilled skeleton are blank. Pure.
+     */
+    static isBlank(text) {
+        let s = String(text == null ? '' : text).replace(/\r\n/g, '\n');
+        s = s.replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '');
+        s = TaskDocs._withoutComments(s);
+        const lines = s.split('\n');
+        let fence = null;
+        for (const line of lines) {
+            if (fence) {
+                if (line.trim().indexOf(fence) === 0 && line.trim().replace(/[`~]/g, '') === '') fence = null;
+                continue;
+            }
+            const open = /^\s*(`{3,}|~{3,})\s*dataviewjs\s*$/i.exec(line);
+            if (open) { fence = open[1]; continue; }
+            if (/^\s*#{1,6}(\s|$)/.test(line)) continue;
+            if (/^\s*>\s*\[![^\]]*\][+-]?/.test(line)) continue;
+            if (/^[\s>]*$/.test(line)) continue;
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * `s` with each HTML comment taken out, read left to right as a browser
+     * does: a comment runs from `<!--` to the first `-->` after it, and what
+     * lies outside comments is kept as written. An unclosed `<!--` and
+     * everything after it stay as text. Pure.
+     */
+    static _withoutComments(s) {
+        const text = String(s == null ? '' : s);
+        const out = [];
+        let at = 0;
+        for (;;) {
+            const open = text.indexOf('<!--', at);
+            if (open < 0) break;
+            const close = text.indexOf('-->', open + 4);
+            if (close < 0) break;
+            out.push(text.slice(at, open));
+            at = close + 3;
+        }
+        out.push(text.slice(at));
+        return out.join('');
     }
 
     /** The notes of the task at `taskPath`, in kind order then newest first. */
@@ -1339,31 +1391,8 @@ class TaskDocs {
         return row;
     }
 
-    // ----- Claude loop: Copy for Claude, New notes, Resume -----
+    // ----- Claude loop: New notes, Resume -----
     // Spec: Docs/superpowers/specs/2026-11-13-task-flow-design.md §2.
-
-    /**
-     * The context block Copy for Claude adds after a prompt: where the task
-     * is, where its notes go, and how to write results there. info =
-     * { taskTitle, taskName, taskPath, notesPath }. Pure.
-     */
-    static claudeContext(info) {
-        const i = info || {};
-        const name = String(i.taskName || i.taskTitle || '').trim();
-        const notes = String(i.notesPath || '').replace(/[\\/]+$/, '');
-        return [
-            '---',
-            'Task: ' + String(i.taskTitle || name).trim() + ' (' + String(i.taskPath || '').trim() + ')',
-            'Notes folder: ' + notes + '/',
-            'Write results there as new notes with frontmatter type: task-doc, kind: findings, comms or handoff, title:, task: "[[' + name + ']]" and created_at: (ISO), then the two dataviewjs header blocks the other notes in that folder start with.',
-            'On a handoff, also set session: to this session\'s URL or id.',
-        ].join('\n');
-    }
-
-    /** `prompt`, a blank line, then claudeContext(info). Pure. */
-    static forClaude(prompt, info) {
-        return String(prompt == null ? '' : prompt).replace(/\s+$/, '') + '\n\n' + TaskDocs.claudeContext(info);
-    }
 
     /**
      * What Resume does with a handoff's `session:` value: { kind: 'url', url }
@@ -1592,6 +1621,10 @@ class TaskDocs {
             '@media (hover: hover) { body .sauce-tnv-doc-copy.sauce-tnv-doc-copy:hover { color: var(--text-normal); border-color: var(--background-modifier-border-hover); } }',
             'body .sauce-tnv-doc-copy.sauce-tnv-doc-copy.is-copied { color: var(--color-green, #4c9a5a); border-color: var(--color-green, #4c9a5a); }',
             'body .sauce-tnv-doc-add.sauce-tnv-doc-add { align-self: flex-start; height: 30px; min-height: 30px; padding: 0 12px; margin-top: 4px; font-size: 0.85em; border: 1px dashed var(--background-modifier-border-hover, var(--background-modifier-border)); border-radius: var(--radius-m, 8px); background: transparent; color: var(--text-muted); box-shadow: none; cursor: pointer; }',
+            '.sauce-tnv-notes-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }',
+            'body .sauce-tnv-notes-actions .sauce-tnv-doc-add.sauce-tnv-doc-add { margin-top: 0; }',
+            'body .sauce-tnv-doc-agent.sauce-tnv-doc-agent { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-height: 30px; padding: 0 12px; font-size: 0.85em; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); background: transparent; color: var(--text-muted); box-shadow: none; cursor: pointer; }',
+            '@media (hover: hover) { body .sauce-tnv-doc-agent.sauce-tnv-doc-agent:hover { color: var(--text-normal); border-color: var(--background-modifier-border-hover); } }',
             '.sauce-tnv-notes-empty { color: var(--text-faint, var(--text-muted)); font-size: 0.85em; padding: 2px 8px; }',
             '.sauce-tnv-notes-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 8px; border-radius: var(--radius-s, 6px); background: var(--background-secondary); color: var(--text-muted); font-size: 0.85em; }',
             'body .sauce-tnv-doc-review.sauce-tnv-doc-review { height: 26px; min-height: 26px; padding: 0 10px; font-size: 0.85em; border-radius: var(--radius-s, 6px); border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); box-shadow: none; cursor: pointer; }',
@@ -1938,7 +1971,7 @@ class TaskDocs {
      * and Copy prompt (prompt and handoff) or Copy message (comms) and Open
      * task. The card is
      * tinted in the kind's colour (TONES). A prompt note also has Copy for
-     * Claude (the prompt plus its task context); a comms note has Mark sent
+     * agent (TaskRecipes' Run recipe with this prompt); a comms note has Mark sent
      * before it is sent, then a `Sent Nov 13 · Slack · waiting 2d` chip and
      * Got reply; a handoff with session: has Resume. Drawing the card records
      * the note as seen on this device. opts.app overrides window.app.
@@ -2147,8 +2180,8 @@ class TaskDocs {
                 b.createEl('span', { text: label });
                 return b;
             };
-            const claudeBtn = extraBtn('sauce-tdv-claude', ICON.claude, 'Copy for Claude');
-            try { claudeBtn.setAttribute('title', 'Copy the prompt with where this task\'s notes go'); } catch (_e) {}
+            const agentBtn = extraBtn('sauce-tdv-agent', ICON.claude, 'Copy for agent');
+            try { agentBtn.setAttribute('title', 'Copy this prompt as a Run recipe: the prompt, the task facts and the rules'); } catch (_e) {}
             const sentBtn = extraBtn('sauce-tdv-sent', ICON.send, 'Mark sent');
             try { sentBtn.setAttribute('aria-haspopup', 'dialog'); } catch (_e) {}
             const replyBtn = extraBtn('sauce-tdv-reply', ICON.reply, 'Got reply');
@@ -2162,7 +2195,7 @@ class TaskDocs {
                     commsChip.className = 'sauce-tdv-chip is-sent' + (st && st.state !== 'unsent' ? ' is-' + st.state : '');
                 }
                 commsRow.style.display = chip ? '' : 'none';
-                claudeBtn.style.display = kind === 'prompt' && taskFile ? '' : 'none';
+                agentBtn.style.display = kind === 'prompt' && taskFile ? '' : 'none';
                 const closed = TaskDocs._closed(path);
                 sentBtn.style.display = st && st.state === 'unsent' && !closed ? '' : 'none';
                 replyBtn.style.display = st && st.state === 'waiting' && !closed ? '' : 'none';
@@ -2172,22 +2205,14 @@ class TaskDocs {
             };
             paintExtras();
 
-            claudeBtn.addEventListener('click', async () => {
+            agentBtn.addEventListener('click', async () => {
                 let text = '';
                 try { text = TaskDocs.extractPrompt(await app.vault.read(file)); } catch (_e) { text = ''; }
                 if (!text) { TaskDocs._notice('This note has nothing to copy yet', 4000); return; }
                 if (!taskFile) return;
-                const TTL = window.customJS && window.customJS.TaskTodayList;
-                const full = (p) => (TTL && typeof TTL.fullPath === 'function' ? TTL.fullPath(p, app) : p);
-                const taskName = String(taskFile.basename || taskFile.path.split('/').pop().replace(/\.md$/i, ''));
-                const all = TaskDocs.forClaude(text, {
-                    taskTitle: title(taskFile, taskFm),
-                    taskName,
-                    taskPath: full(taskFile.path),
-                    notesPath: full(TaskDocs.notesFolder(taskFile.path) || path.slice(0, path.lastIndexOf('/'))),
-                });
-                const ok = await TaskDocs._copyText(all);
-                TaskDocs._notice(ok ? 'Prompt and task context copied (' + all.length + ' characters)' : 'Could not copy the prompt', ok ? 2500 : 5000);
+                const TR = window.customJS && window.customJS.TaskRecipes;
+                if (!TR || typeof TR.copy !== 'function') { TaskDocs._notice('Could not copy the prompt right now', 4000); return; }
+                await TR.copy(app, taskFile.path, 'run', { prompt: { name: String(file.basename || ''), text } });
             });
 
             resumeBtn.addEventListener('click', async () => {
@@ -2304,7 +2329,8 @@ class TaskDocs {
      * Sent Nov 13 / Waiting 2d on a sent comms note, and a New pill when it
      * changed since this device last opened it; click opens it), Copy prompt
      * on prompt and handoff notes, and + Note,
-     * which picks a kind, creates the note and opens it. Nothing for a flat
+     * which picks a kind, creates the note and opens it, with Copy for agent
+     * (TaskRecipes.openMenu) beside it except under _trash/. Nothing for a flat
      * task. opts.decorateRow(row, doc, repaint) adds to each row (the task
      * card's drag handle and ⋯ menu). Returns the section, or null. Never
      * throws.
@@ -2445,7 +2471,8 @@ class TaskDocs {
                 });
             };
             paintHint();
-            const add = section.createEl('button', { cls: 'sauce-tnv-doc-add', text: '+ Note' });
+            const actions = section.createEl('div', { cls: 'sauce-tnv-notes-actions' });
+            const add = actions.createEl('button', { cls: 'sauce-tnv-doc-add', text: '+ Note' });
             try { add.setAttribute('type', 'button'); add.setAttribute('aria-haspopup', 'menu'); } catch (_e) {}
             add.addEventListener('click', () => {
                 const MP = window.customJS && window.customJS.MenuPopover;
@@ -2462,6 +2489,17 @@ class TaskDocs {
                 if (MP && typeof MP.open === 'function') MP.open(entries, { anchor: add, title: 'New note', animate: true });
                 else make('note');
             });
+            if (!/(^|\/)_trash\//.test(taskPath)) {
+                const agent = actions.createEl('button', { cls: 'sauce-tnv-doc-agent' });
+                try { agent.setAttribute('type', 'button'); agent.setAttribute('aria-haspopup', 'menu'); agent.setAttribute('title', 'Copy a prompt for an agent session on this task'); } catch (_e) {}
+                agent.innerHTML = TaskDocs._ICONS.claude;
+                agent.createEl('span', { text: 'Copy for agent' });
+                agent.addEventListener('click', () => {
+                    const TR = window.customJS && window.customJS.TaskRecipes;
+                    if (!TR || typeof TR.openMenu !== 'function') { TaskDocs._notice('Could not open the recipes right now', 4000); return; }
+                    TR.openMenu({ app, taskPath, anchor: agent });
+                });
+            }
             section.__repaint = paint;
             return section;
         } catch (_e) {

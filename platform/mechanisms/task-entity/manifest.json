@@ -40,6 +40,7 @@
     "TaskJump",
     "TaskJumpInit",
     "TaskSets",
+    "TaskRecipes",
     "TaskDayPlan",
     "TaskDayPlanInit",
     "TaskMove",
@@ -105,6 +106,14 @@
     {
       "source": "task-sets.js",
       "dest": "{{scripts_path}}/task-entity/task-sets.js"
+    },
+    {
+      "source": "task-recipes.js",
+      "dest": "{{scripts_path}}/task-entity/task-recipes.js"
+    },
+    {
+      "source": "agent-guide.md",
+      "dest": "{{scripts_path}}/task-entity/agent-guide.md"
     },
     {
       "source": "task-day-plan.js",
@@ -179,7 +188,7 @@
       "row": {
         "path": "spice/tasks/<Task>/notes/",
         "owner": "task-entity",
-        "purpose": "Notes for a task (type: task-doc, kind: prompt|handoff|comms|plan|context|findings|questions|note, task: \"[[<Task>]]\"). Write prompts, handoffs, comms (messages to send others), plans and findings here, not as subtasks. A session writes its results into the task's notes/ folder as task-doc notes (kind: findings, comms or handoff) and sets session: (its Claude session URL or id) on a handoff. A comms note may carry to:, via: (Slack, Email, Teams or Other), sent_at: and replied_at:."
+        "purpose": "Notes for a task (type: task-doc, kind: prompt|handoff|comms|plan|context|findings|questions|note, task: \"[[<Task>]]\"). Write prompts, handoffs, comms (messages to send others), plans and findings here, not as subtasks. A session writes its results into the task's notes/ folder as task-doc notes (kind: findings, comms or handoff) and sets session: (its session URL or id) on any note it writes, including a handoff. In a note, link other vault notes with [[wikilinks]], never full paths. How each kind of note is shaped: ranch/scripts/task-entity/agent-guide.md. A comms note may carry to:, via: (Slack, Email, Teams or Other), sent_at: and replied_at:."
       }
     }
   ]

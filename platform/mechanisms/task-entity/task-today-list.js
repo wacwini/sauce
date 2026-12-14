@@ -2043,6 +2043,14 @@ class TaskTodayList {
                     if (typeof opts.onUndone === 'function') moveOpts.onUndone = (res) => { try { opts.onUndone(task, res); } catch (_e) {} };
                     try { for (const e of TM.menuEntries(task, moveOpts) || []) entries.push(e); } catch (_e) { /* the rest of the menu still opens */ }
                 }
+                // Copy for agent…: the task's recipe menu (TaskRecipes), on
+                // the same anchor once this menu has closed.
+                try {
+                    const TR = window.customJS && window.customJS.TaskRecipes;
+                    if (path && TR && typeof TR.openMenu === 'function' && TE && typeof TE.isFolderNote === 'function' && TE.isFolderNote(path)) {
+                        entries.push({ label: 'Copy for agent…', onSelect: () => { TR.openMenu({ taskPath: path, anchor: moreBtn || (ev && ev.currentTarget) || undefined }); } });
+                    }
+                } catch (_e) {}
                 // Pin as Now / Unpin (TaskDayPlan, spec §4), once it has loaded.
                 try {
                     const DP = window.customJS && window.customJS.TaskDayPlan;

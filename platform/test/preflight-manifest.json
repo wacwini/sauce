@@ -1072,6 +1072,14 @@
       "lane": "parallel"
     },
     {
+      "id": "task-recipes",
+      "cmd": [
+        "node",
+        "platform/test/run-task-recipes.js"
+      ],
+      "lane": "parallel"
+    },
+    {
       "id": "task-jump",
       "cmd": [
         "node",
