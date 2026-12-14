@@ -820,7 +820,7 @@ const overOf = (d) => ({ types: d.types.slice(), getData: () => '', dropEffect: 
       if (entry) entry.onSelect();
       const flat = TTLClass.renderTaskRow(host, { path: 'spice/tasks/Flat.md', title: 'Flat', status: 'open' }, null, { todayStr: '2026-11-13' });
       await flat.querySelector('sauce-task-action-more').fire('click', {});
-      ok('TM-ROW-AGENT the ⋯ menu has Copy for agent… just before Delete; it opens the recipe menu for the task on the ⋯ button; a flat task has none',
+      ok('TM-ROW-AGENT the ⋯ menu has Copy for agent… after the moves and before Pin as Now and Delete; it opens the recipe menu for the task on the ⋯ button; a flat task has none',
         JSON.stringify(labels) === JSON.stringify(['Move to backlog', 'Pick date…', 'Copy for agent…', 'Delete'])
         && recipeMenus.length === 1 && recipeMenus[0].taskPath === 'spice/tasks/C/C.md' && recipeMenus[0].anchor === more
         && !menus[1].some((e) => e.label === 'Copy for agent…'), JSON.stringify([labels, menus[1] && menus[1].map((e) => e.label)]));
