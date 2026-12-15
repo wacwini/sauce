@@ -494,6 +494,9 @@ function makeApp(seed, opts) {
     && JSON.stringify(TR.RECIPES.map((r) => r.key)) === JSON.stringify(KEYS)
     && m.entries[0].section === 'Start a new session' && m.entries[6].section === 'Project' && m.entries[12].section === 'For the session you are in'
     && m.opts.title === 'Copy for agent' && m.opts.anchor === anchor, JSON.stringify(m && m.entries.map((e) => e.label || e.section)));
+  ok('TR-MENU-HINTS every menu row carries its recipe\'s one-line hover hint',
+    m.entries.filter((e) => 'label' in e).every((e) => { const r = TR.RECIPES.find((x) => x.label === e.label); return r && e.hint === r.hint && /^\S.{20,140}\.$/.test(e.hint); })
+    && TR.SCOPE_RECIPES.every((r) => /^\S.{20,140}\.$/.test(r.hint || '')));
   notices.length = 0;
   m.entries.find((e) => e.label === 'Wrap up').onSelect();
   await new Promise((r) => setTimeout(r, 20));
@@ -556,7 +559,8 @@ function makeApp(seed, opts) {
   win.customJS.TaskRecipes.openScopeMenu({ app: vapp, anchor });
   const sm = opened[0];
   ok('TR-SCOPE-MENU the Plan the day menu holds Plan my day and Week in review, titled Copy for agent',
-    !!sm && JSON.stringify(sm.entries.map((e) => e.label || e.section)) === JSON.stringify(['Today', 'Plan my day', 'Week in review']) && sm.opts.title === 'Copy for agent');
+    !!sm && JSON.stringify(sm.entries.map((e) => e.label || e.section)) === JSON.stringify(['Today', 'Plan my day', 'Week in review']) && sm.opts.title === 'Copy for agent'
+    && sm.entries[1].hint === TR.SCOPE_RECIPES[0].hint && !!sm.entries[1].hint);
   win.customJS.TaskTodayList = { copyText: async (t) => { copied.push(t); return true; } };
   const before = copied.length;
   const mr = await win.customJS.TaskRecipes.copyScope(vapp, 'meeting', { meetingPath: 'spice/meetings/Standup.md' });

@@ -40,22 +40,22 @@ class TaskRecipes {
     /** The menu entries, in order, with the section each sits in. */
     static get RECIPES() {
         return [
-            { key: 'run', label: 'Run this task', section: 'Start a new session' },
-            { key: 'investigate', label: 'Investigate', section: 'Start a new session' },
-            { key: 'plan', label: 'Plan first', section: 'Start a new session' },
-            { key: 'review', label: 'Review', section: 'Start a new session' },
-            { key: 'runbook', label: 'Make a runbook', section: 'Start a new session' },
-            { key: 'setup', label: 'Set up project', section: 'Project' },
-            { key: 'split', label: 'Split this task', section: 'Project' },
-            { key: 'parallel', label: 'Run subtasks in parallel', section: 'Project' },
-            { key: 'brief', label: 'Brief me', section: 'Project' },
-            { key: 'tidy', label: 'Tidy project', section: 'Project' },
-            { key: 'checkpoint', label: 'Checkpoint', section: 'For the session you are in' },
-            { key: 'questions', label: 'Questions for me', section: 'For the session you are in' },
-            { key: 'draft', label: 'Draft message', section: 'For the session you are in' },
-            { key: 'park', label: 'Park follow-ups', section: 'For the session you are in' },
-            { key: 'stop', label: 'Stop and record', section: 'For the session you are in' },
-            { key: 'wrapup', label: 'Wrap up', section: 'For the session you are in' },
+            { key: 'run', label: 'Run this task', section: 'Start a new session', hint: 'New session. Runs the task\'s prompt (or the task note), then writes Findings and a Log line.' },
+            { key: 'investigate', label: 'Investigate', section: 'Start a new session', hint: 'New session. Looks into the question without changing anything; writes Findings with a verdict, options and a recommendation.' },
+            { key: 'plan', label: 'Plan first', section: 'Start a new session', hint: 'New session. Writes a Plan note and stops for your yes before changing anything.' },
+            { key: 'review', label: 'Review', section: 'Start a new session', hint: 'New session. Checks the last Findings against the real system and writes a Review of what held up.' },
+            { key: 'runbook', label: 'Make a runbook', section: 'Start a new session', hint: 'New session. Turns the finished work into step-by-step instructions for next time.' },
+            { key: 'setup', label: 'Set up project', section: 'Project', hint: 'Paste into the session that knows the plan. Writes the project context and one subtask per step, each with a Context and a Prompt.' },
+            { key: 'split', label: 'Split this task', section: 'Project', hint: 'Current session. Breaks this task into subtasks, each with a Context and a Prompt, instead of a Part 2 task.' },
+            { key: 'parallel', label: 'Run subtasks in parallel', section: 'Project', hint: 'New session. Runs every open subtask at once, one subagent each; each writes its own Findings.' },
+            { key: 'brief', label: 'Brief me', section: 'Project', hint: 'New session. Read-only status of the whole project: done, in flight, blocked, next. Writes a Brief note.' },
+            { key: 'tidy', label: 'Tidy project', section: 'Project', hint: 'New session. Fixes broken links and missing Log lines across the project and lists blank notes. Deletes nothing.' },
+            { key: 'checkpoint', label: 'Checkpoint', section: 'For the session you are in', hint: 'Current session, when its context is filling up. Saves the context and writes the next Prompt, to continue in a fresh session.' },
+            { key: 'questions', label: 'Questions for me', section: 'For the session you are in', hint: 'Current session. Stops and writes the decisions it needs from you, with options and a recommendation. You answer in the note.' },
+            { key: 'draft', label: 'Draft message', section: 'For the session you are in', hint: 'Current session. Drafts a Slack, ticket or PR message into a Comms note for you to send. Never sends it.' },
+            { key: 'park', label: 'Park follow-ups', section: 'For the session you are in', hint: 'Current session. Turns side issues it noticed into new tasks, after your yes. Does none of them.' },
+            { key: 'stop', label: 'Stop and record', section: 'For the session you are in', hint: 'Current session, when it went wrong. Records what was tried and why it failed, so no one repeats it.' },
+            { key: 'wrapup', label: 'Wrap up', section: 'For the session you are in', hint: 'Current session, when the work is done. Writes Findings, updates the Context, logs it and lists tasks ready to mark done.' },
         ];
     }
 
@@ -592,9 +592,9 @@ class TaskRecipes {
     /** The vault-wide recipes. menu: false ones are copied straight from their button. */
     static get SCOPE_RECIPES() {
         return [
-            { key: 'day', label: 'Plan my day', section: 'Today' },
-            { key: 'week', label: 'Week in review', section: 'Today' },
-            { key: 'meeting', label: 'Meeting to tasks', menu: false },
+            { key: 'day', label: 'Plan my day', section: 'Today', hint: 'New session. Suggests an order for today\'s and overdue tasks. Writes nothing.' },
+            { key: 'week', label: 'Week in review', section: 'Today', hint: 'New session. Sums up what finished, stalled and is overdue this week, ready for the weekly note. Writes nothing.' },
+            { key: 'meeting', label: 'Meeting to tasks', menu: false, hint: 'New session. Turns this meeting\'s action items into tasks, after your yes, each with a Context note.' },
         ];
     }
 
@@ -803,7 +803,7 @@ class TaskRecipes {
         let section = null;
         for (const r of TaskRecipes.SCOPE_RECIPES.filter((x) => x.menu !== false)) {
             if (r.section !== section) { section = r.section; entries.push({ section }); }
-            entries.push({ label: r.label, onSelect: () => { TaskRecipes.copyScope(app, r.key); } });
+            entries.push({ label: r.label, hint: r.hint, onSelect: () => { TaskRecipes.copyScope(app, r.key); } });
         }
         try { return MP.open(entries, { anchor: o.anchor, title: TaskRecipes.TITLE, animate: true }); } catch (_e) { return null; }
     }
@@ -972,7 +972,7 @@ class TaskRecipes {
         let section = null;
         for (const r of TaskRecipes.RECIPES) {
             if (r.section !== section) { section = r.section; entries.push({ section }); }
-            entries.push({ label: r.label, onSelect: () => { TaskRecipes.copy(app, taskPath, r.key); } });
+            entries.push({ label: r.label, hint: r.hint, onSelect: () => { TaskRecipes.copy(app, taskPath, r.key); } });
         }
         try { return MP.open(entries, { anchor: o.anchor, title: TaskRecipes.TITLE, animate: true }); } catch (_e) { return null; }
     }
