@@ -192,7 +192,10 @@ to the clipboard.
   Review, Make a runbook. Project: Set up project, Split this task, Run
   subtasks in parallel, Brief me, Tidy project. For the session you are in:
   Checkpoint, Questions for me, Draft message, Park follow-ups, Stop and
-  record, Wrap up. Choosing one copies it and says
+  record, Prompt for tomorrow, Wrap up. Prompt for tomorrow documents
+  status, tests, observability, tickets and rollback in the Context, then
+  makes (or reuses) a validation subtask due the next day with its Prompt.
+  Each row's hint is its hover tooltip. Choosing one copies it and says
   `<Entry> copied (<n> characters)`.
 - **Vault-wide recipes.** `Copy for agent` in the Plan the day panel's head
   opens Plan my day and Week in review; `Copy for agent` beside a meeting's

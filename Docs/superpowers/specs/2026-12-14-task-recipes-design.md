@@ -267,6 +267,10 @@ An audit of all nineteen templates, and the owner's report that Draft message sh
 - **Facts.** Subtasks list as `"<title>" [[<name>]] <status>`.
 - **Menu.** The desktop dropdown opens above its button when the room below is short, and its height never runs past the window.
 
+## Slice 1d: Prompt for tomorrow (2026-12-15)
+
+A seventeenth task recipe, for the end of a day of work that needs checking the next morning. In the session it: brings this task's Context up to date with the state, what shipped, the tests and how to rerun them, the observability (dashboards, alerts, log queries such as New Relic) and the tickets (Azure DevOps, Jira); lists the ticket updates and makes the approved ones after one ask; creates or reuses a "<n> - Validate Next Day" subtask of the project task with `due:` the next day, so it lands on tomorrow's To-Do and Plan my day marks it prompt ready; and writes that subtask's Prompt: one check per thing that must work, where to look, healthy versus broken, and the rollback or fix path, with a rollback, a production change or a message left for the owner's yes.
+
 ## Later slices (not this work)
 
 - **Slice 2.** The button creates the notes a recipe names, so no agent creates a note; a `status` kind; blank notes shown as blank on the card.
