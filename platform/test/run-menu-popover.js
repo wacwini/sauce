@@ -407,6 +407,21 @@ const gridEntries = [
     withHint.title === 'Runs the task.' && !without.title);
 }
 
+// MP-16 — the desktop dropdown stays inside the window: below the anchor
+// with its height capped to the room there, or above it when the anchor
+// sits low and there is more room above.
+{
+  const inst = new MP();
+  const low = inst._placement({ top: 650, bottom: 680 }, 800);
+  const high = inst._placement({ top: 100, bottom: 130 }, 800);
+  const mid = inst._placement({ top: 400, bottom: 430 }, 800);
+  ok('MP-16 _placement opens below with room, above a low anchor, and never past the window edge',
+    high.side === 'below' && high.at === 136 && high.maxHeight === 640
+    && low.side === 'above' && low.at === 156 && low.maxHeight === 636
+    && mid.side === 'below' && mid.maxHeight === 356
+    && [low, high, mid].every((p) => (p.side === 'below' ? p.at + p.maxHeight <= 792 : 800 - p.at - p.maxHeight >= 8)));
+}
+
 // MP-15 — opts.onClose runs once whichever way the popup closes; opts.animate
 // animates the panel only when motion is allowed and element.animate exists.
 {

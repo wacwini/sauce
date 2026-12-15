@@ -106,14 +106,14 @@ const RULES = {
   0: 'Rules for this vault. They apply to every step above.',
   1: '1. Every vault path here is relative to the vault root in the task facts. If that folder does not exist, stop and say so.',
   2: `2. Before you write a note, read ${GUIDE}. If it is missing, carry on with these rules.`,
-  3: '3. Write only to the notes named above. To add a note that is not named, name it "<Title> (<task name>).md" and start it from the skeleton below.',
+  3: '3. Write only to the notes named above, unless a step names a wider scope. To add a note that is not named, name it "<Title> (<task name>).md" and start it from the note skeleton below.',
   4: '4. In a note, point at other vault notes with [[wikilinks]], never with a full path: a task\'s folder moves when the task is finished. To open [[Name]], find Name.md under spice/tasks/.',
   5: '5. Keep each note\'s frontmatter and the two dataviewjs blocks under it. Write below them.',
   6: '6. Never change a task\'s status. In your report, list the tasks that are ready to mark done.',
   7: '7. Nothing here approves a push, a pull request, a merge, a change to production or to another team\'s system, or a message sent to a person. Ask first. Reading and local commands need no ask.',
   8: '8. Never write a secret, a token or customer data into a note.',
-  9: '9. Set session: in the frontmatter of each note you write to this session\'s id or link.',
-  10: '10. Finish with a report of ten lines or fewer: the verdict first, then the notes you wrote, the log line you added, and what needs the owner.',
+  9: '9. If you know this session\'s id or link, set session: to it in the frontmatter of each note you write; otherwise leave session: out.',
+  10: '10. Finish with a report of ten lines or fewer: the verdict first, then the notes you wrote as [[links]], the log line you added, and what needs the owner. Where a step above asks for a longer reply (a message, a table, a plan or a list), give that reply first and the report after it.',
 };
 const ruleHolds = (T, i) => {
   for (const f of [T.facts(subData()), T.facts(projData())]) {
@@ -138,17 +138,30 @@ for (let i = 0; i <= 10; i++) {
   ok(`TR-RULE-${i}-MUTANT the check for ${label} fails when that line is taken out of rules()`, at.length === 1 && mutantFails, `lines found: ${at.length}`);
 }
 {
-  const plain = TR.rules(SUB);
-  ok('TR-RULES-SAME the same rules text follows every recipe',
+  ok('TR-RULES-SAME every recipe ends with the rules, its skeleton drawn for the note it writes',
     outputs(TR).every((o) => /\n\nRules for this vault\./.test(o.text))
-    && KEYS.every((k) => TR.render(k, SUB).endsWith(plain + '\n')));
+    && KEYS.every((k) => TR.render(k, SUB).endsWith(TR.rules(SUB, TR.skeletonNote(k, SUB)) + '\n')));
 }
 
 // ---------- Skeletons ----------
 {
-  const skel = TD.compose('findings', 'Findings', '1 - Inventory', '2026-12-14T09:30:00-07:00').replace(/\n+$/, '');
+  const skel = (kind, title, task) => TD.compose(kind, title, task || '1 - Inventory', '2026-12-14T09:30:00-07:00').replace(/\n+$/, '');
+  const lead = (kind, title) => '\nNote skeleton, drawn for the "' + title + '" note (kind: ' + kind + '). For any other note, set kind (prompt, context, findings, plan, questions, comms or note) and title to match. created_at holds the time of the copy; keep it.\n';
   ok('TR-SKELETON-NOTE the note skeleton is TaskDocs.compose\'s output, under its one-line instruction',
-    TR.rules(SUB).endsWith('\nSkeleton for a new note (set kind and title; created_at is the time you write it):\n' + skel));
+    TR.rules(SUB).endsWith(lead('findings', 'Findings') + skel('findings', 'Findings')));
+  const want = {
+    run: ['findings', 'Findings 2'], investigate: ['findings', 'Findings 2'], wrapup: ['findings', 'Findings 2'],
+    plan: ['plan', 'Plan'], review: ['findings', 'Review'], runbook: ['note', 'Runbook'], brief: ['note', 'Brief'],
+    stop: ['findings', 'Dead end'], questions: ['questions', 'Questions'], draft: ['comms', 'Comms'],
+    checkpoint: ['prompt', 'Prompt 2'], split: ['prompt', 'Prompt 2'], setup: ['context', 'Context'], tidy: ['context', 'Context'],
+    parallel: ['findings', 'Findings', '<subtask name>'], park: ['context', 'Context', '<task name>'],
+  };
+  const wrong = KEYS.filter((k) => {
+    const w = want[k];
+    return !w || !TR.render(k, SUB).endsWith(lead(w[0], w[1]) + skel(w[0], w[1], w[2]) + '\n');
+  });
+  ok('TR-SKELETON-KIND each recipe\'s skeleton has the kind and title of the note it writes (Draft message: comms, Plan first: plan, …)',
+    wrong.length === 0 && Object.keys(want).length === KEYS.length, wrong.join(','));
   const text = TR.render('setup', SUB);
   const head = 'Skeleton for a new subtask (set title and created_at):\n';
   const start = text.indexOf(head);
@@ -190,8 +203,10 @@ for (let i = 0; i <= 10; i++) {
     ctx.exists && ctx.name === 'Context old' && !noCtx.exists && noCtx.path === `${S}/notes/Context (1 - Inventory).md`);
   const runNew = TR.render('run', withNotes([]));
   const runFill = TR.render('run', withNotes([n('Findings (1 - Inventory)', 'findings', true, '2026-12-01')]));
-  ok('TR-TARGET-WORDS the recipe says "fill it" for a note that exists and "create it from the skeleton below" for a new one',
-    /Findings \(1 - Inventory\)\.md \(create it from the skeleton below\)\./.test(runNew) && /Findings \(1 - Inventory\)\.md \(fill it\)\./.test(runFill));
+  ok('TR-TARGET-WORDS the recipe says "fill it" for a note that exists, and names kind and title for a new one',
+    runNew.indexOf('Findings (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings"):') >= 0
+    && runFill.indexOf('Findings (1 - Inventory).md (fill it):') >= 0
+    && TR.render('draft', withNotes([])).indexOf('Comms (1 - Inventory).md (create it from the note skeleton below, with kind: comms and title: "Comms").') >= 0);
 }
 
 // ---------- Blank ----------
@@ -219,11 +234,13 @@ for (let i = 0; i <= 10; i++) {
   ok('TR-LOG-SUBTASK a subtask\'s log step names the project task\'s Context note',
     subLog === 'Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]".', subLog);
   const withCtx = TR.facts(Object.assign(projData(), { notes: [{ path: `${P}/notes/Context (Platform).md`, kind: 'context', blank: false, created_at: '2026-12-01' }] }));
-  ok('TR-LOG-PROJECT the project task\'s log step names its own Context; with none the step is left out, except where the recipe creates it',
+  const missing = 'That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.';
+  const noPc = TR.facts(Object.assign(subData(), { projectNotes: [] }));
+  ok('TR-LOG-PROJECT the project task\'s log step names its own Context; with none it says to create it first, except where the recipe\'s own steps create it',
     /end of spice\/tasks\/Platform\/notes\/Context \(Platform\)\.md /.test(TR.logStep(withCtx, 'X'))
-    && TR.logStep(PROJ, 'X') === '' && /Context \(Platform\)\.md/.test(TR.logStep(PROJ, 'X', { creating: true }))
-    && !/Log section/.test(TR.render('run', PROJ).split('\n\nTask facts')[0])
-    && !/Log section/.test(TR.render('investigate', PROJ).split('\n\nTask facts')[0])
+    && TR.logStep(PROJ, 'X').endsWith(missing) && !/not written yet/.test(TR.logStep(PROJ, 'X', { creating: true }))
+    && TR.logStep(noPc, 'X', { creating: true }).endsWith(missing)
+    && TR.render('run', PROJ).split('\n\nTask facts')[0].indexOf(missing) > 0
     && /^3\. Append one line to the Log section at the end of spice\/tasks\/Platform\/notes\/Context \(Platform\)\.md/m.test(TR.render('checkpoint', PROJ)));
 }
 
@@ -231,7 +248,12 @@ for (let i = 0; i <= 10; i++) {
 {
   const run = TR.render('run', SUB);
   ok('TR-RUN-PROMPT with a filled prompt the steps start with that prompt, then When the work is done',
-    run.indexOf('Inventory every repo under ~/src.\n\nWhen the work is done:\n1. Write what you did and what you found to spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the skeleton below).\n2. Append one line') === 0, run.slice(0, 300));
+    run.indexOf('Inventory every repo under ~/src.\n\nWhen the work is done:\n1. Check each result against the real thing') === 0
+    && run.indexOf('\n2. Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2"): a verdict callout') > 0
+    && /\n3\. Append one line/.test(run), run.slice(0, 400));
+  const ans = TR.render('run', TR.facts(Object.assign(subData(), { notes: subData().notes.concat([{ path: `${S}/notes/Questions (1 - Inventory).md`, kind: 'questions', title: 'Questions', blank: false, created_at: '2026-12-05' }]) })));
+  ok('TR-RUN-ANSWERS with a filled prompt and answered Questions, Run also points at the answers',
+    ans.indexOf('Inventory every repo under ~/src.\n\nAlso read spice/tasks/Platform/1 - Inventory/notes/Questions (1 - Inventory).md: the owner\'s answers to earlier questions.') === 0, ans.slice(0, 300));
   const none = TR.render('run', TR.facts(Object.assign(subData(), { notes: [] })));
   ok('TR-RUN-NONE without one they start with Do this task and the read-first list',
     none.indexOf('Do this task: "Inventory the repos".\nRead first, in this order: spice/tasks/Platform/notes/Context (Platform).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md. The ask is the task note\'s text.\n\nWhen the work is done:\n1. ') === 0, none.slice(0, 300));
@@ -248,38 +270,43 @@ for (let i = 0; i <= 10; i++) {
 {
   const inv = TR.render('investigate', SUB).split('\n\nTask facts')[0];
   ok('TR-INVESTIGATE the investigate steps, word for word', inv === [
-    'Investigate the task "Inventory the repos" and report. Change nothing outside the notes named here: no code, no infrastructure, no messages.',
+    'Investigate the task "Inventory the repos" and report. Change nothing outside the notes named here: no code, no infrastructure, no messages. Read-only commands and throwaway local experiments are fine; clean them up.',
     'Read first, in this order: spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md. The question is the task note\'s text.',
-    'Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the skeleton below) with these sections, in this order:',
-    '1. Verdict: three lines or fewer.',
-    '2. What is true today: each fact with how you checked it.',
-    '3. Options: for each one, what it is, what it costs and what could go wrong.',
-    '4. Recommendation.',
+    'Work from primary sources (the code, the live system read-only, official docs), not from notes or memory. Find at least two real explanations or options before you settle, then try to disprove your leading answer and say what you tried.',
+    'Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2") with these sections, in this order:',
+    '1. Verdict: three lines or fewer, with your confidence (high, medium or low) and why.',
+    '2. What is true today: each fact with its source (file:line, the command and its output, or a link), marked verified or assumed.',
+    '3. Options: at least two, each with what it is, what it costs, what could go wrong, and what evidence would prove it wrong.',
+    '4. Recommendation, and what would change it.',
     '5. Not verified: what you assumed, and why you could not check it.',
     '6. Questions for the owner.',
-    'Then: Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]".',
+    'Then append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]".',
   ].join('\n'), inv);
   const cp = TR.render('checkpoint', SUB).split('\n\nTask facts')[0].split('\n');
   ok('TR-CHECKPOINT checkpoint rewrites the task\'s Context, writes the next prompt to a new Prompt 2, logs it and replies with its name',
     cp[0] === 'Checkpoint this session for the task "Inventory the repos", so that a session with no memory can continue from the notes alone.'
     && cp[1].indexOf('1. Rewrite spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: the goal, the state now,') === 0 && /Keep its Log section\.$/.test(cp[1])
-    && cp[2].indexOf('2. Write the continuation prompt to spice/tasks/Platform/1 - Inventory/notes/Prompt 2 (1 - Inventory).md (create it from the skeleton below). Start it with how to use it:') === 0
-    && /Do not repeat these rules in it; the copy button adds them\.$/.test(cp[2])
+    && cp[2].indexOf('2. Write the continuation prompt to spice/tasks/Platform/1 - Inventory/notes/Prompt 2 (1 - Inventory).md (create it from the note skeleton below, with kind: prompt and title: "Prompt 2"). Start it with one line telling the agent which folder or repository to work in.') === 0
+    && cp[2].indexOf('Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language') > 0
     && /^3\. Append one line .*\[\[Prompt 2 \(1 - Inventory\)\]\]"\.$/.test(cp[3])
-    && cp[4] === '4. Reply with the name of the prompt note, so the owner can copy it into a new session.' && cp.length === 5, cp.join('\n'));
+    && cp[4] === '4. Reply with [[Prompt 2 (1 - Inventory)]], so the owner can open it and use Copy for agent on it in a new session.' && cp.length === 5, cp.join('\n'));
   const cpNew = TR.render('checkpoint', PROJ).split('\n')[1];
-  ok('TR-CHECKPOINT-CREATE with no Context note the first step creates it', cpNew.indexOf('1. Create spice/tasks/Platform/notes/Context (Platform).md: ') === 0, cpNew);
+  ok('TR-CHECKPOINT-CREATE with no Context note the first step creates it', cpNew.indexOf('1. Create spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context"): ') === 0
+    && !/not written yet/.test(TR.render('checkpoint', PROJ).split('\n\nTask facts')[0]), cpNew);
   const su = TR.render('setup', SUB).split('\n\nTask facts')[0].split('\n');
   ok('TR-SETUP set up project names the task\'s own Context as the project context and puts new subtasks under the task folder',
     su[0].indexOf('Set up the task "Inventory the repos" as a project that documents itself:') === 0
-    && su[2].indexOf('1. Rewrite the project context spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: ') === 0
+    && su[2].indexOf('1. Rewrite this task\'s Context note spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: ') === 0
+    && TR.render('setup', PROJ).indexOf('1. Create the project context spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context"): ') > 0
+    && su[4].indexOf('(kind: context, title: "Context")') > 0 && su[5].indexOf('(kind: prompt, title: "Prompt")') > 0
     && su[3] === '2. Make one subtask per step. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under spice/tasks/Platform/1 - Inventory/, from the task skeleton below.'
     && su[6] === '5. Do not create Findings notes. The session that does the work writes them.'
-    && su[7] === '6. Reply with a table: step, subtask, where to run it, what it waits on.', su.slice(0, 8).join('\n'));
+    && /^6\. Append one line/.test(su[7])
+    && su[8] === '7. Reply with a table: step, subtask, where to run it, what it waits on.', su.slice(0, 9).join('\n'));
   const wu = TR.render('wrapup', SUB).split('\n\nTask facts')[0].split('\n');
   ok('TR-WRAPUP wrap up writes findings, brings the Context up to date, logs and lists what is ready to mark done',
     wu[0] === 'Wrap up this session\'s work on the task "Inventory the repos".'
-    && wu[1].indexOf('1. Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the skeleton below): the verdict in three lines or fewer,') === 0
+    && wu[1].indexOf('1. Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2"): a verdict callout in three lines or fewer;') === 0
     && wu[2] === '2. Bring the state-now part of spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md up to date.'
     && /^3\. Append one line/.test(wu[3]) && wu[4] === '4. In your reply, list the tasks that are ready to mark done.', wu.join('\n'));
   ok('TR-UNKNOWN an unknown recipe renders nothing', TR.render('nope', SUB) === '' && TR.render('run', null) === '');
@@ -297,7 +324,7 @@ for (let i = 0; i <= 10; i++) {
     '- Parent chain: Platform migration › Inventory the repos',
     '- Project task: "Platform migration" · spice/tasks/Platform/Platform.md',
     '- Project context: spice/tasks/Platform/notes/Context (Platform).md (exists)',
-    '- Subtasks: "Bravo" open · "Alpha" open · "Charlie" done',
+    '- Subtasks: "Bravo" [[Bravo]] open · "Alpha" [[Alpha]] open · "Charlie" [[Charlie]] done',
     '- Project: Sauce',
   ].join('\n'), block);
   const TNV = new Function('window', `${read('platform/mechanisms/task-entity/task-note-view.js')}\nreturn TaskNoteView;`)(win);
@@ -317,13 +344,14 @@ for (let i = 0; i <= 10; i++) {
     && all.every((t) => !/(^|[\s(])\/(Users|home)\//m.test(t) && t.indexOf('Vault root on this machine') < 0));
   const noCtx = TR.facts(Object.assign(subData(), { notes: [] }));
   const wu = TR.render('wrapup', noCtx).split('\n\nTask facts')[0].split('\n');
-  ok('TR-LEFT-OUT-WRAPUP wrap up on a task with no Context has no state-now step, and the steps renumber',
-    wu.length === 4 && !/state-now/.test(wu.join('\n')) && /^2\. Append one line/.test(wu[2]) && /^3\. In your reply/.test(wu[3]), wu.join('\n'));
+  ok('TR-LEFT-OUT-WRAPUP wrap up on a task with no Context creates one instead of updating its state-now part',
+    wu.length === 5 && !/state-now/.test(wu.join('\n')) && /^2\. Create spice\/tasks\/Platform\/1 - Inventory\/notes\/Context \(1 - Inventory\)( 2)?\.md \(kind: context, title: "Context"\) with the goal and the state now, so the next session starts from it\.$/.test(wu[2])
+    && /^3\. Append one line/.test(wu[3]) && /^4\. In your reply/.test(wu[4]), wu.join('\n'));
   const pb = TR.factsBlock(PROJ);
   ok('TR-LEFT-OUT-PROJECT a project task has no Parent chain or Project task line; empty lines are left out; no notes reads none',
     !/Parent chain|Project task:|- Project: /.test(pb) && /\n- Notes there now: none\n/.test(pb)
     && /\n- Project context: spice\/tasks\/Platform\/notes\/Context \(Platform\)\.md \(not written yet\)\n/.test(pb)
-    && /\n- Subtasks: "Inventory the repos" open$/.test(pb), pb);
+    && /\n- Subtasks: "Inventory the repos" \[\[1 - Inventory\]\] open$/.test(pb), pb);
 }
 
 // ---------- the recipes added after slice 1 ----------
@@ -331,9 +359,9 @@ for (let i = 0; i <= 10; i++) {
   const steps = (k, f) => TR.render(k, f || SUB).split('\n\nTask facts')[0];
   const has = (k, ...parts) => parts.every((p) => steps(k).indexOf(p) >= 0);
   ok('TR-PLAN Plan first writes the Plan note, changes nothing else, and stops for the owner\'s yes',
-    has('plan', 'Change nothing outside the notes named here', `Write ${S}/notes/Plan (1 - Inventory).md (create it from the skeleton below)`, 'wait for the owner\'s yes before you change anything', '[[Plan (1 - Inventory)]]'));
+    has('plan', 'Change nothing outside the notes named here', `Write ${S}/notes/Plan (1 - Inventory).md (create it from the note skeleton below, with kind: plan and title: "Plan")`, 'wait for the owner\'s yes before you change anything', 'Reply with [[Plan (1 - Inventory)]]', 'the options you rejected and why', 'Cite file:line'));
   ok('TR-REVIEW Review reads the filled Findings, checks each claim read-only and writes a Review note',
-    has('review', `Then read the findings: ${S}/notes/Findings (1 - Inventory).md.`, 'Run nothing that changes state', `${S}/notes/Review (1 - Inventory).md`, 'held, did not hold, not checked'));
+    has('review', `Then read the findings: ${S}/notes/Findings (1 - Inventory).md.`, 'run nothing that changes shared state', `${S}/notes/Review (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Review")`, 'held, did not hold, not checked', 'Form your own view from the primary sources first', 'approve, approve with changes, or reject'));
   ok('TR-RUNBOOK Make a runbook prefers the wiki and falls back to a Runbook note',
     has('runbook', 'spice/wiki/', `${S}/notes/Runbook (1 - Inventory).md`, '[[1 - Inventory]]'));
   ok('TR-SPLIT Split keeps the work under this task, gives each subtask a Context and a Prompt, and carries the subtask skeleton',
@@ -352,7 +380,8 @@ for (let i = 0; i <= 10; i++) {
   ok('TR-QUESTIONS Questions for me writes the Questions note with an empty Answer line and stops',
     has('questions', 'Do no more work after this', `${S}/notes/Questions (1 - Inventory).md`, '"Answer:" left empty', 'waits on the answers in [[Questions (1 - Inventory)]]'));
   ok('TR-DRAFT Draft message writes a Comms note from the Findings and never sends it',
-    has('draft', 'Do not send it', `${S}/notes/Comms (1 - Inventory).md`, 'Set to: and via:', `Build it from ${S}/notes/Findings (1 - Inventory).md`));
+    has('draft', 'Do not send it', `${S}/notes/Comms (1 - Inventory).md (create it from the note skeleton below, with kind: comms and title: "Comms")`, 'via: (Slack, Email, Teams or Other', `Build it from ${S}/notes/Findings (1 - Inventory).md`,
+      'concise and technical', 'short bullet points', 'Put a link inline next to each claim', 'Fence code only with a language'));
   const park = TR.render('park', SUB);
   ok('TR-PARK Park follow-ups waits for a yes, and its task skeleton has the project task as parent',
     park.indexOf('wait for the owner\'s yes or edits before you create anything') >= 0 && park.indexOf('parent_task: "[[Platform]]"') >= 0
@@ -396,7 +425,10 @@ for (let i = 0; i <= 10; i++) {
   const mt = TR.renderScope('meeting', sf);
   ok('TR-SCOPE-MEETING Meeting to tasks names the meeting, the tasks made from it, and a skeleton sourced to the meeting',
     mt.indexOf('Read spice/meetings/Standup.md.') >= 0 && mt.indexOf('- Tasks already made from it:\n  - "M" · spice/tasks/M/M.md') >= 0
-    && mt.indexOf('source: meeting\nsource_note: "[[Standup]]"\nparent_task:\n') >= 0 && mt.indexOf('wait for the owner\'s yes or edits') >= 0, mt);
+    && mt.indexOf('source: meeting\nsource_note: "[[Standup]]"\nparent_task:\n') >= 0 && mt.indexOf('Wait for the owner\'s yes or edits') >= 0
+    && mt.indexOf('Note skeleton, drawn for the "Context" note (kind: context)') > 0, mt);
+  ok('TR-SCOPE-NO-SKELETON Plan my day and Week in review write no note, so they carry no note skeleton',
+    ['day', 'week'].every((k) => TR.renderScope(k, sf).indexOf('Note skeleton') < 0));
   const rules = TR.rules(SUB).split('\n').slice(0, 11);
   ok('TR-SCOPE-RULES the vault-wide recipes carry the same ten rules, pointing rule 1 at the vault facts',
     ['day', 'week', 'meeting'].every((k) => {

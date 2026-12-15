@@ -119,7 +119,7 @@ class MenuPopover {
     } else {
       row.innerHTML = iconSpan + labelSpan;
     }
-    row.style.cssText = `cursor: pointer; display: flex; align-items: center; gap: ${compact ? "8" : "10"}px;`
+    row.style.cssText = `cursor: pointer; display: flex; flex: 0 0 auto; align-items: center; gap: ${compact ? "8" : "10"}px;`
       + " width: 100%; text-align: left; box-sizing: border-box; border: none;"
       + " border-radius: 8px; background: transparent; color: var(--text-normal);"
       + " font-family: inherit; line-height: 1.25;"
@@ -206,15 +206,18 @@ class MenuPopover {
       handle.style.cssText = "flex: 0 0 auto; width: 40px; height: 4px; border-radius: 2px; background: var(--background-modifier-border); margin: 4px auto 8px;";
       panel.appendChild(handle);
     } else {
-      const rect = (anchor && anchor.getBoundingClientRect) ? anchor.getBoundingClientRect() : { left: 0, bottom: 0, width: 0 };
+      const rect = (anchor && anchor.getBoundingClientRect) ? anchor.getBoundingClientRect() : { left: 0, top: 0, bottom: 0, width: 0 };
       const vw = (typeof window !== "undefined" && window.innerWidth) || 1024;
+      const vh = (typeof window !== "undefined" && window.innerHeight) || 768;
       const minWidth = hasGridSection ? 340 : 300;
       const width = Math.min(vw - 16, Math.max(minWidth, Math.round(rect.width) || 0));
       let left = Math.round(rect.left || 0);
       if (left + width > vw - 8) left = Math.max(8, vw - 8 - width);
+      const place = this._placement(rect, vh);
+      panel.__placement = place.side;
       panel.style.cssText = panelBase
-        + ` position: fixed; top: ${Math.round((rect.bottom || 0) + 6)}px; left: ${left}px;`
-        + ` width: ${width}px; max-height: 60vh; border-radius: 8px; padding: 6px; gap: 1px;`;
+        + ` position: fixed; ${place.side === "above" ? "bottom" : "top"}: ${place.at}px; left: ${left}px;`
+        + ` width: ${width}px; max-height: ${place.maxHeight}px; border-radius: 8px; padding: 6px; gap: 1px;`;
     }
 
     // Single teardown for ALL dismiss paths (backdrop, Escape, re-open toggle,
@@ -299,6 +302,27 @@ class MenuPopover {
     } catch (_e) { return false; }
   }
 
+  // Where the desktop dropdown goes: below the anchor, unless the room
+  // below is short of 320px and there is more room above, then above it.
+  // maxHeight keeps the whole panel inside the window (8px margin), so a
+  // long menu scrolls inside the panel instead of running off the bottom.
+  // → { side: "below" | "above", at (top or bottom, px), maxHeight (px) }.
+  _placement(rect, vh) {
+    const r = rect || {};
+    const h = Number(vh) || 768;
+    const top = Number(r.top) || 0;
+    const bottom = Number(r.bottom) || top;
+    const gap = 6;
+    const margin = 8;
+    const below = Math.max(0, h - bottom - gap - margin);
+    const above = Math.max(0, top - gap - margin);
+    const cap = Math.round(h * 0.8);
+    if (below < 320 && above > below) {
+      return { side: "above", at: Math.round(h - top + gap), maxHeight: Math.max(120, Math.min(cap, Math.round(above))) };
+    }
+    return { side: "below", at: Math.round(bottom + gap), maxHeight: Math.max(120, Math.min(cap, Math.round(below))) };
+  }
+
   // opts.animate: the panel grows out of its anchor (desktop) or slides up
   // with a fading backdrop (mobile), and its rows rise in one after another.
   // Web Animations only, so nothing is left behind when it ends; skipped
@@ -315,11 +339,11 @@ class MenuPopover {
         try {
           const a = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
           const p = panel.getBoundingClientRect ? panel.getBoundingClientRect() : null;
-          if (a && p) origin = Math.round(a.left + a.width / 2 - p.left) + "px top";
+          if (a && p) origin = Math.round(a.left + a.width / 2 - p.left) + (panel.__placement === "above" ? "px bottom" : "px top");
         } catch (_e) { /* default origin */ }
         panel.style.transformOrigin = origin;
         panel.animate([
-          { opacity: 0, transform: "translateY(-6px) scale(0.94)" },
+          { opacity: 0, transform: (panel.__placement === "above" ? "translateY(6px)" : "translateY(-6px)") + " scale(0.94)" },
           { opacity: 1, transform: "translateY(0) scale(1)" },
         ], { duration: 220, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)" });
       }
