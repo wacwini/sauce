@@ -11,7 +11,9 @@
  *
  * Interface:
  *   MenuPopover.open(entries, opts)
- *     entries: [{ label, icon?, onSelect(), danger?, sublabel? }]
+ *     entries: [{ label, icon?, onSelect(), danger?, sublabel?, hint? }]
+ *              — hint: a sentence shown as the row's tooltip on hover
+ *                (the title attribute) and read by screen readers.
  *              — a bare { section: "This project" } marker starts a new group.
  *              — { section: "Vault", layout: "grid" } renders THAT section's
  *                rows in a 2-column grid instead of a stacked full-width list
@@ -124,6 +126,11 @@ class MenuPopover {
       + (isMobile
         ? " padding: 12px; font-size: 1em;"
         : (compact ? " padding: 8px; font-size: 0.88em;" : " padding: 8px 10px; font-size: 0.9em;"));
+    const hint = String((entry && entry.hint) || "").trim();
+    if (hint) {
+      row.title = hint;
+      try { if (typeof row.setAttribute === "function") row.setAttribute("aria-description", hint); } catch (_e) {}
+    }
     row.onmouseenter = () => { row.style.background = "var(--background-modifier-hover)"; };
     row.onmouseleave = () => { row.style.background = "transparent"; };
     row.onclick = () => {

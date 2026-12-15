@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * run-task-recipes.js — Copy for agent: TaskRecipes fills one of five prompt
- * recipes (run, investigate, checkpoint, setup, wrapup) with a task's facts
+ * run-task-recipes.js — Copy for agent: TaskRecipes fills one of sixteen
+ * task recipes with a task's facts, or one of three vault-wide recipes
+ * (Plan my day, Week in review, Meeting to tasks) with the vault's tasks,
  * and follows it with the ten rules. Checks the pure core on plain data
  * (paths, rules, skeletons, targets, blank notes, the project task, left-out
  * lines), gather against a fake vault, and the menu. Every rule check is
@@ -33,7 +34,8 @@ win.customJS.TaskDialog = new TDlgClass();
 const TR = loadTR(SRC);
 win.customJS.TaskRecipes = new TR();
 const TD = TDocsClass;
-const KEYS = ['run', 'investigate', 'checkpoint', 'setup', 'wrapup'];
+const KEYS = ['run', 'investigate', 'plan', 'review', 'runbook', 'setup', 'split', 'parallel', 'brief', 'tidy',
+  'checkpoint', 'questions', 'draft', 'park', 'stop', 'wrapup'];
 
 // ---------- plain data: a subtask of a project task, and the project task ----------
 
@@ -89,7 +91,7 @@ const outputs = (T) => {
     return o.text.split(ROOT_DIR).length !== 2 || lines.length !== 1 || lines[0] !== '- Vault root on this machine: ' + ROOT_DIR;
   });
   ok('TR-PATHS in every recipe the vault root appears once, on the facts block\'s root line, and no other line holds it',
-    all.length === 10 && bad.length === 0, bad.map((o) => o.key).join(','));
+    all.length === KEYS.length * 2 && bad.length === 0, bad.map((o) => o.key).join(','));
   const shape = all.every((o) => {
     const i = o.text.indexOf('\n\nTask facts (read from the vault on ');
     const j = o.text.indexOf('\n\nRules for this vault.');
@@ -324,6 +326,97 @@ for (let i = 0; i <= 10; i++) {
     && /\n- Subtasks: "Inventory the repos" open$/.test(pb), pb);
 }
 
+// ---------- the recipes added after slice 1 ----------
+{
+  const steps = (k, f) => TR.render(k, f || SUB).split('\n\nTask facts')[0];
+  const has = (k, ...parts) => parts.every((p) => steps(k).indexOf(p) >= 0);
+  ok('TR-PLAN Plan first writes the Plan note, changes nothing else, and stops for the owner\'s yes',
+    has('plan', 'Change nothing outside the notes named here', `Write ${S}/notes/Plan (1 - Inventory).md (create it from the skeleton below)`, 'wait for the owner\'s yes before you change anything', '[[Plan (1 - Inventory)]]'));
+  ok('TR-REVIEW Review reads the filled Findings, checks each claim read-only and writes a Review note',
+    has('review', `Then read the findings: ${S}/notes/Findings (1 - Inventory).md.`, 'Run nothing that changes state', `${S}/notes/Review (1 - Inventory).md`, 'held, did not hold, not checked'));
+  ok('TR-RUNBOOK Make a runbook prefers the wiki and falls back to a Runbook note',
+    has('runbook', 'spice/wiki/', `${S}/notes/Runbook (1 - Inventory).md`, '[[1 - Inventory]]'));
+  ok('TR-SPLIT Split keeps the work under this task, gives each subtask a Context and a Prompt, and carries the subtask skeleton',
+    has('split', 'do not make a new "Part 2" task', 'notes/Context (<subtask name>).md', 'notes/Prompt (<subtask name>).md', 'Skeleton for a new subtask'));
+  ok('TR-PARALLEL Run subtasks in parallel names the open subtasks and hands each subagent the rules',
+    has('parallel', 'Open subtasks: [[Bravo]], [[Alpha]].', 'the rules below word for word', 'Findings (<subtask name>).md')
+    && !/Charlie|Delta/.test(steps('parallel')));
+  const noKids = TR.facts(Object.assign(subData(), { subtasks: [] }));
+  ok('TR-PARALLEL-NONE with no open subtasks it says so and stops', steps('parallel', noKids) === 'The task "Inventory the repos" has no open subtasks, so there is nothing to run in parallel. Say so and stop.');
+  ok('TR-BRIEF Brief me reads the whole project tree and writes a Brief note with no Log line',
+    has('brief', 'every task under spice/tasks/Platform/', `${S}/notes/Brief (1 - Inventory).md`, 'Add no Log line'));
+  ok('TR-TIDY Tidy project fixes links and Log lines, lists blank notes, and deletes nothing',
+    has('tidy', 'delete nothing', 'spice/tasks/Platform/notes/Context (Platform).md', '[[wikilink]]', 'list them in your report'));
+  ok('TR-TIDY-NO-CONTEXT on a project with no context, Tidy creates it with its Log',
+    steps('tidy', PROJ).indexOf('The project context spice/tasks/Platform/notes/Context (Platform).md is not written yet. Create it') >= 0);
+  ok('TR-QUESTIONS Questions for me writes the Questions note with an empty Answer line and stops',
+    has('questions', 'Do no more work after this', `${S}/notes/Questions (1 - Inventory).md`, '"Answer:" left empty', 'waits on the answers in [[Questions (1 - Inventory)]]'));
+  ok('TR-DRAFT Draft message writes a Comms note from the Findings and never sends it',
+    has('draft', 'Do not send it', `${S}/notes/Comms (1 - Inventory).md`, 'Set to: and via:', `Build it from ${S}/notes/Findings (1 - Inventory).md`));
+  const park = TR.render('park', SUB);
+  ok('TR-PARK Park follow-ups waits for a yes, and its task skeleton has the project task as parent',
+    park.indexOf('wait for the owner\'s yes or edits before you create anything') >= 0 && park.indexOf('parent_task: "[[Platform]]"') >= 0
+    && park.indexOf('Skeleton for a new task (set title and created_at):') >= 0);
+  ok('TR-STOP Stop and record writes a Dead end note and tells the Context what not to retry',
+    has('stop', `${S}/notes/Dead end (1 - Inventory).md`, 'what not to try again, with a [[link]] to [[Dead end (1 - Inventory)]]'));
+  const n = (name, kind, title, blank, created) => ({ path: `${S}/notes/${name}.md`, kind, title, blank, created_at: created });
+  const wn = (notes) => TR.facts(Object.assign(subData(), { notes }));
+  const r1 = TR.titled(wn([n('Review (1 - Inventory)', 'findings', 'Review', false, '2026-12-01')]), 'findings', 'Review');
+  const r2 = TR.titled(wn([n('Review (1 - Inventory)', 'findings', 'Review', true, '2026-12-01'), n('Findings (1 - Inventory)', 'findings', 'Findings', true, '2026-11-01')]), 'findings', 'Review');
+  ok('TR-TITLED a titled note numbers past filled ones and fills a blank one of its own title only',
+    r1.name === 'Review 2 (1 - Inventory)' && !r1.exists && r2.exists && r2.name === 'Review (1 - Inventory)', JSON.stringify([r1, r2]));
+  const answered = wn([n('Questions (1 - Inventory)', 'questions', 'Questions', false, '2026-12-05')]);
+  ok('TR-ANSWERS Run reads the newest filled Questions note as the owner\'s answers',
+    TR.render('run', answered).indexOf(`${S}/notes/Questions (1 - Inventory).md (the owner's answers)`) >= 0);
+}
+{
+  const sf = TR.scopeFacts({
+    now: '2026-12-14 09:30', iso: '2026-12-14T09:30:00-07:00', today: '2026-12-14', weekStart: '2026-12-08', root: ROOT_DIR, vaultName: 'Work',
+    tasks: [
+      { path: 'spice/tasks/A/A.md', title: 'A', status: 'open', due: '2026-12-10', prompt: true },
+      { path: 'spice/tasks/B/B.md', title: 'B', status: 'open', due: '2026-12-14' },
+      { path: 'spice/tasks/C/C.md', title: 'C', status: 'open', due: '2026-12-20' },
+      { path: 'spice/tasks/A/S/S.md', title: 'S', status: 'open', due: '2026-12-01', parent_task: '[[A]]' },
+      { path: 'spice/tasks/P/P.md', title: 'P', status: 'open', pinned_at: '2026-12-14T08:00' },
+      { path: 'spice/tasks/_done/2026/12/D/D.md', title: 'D', status: 'done', completed_at: '2026-12-09T10:00' },
+      { path: 'spice/tasks/_done/2026/11/E/E.md', title: 'E', status: 'done', completed_at: '2026-11-30' },
+      { path: 'spice/tasks/M/M.md', title: 'M', status: 'open', source_note: '[[Standup|the standup]]' },
+    ],
+    meeting: { path: 'spice/meetings/Standup.md', title: 'Standup' },
+  });
+  const day = TR.renderScope('day', sf);
+  ok('TR-SCOPE-DAY Plan my day lists the pinned task and the top-level tasks due by today, marking a ready prompt, and writes no note',
+    day.indexOf('- Now (pinned): "P" · spice/tasks/P/P.md') >= 0
+    && day.indexOf('- Due today or overdue:\n  - "A" · spice/tasks/A/A.md · due 2026-12-10 · prompt ready\n  - "B" · spice/tasks/B/B.md · due 2026-12-14\n') >= 0
+    && !/"C"|"S"/.test(day) && day.indexOf('Write no note.') >= 0, day);
+  const week = TR.renderScope('week', sf);
+  ok('TR-SCOPE-WEEK Week in review lists what finished in the window and what is overdue',
+    week.indexOf('- Finished from 2026-12-08 to 2026-12-14:\n  - "D" · spice/tasks/_done/2026/12/D/D.md · finished 2026-12-09') >= 0
+    && !/"E"/.test(week) && week.indexOf('- Open and overdue:\n  - "A"') >= 0, week);
+  const mt = TR.renderScope('meeting', sf);
+  ok('TR-SCOPE-MEETING Meeting to tasks names the meeting, the tasks made from it, and a skeleton sourced to the meeting',
+    mt.indexOf('Read spice/meetings/Standup.md.') >= 0 && mt.indexOf('- Tasks already made from it:\n  - "M" · spice/tasks/M/M.md') >= 0
+    && mt.indexOf('source: meeting\nsource_note: "[[Standup]]"\nparent_task:\n') >= 0 && mt.indexOf('wait for the owner\'s yes or edits') >= 0, mt);
+  const rules = TR.rules(SUB).split('\n').slice(0, 11);
+  ok('TR-SCOPE-RULES the vault-wide recipes carry the same ten rules, pointing rule 1 at the vault facts',
+    ['day', 'week', 'meeting'].every((k) => {
+      const t = TR.renderScope(k, sf);
+      return t.indexOf('\n\nVault facts (read from the vault on 2026-12-14 09:30):\n') > 0
+        && rules.every((l, i) => i === 1 || i === 3 || t.split('\n').indexOf(l) >= 0)
+        && t.indexOf('1. Every vault path here is relative to the vault root in the vault facts.') >= 0;
+    }));
+  ok('TR-SCOPE-UNKNOWN an unknown vault-wide key, or Meeting to tasks with no meeting, gives no text',
+    TR.renderScope('nope', sf) === '' && TR.renderScope('meeting', TR.scopeFacts({ today: '2026-12-14' })) === '');
+}
+{
+  const dp = read('platform/mechanisms/task-entity/task-day-plan.js');
+  const ml = read('platform/mechanisms/task-entity/task-meeting-list.js');
+  ok('TR-WIRE-DAY the Plan the day panel head has a Copy for agent button that opens the vault-wide menu, before Shut down',
+    /sauce-dp-agent[\s\S]{0,900}TR\.openScopeMenu\(\{ app, anchor: ag \}\)[\s\S]{0,200}sauce-dp-shutdown/.test(dp));
+  ok('TR-WIRE-MEETING a meeting\'s task bar has a Copy for agent button that copies Meeting to tasks for that meeting',
+    /sauce-mtg-agent[\s\S]{0,600}TR\.copyScope\(appRef, 'meeting', \{ meetingPath \}\)/.test(ml));
+}
+
 // ---------- gather against a fake vault ----------
 
 function makeApp(seed, opts) {
@@ -393,11 +486,17 @@ function makeApp(seed, opts) {
   const m = opened[0];
   const sections = m ? m.entries.filter((e) => 'section' in e && !('label' in e)).map((e) => e.section) : [];
   const rows = m ? m.entries.filter((e) => 'label' in e).map((e) => e.label) : [];
-  ok('TR-MENU openMenu passes five entries in two sections to MenuPopover.open, titled Copy for agent, on the anchor',
-    !!m && JSON.stringify(sections) === JSON.stringify(['Start a new session', 'For the session you are in'])
-    && JSON.stringify(rows) === JSON.stringify(['Run this task', 'Investigate', 'Checkpoint', 'Set up project', 'Wrap up'])
-    && m.entries[0].section === 'Start a new session' && m.entries[3].section === 'For the session you are in'
+  ok('TR-MENU openMenu passes sixteen entries in three sections to MenuPopover.open, titled Copy for agent, on the anchor',
+    !!m && JSON.stringify(sections) === JSON.stringify(['Start a new session', 'Project', 'For the session you are in'])
+    && JSON.stringify(rows) === JSON.stringify(['Run this task', 'Investigate', 'Plan first', 'Review', 'Make a runbook',
+      'Set up project', 'Split this task', 'Run subtasks in parallel', 'Brief me', 'Tidy project',
+      'Checkpoint', 'Questions for me', 'Draft message', 'Park follow-ups', 'Stop and record', 'Wrap up'])
+    && JSON.stringify(TR.RECIPES.map((r) => r.key)) === JSON.stringify(KEYS)
+    && m.entries[0].section === 'Start a new session' && m.entries[6].section === 'Project' && m.entries[12].section === 'For the session you are in'
     && m.opts.title === 'Copy for agent' && m.opts.anchor === anchor, JSON.stringify(m && m.entries.map((e) => e.label || e.section)));
+  ok('TR-MENU-HINTS every menu row carries its recipe\'s one-line hover hint',
+    m.entries.filter((e) => 'label' in e).every((e) => { const r = TR.RECIPES.find((x) => x.label === e.label); return r && e.hint === r.hint && /^\S.{20,140}\.$/.test(e.hint); })
+    && TR.SCOPE_RECIPES.every((r) => /^\S.{20,140}\.$/.test(r.hint || '')));
   notices.length = 0;
   m.entries.find((e) => e.label === 'Wrap up').onSelect();
   await new Promise((r) => setTimeout(r, 20));
@@ -427,14 +526,46 @@ function makeApp(seed, opts) {
   ok('TR-GUIDE the guide covers Context, Prompt, Findings, Log, Names, Subtasks, Links and Style, and holds no installer token',
     ['## Context', '## Prompt', '## Findings', '## Log', '## Names', '## Subtasks', '## Links', '## Style'].every((h) => guide.indexOf('\n' + h + '\n') >= 0)
     && !/\{\{/.test(guide) && guide.indexOf('- <YYYY-MM-DD> · [[<task name>]] · <one sentence> · [[<note name>]]') >= 0);
-  const mirrors = ['task-recipes.js', 'agent-guide.md', 'task-docs.js', 'task-today-list.js'].filter((n) => {
+  const mirrors = ['task-recipes.js', 'agent-guide.md', 'task-docs.js', 'task-today-list.js', 'task-day-plan.js', 'task-meeting-list.js'].filter((n) => {
     const m2 = path.join(ROOT, 'ranch/scripts/task-entity', n);
     return !fs.existsSync(m2) || fs.readFileSync(m2, 'utf8') !== read('platform/mechanisms/task-entity/' + n);
   });
   ok('TR-MIRROR the ranch/scripts mirrors equal their platform source', mirrors.length === 0, mirrors.join(', '));
   ok('TR-INSTANCE every method a caller reaches through customJS is on the instance',
-    ['facts', 'target', 'rules', 'logStep', 'factsBlock', 'render', 'gather', 'copy', 'openMenu'].every((k) => typeof win.customJS.TaskRecipes[k] === 'function')
-    && win.customJS.TaskRecipes.GUIDE === GUIDE && win.customJS.TaskRecipes.RECIPES.length === 5);
+    ['facts', 'target', 'titled', 'rules', 'logStep', 'factsBlock', 'render', 'gather', 'copy', 'openMenu',
+      'scopeFacts', 'renderScope', 'gatherScope', 'copyScope', 'openScopeMenu'].every((k) => typeof win.customJS.TaskRecipes[k] === 'function')
+    && win.customJS.TaskRecipes.GUIDE === GUIDE && win.customJS.TaskRecipes.RECIPES.length === 16 && win.customJS.TaskRecipes.SCOPE_RECIPES.length === 3);
+
+  // ---------- vault-wide recipes against the fake vault ----------
+  const vapp = makeApp({
+    'spice/tasks/Late/Late.md': { fm: { type: 'task', title: 'Late one', status: 'open', due: '2000-01-02' } },
+    'spice/tasks/Late/notes/Prompt (Late).md': { fm: { type: 'task-doc', kind: 'prompt', title: 'Prompt', created_at: '2026-12-01' }, body: header + 'Do the late thing.\n' },
+    'spice/tasks/Late/Sub/Sub.md': { fm: { type: 'task', title: 'Sub', status: 'open', due: '2000-01-01', parent_task: '[[Late]]' } },
+    'spice/tasks/Later/Later.md': { fm: { type: 'task', title: 'Later', status: 'open', due: '2999-01-01' } },
+    'spice/tasks/Made/Made.md': { fm: { type: 'task', title: 'Made here', status: 'open', source_note: '[[Standup]]' } },
+    'spice/tasks/_trash/Gone/Gone.md': { fm: { type: 'task', title: 'Gone', status: 'open', due: '2000-01-01' } },
+    'spice/meetings/Standup.md': { fm: { title: 'Daily standup' }, body: '-> fix it' },
+  });
+  const day = await TR.gatherScope(vapp, { key: 'day' });
+  const df = day && TR.scopeFacts(day);
+  ok('TR-SCOPE-GATHER-DAY Plan my day lists open top-level tasks due today or before, not subtasks, not trash, and marks a filled prompt',
+    !!df && df.dueNow.map((t) => t.title).join(',') === 'Late one' && df.dueNow[0].prompt === true && day.root === ROOT_DIR, JSON.stringify(df && df.dueNow));
+  const mtg = await TR.gatherScope(vapp, { key: 'meeting', meetingPath: 'spice/meetings/Standup.md' });
+  const mf = mtg && TR.scopeFacts(mtg);
+  ok('TR-SCOPE-GATHER-MEETING Meeting to tasks names the meeting and the tasks already made from it',
+    !!mf && mf.meeting.title === 'Daily standup' && mf.made.map((t) => t.title).join(',') === 'Made here', JSON.stringify(mf && [mf.meeting, mf.made]));
+  opened.length = 0;
+  win.customJS.MenuPopover = { open: (entries, opts) => { opened.push({ entries, opts }); return { overlay: true }; } };
+  win.customJS.TaskRecipes.openScopeMenu({ app: vapp, anchor });
+  const sm = opened[0];
+  ok('TR-SCOPE-MENU the Plan the day menu holds Plan my day and Week in review, titled Copy for agent',
+    !!sm && JSON.stringify(sm.entries.map((e) => e.label || e.section)) === JSON.stringify(['Today', 'Plan my day', 'Week in review']) && sm.opts.title === 'Copy for agent'
+    && sm.entries[1].hint === TR.SCOPE_RECIPES[0].hint && !!sm.entries[1].hint);
+  win.customJS.TaskTodayList = { copyText: async (t) => { copied.push(t); return true; } };
+  const before = copied.length;
+  const mr = await win.customJS.TaskRecipes.copyScope(vapp, 'meeting', { meetingPath: 'spice/meetings/Standup.md' });
+  ok('TR-SCOPE-COPY Meeting to tasks copies its recipe for that meeting',
+    mr.ok && copied.length === before + 1 && copied[before].indexOf('Turn the meeting "Daily standup" into tasks') === 0);
 
   const failed = results.filter((r) => !r[1]);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);

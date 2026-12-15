@@ -47,6 +47,10 @@ The last section of a Context note. One line per entry, newest last, append only
 
 - A note is `<Title> (<task name>).md`.
 - A second note of a kind is `<Kind> 2`, then `<Kind> 3`.
+- Some notes carry their own title over their kind: a Review and a Dead end are
+  Findings, a Brief and a Runbook are notes. Their second is `Review 2` and so on.
+- A Questions note has one section per decision and ends each with an empty
+  `Answer:` line. The owner writes the answer there; the next session reads it.
 - A continuation is a new prompt in the same task, never a new task.
 
 ## Subtasks

@@ -187,10 +187,22 @@ to the clipboard.
   (not for a task under `_trash/`), `Copy for agent…` in a To-Do row's More
   actions menu (folder tasks only), and `Copy for agent` on a prompt note's
   header card, which copies Run with that note's prompt.
-- **The menu.** `Copy for agent`, a `MenuPopover` (a sheet on a phone): Start a
-  new session (Run this task, Investigate) and For the session you are in
-  (Checkpoint, Set up project, Wrap up). Choosing one copies it and says
+- **The menu.** `Copy for agent`, a `MenuPopover` (a sheet on a phone), in
+  three sections. Start a new session: Run this task, Investigate, Plan first,
+  Review, Make a runbook. Project: Set up project, Split this task, Run
+  subtasks in parallel, Brief me, Tidy project. For the session you are in:
+  Checkpoint, Questions for me, Draft message, Park follow-ups, Stop and
+  record, Wrap up. Choosing one copies it and says
   `<Entry> copied (<n> characters)`.
+- **Vault-wide recipes.** `Copy for agent` in the Plan the day panel's head
+  opens Plan my day and Week in review; `Copy for agent` beside a meeting's
+  Make tasks copies Meeting to tasks for that meeting. Their facts are the
+  vault's tasks (`gatherScope`, then the pure `scopeFacts`): the pinned
+  task, open top-level tasks due by today (marked when a filled prompt is
+  ready), tasks finished in the last seven days, overdue ones, and the tasks
+  made from the meeting. The same ten rules follow, rule 1 pointing at the
+  vault facts. Plan my day and Week in review write no note; Meeting to tasks
+  and Park follow-ups list what they would make and wait for a yes.
 - **The text.** The recipe's steps, the task facts, then the rules. The facts
   are read at click time (`gather`, then the pure `facts`): the vault root on
   this device, the task, its notes (filled or blank, `TaskDocs.isBlank`), the
@@ -200,7 +212,9 @@ to the clipboard.
 - **Targets.** A recipe names the note it writes (`target`): the task's oldest
   blank note of that kind, else a new `<Title> (<Task>).md`, `Prompt 2`,
   `Prompt 3` and so on, with ` 2`, ` 3` added while the name is taken anywhere
-  in the vault. A task has one Context note.
+  in the vault. A task has one Context note. Review, Brief, Runbook and Dead
+  end are titled notes (`titled`): a blank one of that title is filled, else
+  `<Title> 2` and so on.
 - **Rules.** Ten rules follow every recipe (`rules`), then a note skeleton
   that is `TaskDocs.compose`'s output. Rule 2 names the agent guide,
   `ranch/scripts/task-entity/agent-guide.md` (`TaskRecipes.GUIDE`), which this

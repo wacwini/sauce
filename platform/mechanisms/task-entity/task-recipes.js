@@ -12,6 +12,13 @@ class TaskRecipes {
 
     facts(data) { return TaskRecipes.facts(data); }
     target(facts, kind) { return TaskRecipes.target(facts, kind); }
+    titled(facts, kind, title) { return TaskRecipes.titled(facts, kind, title); }
+    scopeFacts(data) { return TaskRecipes.scopeFacts(data); }
+    renderScope(key, facts) { return TaskRecipes.renderScope(key, facts); }
+    gatherScope(app, opts) { return TaskRecipes.gatherScope(app, opts); }
+    copyScope(app, key, opts) { return TaskRecipes.copyScope(app, key, opts); }
+    openScopeMenu(opts) { return TaskRecipes.openScopeMenu(opts); }
+    get SCOPE_RECIPES() { return TaskRecipes.SCOPE_RECIPES; }
     rules(facts) { return TaskRecipes.rules(facts); }
     logStep(facts, noteName, opts) { return TaskRecipes.logStep(facts, noteName, opts); }
     factsBlock(facts) { return TaskRecipes.factsBlock(facts); }
@@ -33,11 +40,22 @@ class TaskRecipes {
     /** The menu entries, in order, with the section each sits in. */
     static get RECIPES() {
         return [
-            { key: 'run', label: 'Run this task', section: 'Start a new session' },
-            { key: 'investigate', label: 'Investigate', section: 'Start a new session' },
-            { key: 'checkpoint', label: 'Checkpoint', section: 'For the session you are in' },
-            { key: 'setup', label: 'Set up project', section: 'For the session you are in' },
-            { key: 'wrapup', label: 'Wrap up', section: 'For the session you are in' },
+            { key: 'run', label: 'Run this task', section: 'Start a new session', hint: 'New session. Runs the task\'s prompt (or the task note), then writes Findings and a Log line.' },
+            { key: 'investigate', label: 'Investigate', section: 'Start a new session', hint: 'New session. Looks into the question without changing anything; writes Findings with a verdict, options and a recommendation.' },
+            { key: 'plan', label: 'Plan first', section: 'Start a new session', hint: 'New session. Writes a Plan note and stops for your yes before changing anything.' },
+            { key: 'review', label: 'Review', section: 'Start a new session', hint: 'New session. Checks the last Findings against the real system and writes a Review of what held up.' },
+            { key: 'runbook', label: 'Make a runbook', section: 'Start a new session', hint: 'New session. Turns the finished work into step-by-step instructions for next time.' },
+            { key: 'setup', label: 'Set up project', section: 'Project', hint: 'Paste into the session that knows the plan. Writes the project context and one subtask per step, each with a Context and a Prompt.' },
+            { key: 'split', label: 'Split this task', section: 'Project', hint: 'Current session. Breaks this task into subtasks, each with a Context and a Prompt, instead of a Part 2 task.' },
+            { key: 'parallel', label: 'Run subtasks in parallel', section: 'Project', hint: 'New session. Runs every open subtask at once, one subagent each; each writes its own Findings.' },
+            { key: 'brief', label: 'Brief me', section: 'Project', hint: 'New session. Read-only status of the whole project: done, in flight, blocked, next. Writes a Brief note.' },
+            { key: 'tidy', label: 'Tidy project', section: 'Project', hint: 'New session. Fixes broken links and missing Log lines across the project and lists blank notes. Deletes nothing.' },
+            { key: 'checkpoint', label: 'Checkpoint', section: 'For the session you are in', hint: 'Current session, when its context is filling up. Saves the context and writes the next Prompt, to continue in a fresh session.' },
+            { key: 'questions', label: 'Questions for me', section: 'For the session you are in', hint: 'Current session. Stops and writes the decisions it needs from you, with options and a recommendation. You answer in the note.' },
+            { key: 'draft', label: 'Draft message', section: 'For the session you are in', hint: 'Current session. Drafts a Slack, ticket or PR message into a Comms note for you to send. Never sends it.' },
+            { key: 'park', label: 'Park follow-ups', section: 'For the session you are in', hint: 'Current session. Turns side issues it noticed into new tasks, after your yes. Does none of them.' },
+            { key: 'stop', label: 'Stop and record', section: 'For the session you are in', hint: 'Current session, when it went wrong. Records what was tried and why it failed, so no one repeats it.' },
+            { key: 'wrapup', label: 'Wrap up', section: 'For the session you are in', hint: 'Current session, when the work is done. Writes Findings, updates the Context, logs it and lists tasks ready to mark done.' },
         ];
     }
 
@@ -222,6 +240,23 @@ class TaskRecipes {
         return TaskRecipes._newNote(f.task.notesFolder, title, f.task.name, f.taken);
     }
 
+    /**
+     * Like target, for a note of `kind` with its own title (Review, Brief,
+     * Dead end, Runbook): the task's oldest blank note of that kind whose
+     * title starts with `title`; else a new note `<title>`, or
+     * `<title> <n>` when the task has notes of that title already. Pure.
+     */
+    static titled(facts, kind, title) {
+        const f = facts || {};
+        const notes = Array.isArray(f.notes) ? f.notes : [];
+        const k = String(kind || 'note');
+        const t = String(title || TaskRecipes._label(k));
+        const same = notes.filter((n) => n.kind === k && (n.title === t || n.title.indexOf(t + ' ') === 0)).sort(TaskRecipes._byCreated);
+        const pick = same.find((n) => n.blank);
+        if (pick) return { path: pick.path, name: pick.name, title: pick.title, exists: true };
+        return TaskRecipes._newNote(f.task.notesFolder, same.length ? t + ' ' + (same.length + 1) : t, f.task.name, f.taken);
+    }
+
     static _how(t) { return t && t.exists ? 'fill it' : 'create it from the skeleton below'; }
 
     /**
@@ -242,28 +277,32 @@ class TaskRecipes {
     static _noteSkeleton(f) {
         const TD = TaskRecipes._cjs().TaskDocs;
         if (!TD || typeof TD.compose !== 'function') return '';
-        return TD.compose('findings', 'Findings', f.task.name, f.iso);
+        return TD.compose('findings', 'Findings', f.task ? f.task.name : '<task name>', f.iso);
     }
 
     /** The skeleton a new subtask starts from: what the task dialog writes. */
-    static _taskSkeleton(f) {
+    static _taskSkeleton(f, opts) {
+        const o = opts || {};
         const cjs = TaskRecipes._cjs();
         const TE = cjs.TaskEntity;
         const TDlg = cjs.TaskDialog;
         if (!TE || !TDlg || typeof TE.composeNote !== 'function' || typeof TDlg.renderNote !== 'function') return '';
-        const project = f.task.project ? { name: f.task.project, slug: f.task.project_slug } : null;
-        const note = TE.composeNote({ title: '', parent_task: '[[' + f.task.name + ']]', project, links: [], now: f.iso });
+        const task = f.task || {};
+        const project = task.project ? { name: task.project, slug: task.project_slug } : null;
+        const parent = o.top ? '' : (o.parent || task.name);
+        const note = TE.composeNote({ title: '', parent_task: parent ? '[[' + parent + ']]' : '', project: o.top ? null : project, links: [], now: f.iso, source: o.source || '', source_note: o.source_note || '' });
         return TDlg.renderNote(note.frontmatter, note.body).replace(/\n+$/, '');
     }
 
     /** The rules every recipe ends with. Pure. */
     static rules(facts) {
         const f = facts || {};
+        const taskName = f.task ? f.task.name : '<task name>';
         const lines = [
             'Rules for this vault. They apply to every step above.',
             '1. Every vault path here is relative to the vault root in the task facts. If that folder does not exist, stop and say so.',
             '2. Before you write a note, read ' + TaskRecipes.GUIDE + '. If it is missing, carry on with these rules.',
-            '3. Write only to the notes named above. To add a note that is not named, name it "<Title> (' + f.task.name + ').md" and start it from the skeleton below.',
+            '3. Write only to the notes named above. To add a note that is not named, name it "<Title> (' + taskName + ').md" and start it from the skeleton below.',
             '4. In a note, point at other vault notes with [[wikilinks]], never with a full path: a task\'s folder moves when the task is finished. To open [[Name]], find Name.md under spice/tasks/.',
             '5. Keep each note\'s frontmatter and the two dataviewjs blocks under it. Write below them.',
             '6. Never change a task\'s status. In your report, list the tasks that are ready to mark done.',
@@ -313,8 +352,19 @@ class TaskRecipes {
         if (!f.isProject && f.projectContext.exists) out.push(f.projectContext.path);
         if (f.ownContext && !f.ownContext.blank) out.push(f.ownContext.path);
         out.push(f.task.path);
+        const asked = TaskRecipes._filled(f, 'questions', '');
+        if (asked.length) out.push(asked[asked.length - 1].path + ' (the owner\'s answers)');
         return TaskRecipes._inOrder(out);
     }
+
+    /** The task's filled notes of `kind`, oldest first, leaving out titles starting with `skip`. */
+    static _filled(f, kind, skip) {
+        return f.notes.filter((n) => n.kind === kind && !n.blank && !(skip && (n.title === skip || n.title.indexOf(skip + ' ') === 0)))
+            .sort(TaskRecipes._byCreated);
+    }
+
+    /** The project task's folder: the tree Brief me and Tidy project read. */
+    static _projectFolder(f) { return f.isProject ? f.task.folder : TaskRecipes._dirOf(f.projectTask.path); }
 
     static _numbered(steps) { return steps.filter(Boolean).map((s, i) => (i + 1) + '. ' + s); }
 
@@ -385,6 +435,138 @@ class TaskRecipes {
                 'In your reply, list the tasks that are ready to mark done.',
             ]));
         }
+        if (key === 'plan') {
+            const plan = TaskRecipes.target(f, 'plan');
+            return [
+                'Plan the task ' + quote + ' before doing it. Change nothing outside the notes named here: no code, no infrastructure, no messages.',
+                'Read first, in this order: ' + TaskRecipes._readFirst(f) + '. The ask is the task note\'s text.',
+            ].concat(TaskRecipes._numbered([
+                'Write ' + plan.path + ' (' + TaskRecipes._how(plan) + '): the goal in one line; the steps in order, each one action with the files, repositories or systems it touches; what could go wrong and how to undo it; how you will check that it worked; and what needs the owner\'s yes.',
+                TaskRecipes.logStep(f, plan.name),
+                'Stop. Reply with the plan\'s note name and its steps, one line each, and wait for the owner\'s yes before you change anything.',
+            ]));
+        }
+        if (key === 'review') {
+            const review = TaskRecipes.titled(f, 'findings', 'Review');
+            const done = TaskRecipes._filled(f, 'findings', 'Review');
+            const what = done.length
+                ? 'Then read the findings: ' + TaskRecipes._inOrder(done.map((n) => n.path)) + '.'
+                : 'This task has no filled Findings note: review the work the task note says was done.';
+            return [
+                'Review the work on the task ' + quote + '. Another session did it; check it, do not trust it. Change nothing outside the notes named here.',
+                'Read first, in this order: ' + TaskRecipes._readFirst(f) + '. ' + what,
+            ].concat(TaskRecipes._numbered([
+                'Check each claim (each fact, each "done", each "works") against the real thing: the code, the command output, the live system, read only. Run nothing that changes state.',
+                'Write ' + review.path + ' (' + TaskRecipes._how(review) + '): the verdict in three lines or fewer; a table of claim, result (held, did not hold, not checked) and how you checked; what the task asked for that is missing; and what to do next.',
+                TaskRecipes.logStep(f, review.name),
+            ]));
+        }
+        if (key === 'runbook') {
+            const rb = TaskRecipes.titled(f, 'note', 'Runbook');
+            return [
+                'Turn the work on the task ' + quote + ' into a runbook: the steps someone follows the next time this comes up, without reading the task.',
+                'Read first, in this order: ' + TaskRecipes._readFirst(f) + ', then the filled notes listed in the task facts.',
+            ].concat(TaskRecipes._numbered([
+                'If the vault has a spice/wiki/ folder, read the vault\'s CLAUDE.md and the wiki rules it points to, and write the runbook as a wiki page where those rules put it. Otherwise write it to ' + rb.path + ' (' + TaskRecipes._how(rb) + ').',
+                'The runbook has: when to use it; what you need first (access, tools); the steps in order with the exact commands; how to check each step worked; what went wrong last time and the fix; and a [[link]] back to [[' + f.task.name + ']].',
+                'Leave out what was true only this once: dates, one-off names, this session\'s dead ends.',
+                TaskRecipes.logStep(f, '<runbook name>'),
+            ]));
+        }
+        if (key === 'split') {
+            const out = [
+                'Split the task ' + quote + ' into subtasks: it has grown past one session. Keep the work under this task; do not make a new "Part 2" task.',
+                'The split comes from the task note, the notes listed in the task facts and what this session already knows.',
+            ].concat(TaskRecipes._numbered([
+                'Make one subtask per piece of work left. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under ' + f.task.folder + '/, from the task skeleton below.',
+                'In each new subtask, write notes/Context (<subtask name>).md (what that piece needs beyond [[' + context.name + ']]; link it, do not restate it) and notes/Prompt (<subtask name>).md for a session with no memory (the folder to start the session in and the tool, what to read first, what to do, what done looks like). Do not repeat these rules in it; the copy button adds them.',
+                (context.exists ? 'Update ' : 'Create ') + context.path + ': what is done so far, and the subtasks in order as [[links]]. Keep its Log section.',
+                TaskRecipes.logStep(f, context.name, { creating: true }),
+                'Reply with a table: subtask, what it does, what it waits on.',
+            ]));
+            const skeleton = TaskRecipes._taskSkeleton(f);
+            return skeleton ? out.concat(['', 'Skeleton for a new subtask (set title and created_at):', skeleton]) : out;
+        }
+        if (key === 'parallel') {
+            const open = f.subtasks.filter((x) => x.status === 'open');
+            if (!open.length) return ['The task ' + quote + ' has no open subtasks, so there is nothing to run in parallel. Say so and stop.'];
+            return [
+                'Run the open subtasks of ' + quote + ' in parallel. You are the orchestrator: one subagent per subtask, and you do none of the work yourself.',
+                'Open subtasks: ' + open.map((x) => '[[' + x.name + ']]').join(', ') + '.',
+            ].concat(TaskRecipes._numbered([
+                'Read ' + TaskRecipes._readFirst(f) + ', then each subtask\'s note and the notes in its notes/ folder. A subtask that needs another one\'s result waits for it: say which ones wait, and why, before you start.',
+                'Leave out a subtask with no filled Prompt note and no clear ask in its task note, and list it in your report.',
+                'Give each subagent its subtask\'s Prompt note text (or its task note), the vault root, and the rules below word for word. Each subagent writes its own Findings in its subtask\'s notes folder (its oldest blank findings note, else "Findings (<subtask name>).md" from the skeleton below) and appends its own line to the Log section at the end of ' + f.projectContext.path + (f.projectContext.exists ? ' (add the section if it is missing).' : ' (that note is not written yet: create it first, with the goal and the subtasks as [[links]], from the note skeleton below).'),
+                'Subagents bring questions to you, not to the owner. Ask the owner for anything rule 7 names once, with every ask together.',
+                'When every subagent is back, check that each wrote its Findings and its Log line, and write what is missing.',
+            ]));
+        }
+        if (key === 'brief') {
+            const brief = TaskRecipes.titled(f, 'note', 'Brief');
+            return [
+                'Brief the owner on ' + quote + ' and everything under it. Read only: change nothing outside the note named here.',
+            ].concat(TaskRecipes._numbered([
+                'Read ' + TaskRecipes._readFirst(f) + ', then every task under ' + TaskRecipes._projectFolder(f) + '/ and the notes in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.',
+                'Write ' + brief.path + ' (' + TaskRecipes._how(brief) + ') with the date at the top, then: the state in three lines or fewer; done, each with its Findings as a [[link]]; in flight; blocked, and on what; the next three steps; what needs the owner.',
+                'Add no Log line for this note.',
+            ]));
+        }
+        if (key === 'tidy') {
+            const pc = f.projectContext;
+            return [
+                'Tidy the records of ' + quote + ' and every task under it. Change notes only: never a task\'s status, title or folder, and delete nothing.',
+            ].concat(TaskRecipes._numbered([
+                'Read ' + (pc.exists ? pc.path + ', then ' : '') + 'every task under ' + TaskRecipes._projectFolder(f) + '/ and every note in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.',
+                'Rewrite each link that holds a full path, or that points at a note no longer where it says, as a [[wikilink]] to the note\'s name.',
+                pc.exists
+                    ? 'For each filled Findings note that the Log section at the end of ' + pc.path + ' does not link, append its line, oldest first: "- <the date it was written> · [[<task name>]] · <one sentence> · [[<note name>]]".'
+                    : 'The project context ' + pc.path + ' is not written yet. Create it, with the goal, the state now and the tasks as [[links]], and a Log section holding one line per filled Findings note, oldest first: "- <the date it was written> · [[<task name>]] · <one sentence> · [[<note name>]]".',
+                'Find the blank notes (only frontmatter and the header) and the Findings notes that hold only headings. Do not fill or delete them; list them in your report with the task each belongs to.',
+                'In your report, also list the tasks whose Findings say the work is done but which are still open.',
+            ]));
+        }
+        if (key === 'questions') {
+            const q = TaskRecipes.target(f, 'questions');
+            return ['Stop work on the task ' + quote + ' and put your open questions to the owner in a note. Do no more work after this.'].concat(TaskRecipes._numbered([
+                'Write ' + q.path + ' (' + TaskRecipes._how(q) + '). One section per decision you are blocked on, the most blocking first: the question in one line; what you know that bears on it; the options, each with what it costs and what could go wrong; your recommended answer and why; then a line "Answer:" left empty for the owner.',
+                'Leave out what you can answer yourself by reading, or by running something local.',
+                f.ownContext ? 'In the state-now part of ' + f.ownContext.path + ', add that the work waits on the answers in [[' + q.name + ']].' : '',
+                TaskRecipes.logStep(f, q.name),
+                'Reply with the note\'s name and the questions, one line each. Once the owner has answered, Run this task reads the answers.',
+            ]));
+        }
+        if (key === 'draft') {
+            const c = TaskRecipes.target(f, 'comms');
+            const done = TaskRecipes._filled(f, 'findings', '');
+            const from = done.length ? TaskRecipes._inOrder(done.map((n) => n.path)) : 'this session\'s work';
+            return ['Draft a message about the task ' + quote + ' for the owner to send. Do not send it, post it, or run anything that sends it.'].concat(TaskRecipes._numbered([
+                'If this session does not know who the message is for and where it goes (a Slack channel, a ticket, a pull request, an email), ask in one line before you write.',
+                'Write it to ' + c.path + ' (' + TaskRecipes._how(c) + '). Set to: and via: in the frontmatter and leave sent_at empty. Below the header, write only the message, so Copy message copies it whole.',
+                'Build it from ' + from + ', not from memory. Short and plain: the point in the first line, what you need from them if anything, then links. Claim nothing you have not checked; say what is not known yet.',
+                TaskRecipes.logStep(f, c.name),
+                'Reply with the message as it reads in the note.',
+            ]));
+        }
+        if (key === 'park') {
+            const parent = f.projectTask;
+            const out = ['Park the follow-ups this session noticed on the task ' + quote + ' but did not do: make each one a task so nothing is lost, and do none of them.'].concat(TaskRecipes._numbered([
+                'List the follow-ups first, one line each, and wait for the owner\'s yes or edits before you create anything.',
+                'Make each one a task: a folder and a note of the same name, from the task skeleton below. A follow-up of this project goes under ' + TaskRecipes._projectFolder(f) + '/ with parent_task: "[[' + parent.name + ']]"; anything else goes under spice/tasks/ with parent_task, project and project_slug left empty.',
+                'Give each one notes/Context (<task name>).md of three lines or fewer: what was noticed, where (as a [[link]] to [[' + f.task.name + ']] or a note), and why it matters.',
+                'For each new task: ' + TaskRecipes.logStep(f, '<new task name>'),
+                'Reply with the new tasks as [[links]].',
+            ].filter((x) => x !== 'For each new task: ')));
+            const skeleton = TaskRecipes._taskSkeleton(f, { parent: parent.name });
+            return skeleton ? out.concat(['', 'Skeleton for a new task (set title and created_at):', skeleton]) : out;
+        }
+        if (key === 'stop') {
+            const d = TaskRecipes.titled(f, 'findings', 'Dead end');
+            return ['Stop work on the task ' + quote + ' and record what happened, so the next session does not repeat it. Change nothing else, and undo nothing unless the owner asks.'].concat(TaskRecipes._numbered([
+                'Write ' + d.path + ' (' + TaskRecipes._how(d) + '): the verdict in three lines or fewer; what you tried, in order, each with what happened and the evidence (the command, the error, the output); why you think it failed, marked as a guess where it is one; what is left changed (files, branches, systems) and how to undo it; and what to try next, or what to ask first.',
+                f.ownContext ? 'In the state-now part of ' + f.ownContext.path + ', add what not to try again, with a [[link]] to [[' + d.name + ']].' : '',
+                TaskRecipes.logStep(f, d.name),
+            ]));
+        }
         return null;
     }
 
@@ -400,6 +582,245 @@ class TaskRecipes {
         const steps = TaskRecipes._steps(String(key || ''), f, opts || {});
         if (!steps) return '';
         return steps.join('\n') + '\n\n' + TaskRecipes.factsBlock(f) + '\n\n' + TaskRecipes.rules(f) + '\n';
+    }
+
+
+    // ---------- Vault-wide recipes: Plan my day, Week in review (the Plan the
+    // day panel) and Meeting to tasks (a meeting note). Their facts are the
+    // vault's tasks, not one task's notes. ----------
+
+    /** The vault-wide recipes. menu: false ones are copied straight from their button. */
+    static get SCOPE_RECIPES() {
+        return [
+            { key: 'day', label: 'Plan my day', section: 'Today', hint: 'New session. Suggests an order for today\'s and overdue tasks. Writes nothing.' },
+            { key: 'week', label: 'Week in review', section: 'Today', hint: 'New session. Sums up what finished, stalled and is overdue this week, ready for the weekly note. Writes nothing.' },
+            { key: 'meeting', label: 'Meeting to tasks', menu: false, hint: 'New session. Turns this meeting\'s action items into tasks, after your yes, each with a Context note.' },
+        ];
+    }
+
+    static _day(v) {
+        const m = /^(\d{4}-\d{2}-\d{2})/.exec(TaskRecipes._str(v));
+        return m ? m[1] : '';
+    }
+
+    /**
+     * The facts the vault-wide recipes use. Pure.
+     * data = { now, iso, today, weekStart, root, vaultName,
+     *   tasks: [{ path, title, status, due, completed_at, pinned_at, parent_task, source_note, prompt }],
+     *   meeting: { path, title } (Meeting to tasks only) }
+     */
+    static scopeFacts(data) {
+        const d = data || {};
+        const tasks = (Array.isArray(d.tasks) ? d.tasks : []).map((t) => ({
+            path: String(t.path || ''),
+            name: TaskRecipes._baseOf(t.path),
+            title: TaskRecipes._str(t.title) || TaskRecipes._baseOf(t.path),
+            status: String(t.status || 'open'),
+            due: TaskRecipes._day(t.due),
+            completed: TaskRecipes._day(t.completed_at),
+            pinned_at: TaskRecipes._str(t.pinned_at),
+            sub: !!TaskRecipes._str(t.parent_task),
+            source_note: TaskRecipes._str(t.source_note).replace(/^\[\[|\]\]$/g, '').split('|')[0],
+            prompt: !!t.prompt,
+        }));
+        const today = String(d.today || String(d.now || '').slice(0, 10));
+        const byTitle = (a, b) => a.title.localeCompare(b.title);
+        const open = tasks.filter((t) => t.status === 'open');
+        const pinned = open.filter((t) => t.pinned_at).sort((a, b) => b.pinned_at.localeCompare(a.pinned_at))[0] || null;
+        const meeting = d.meeting && d.meeting.path
+            ? { path: String(d.meeting.path), name: TaskRecipes._baseOf(d.meeting.path), title: TaskRecipes._str(d.meeting.title) || TaskRecipes._baseOf(d.meeting.path) }
+            : null;
+        const weekStart = String(d.weekStart || '');
+        return {
+            now: String(d.now || ''),
+            iso: String(d.iso || ''),
+            today,
+            weekStart,
+            root: TaskRecipes._str(d.root),
+            vaultName: TaskRecipes._str(d.vaultName),
+            now_task: pinned,
+            dueNow: open.filter((t) => !t.sub && t.due && t.due <= today).sort((a, b) => a.due.localeCompare(b.due) || byTitle(a, b)),
+            overdue: open.filter((t) => !t.sub && t.due && t.due < today).sort((a, b) => a.due.localeCompare(b.due) || byTitle(a, b)),
+            finished: tasks.filter((t) => t.status === 'done' && t.completed && t.completed >= weekStart && t.completed <= today)
+                .sort((a, b) => a.completed.localeCompare(b.completed) || byTitle(a, b)),
+            meeting,
+            made: meeting ? tasks.filter((t) => t.source_note === meeting.name).sort(byTitle) : [],
+            taken: new Set(),
+        };
+    }
+
+    static _list(head, items, line) {
+        const max = 40;
+        if (!items.length) return ['- ' + head + ': none'];
+        const out = ['- ' + head + ':'];
+        for (const t of items.slice(0, max)) out.push('  - ' + line(t));
+        if (items.length > max) out.push('  - and ' + (items.length - max) + ' more');
+        return out;
+    }
+
+    /** The vault facts block for recipe `key`. Pure. */
+    static scopeFactsBlock(key, facts) {
+        const f = facts || {};
+        const out = ['Vault facts (read from the vault on ' + f.now + '):'];
+        if (f.root) out.push('- Vault root on this machine: ' + f.root);
+        else out.push('- Vault root: not known on this device. The vault is named "' + f.vaultName + '". Find it, and stop if you cannot.');
+        out.push('- Today: ' + f.today);
+        out.push('- Tasks are notes with type: task at spice/tasks/<Name>/<Name>.md. A subtask sits in its parent\'s folder; a finished task moves under spice/tasks/_done/<YYYY>/<MM>/. A task\'s notes (type: task-doc; kind: prompt, context, findings and others) are in its notes/ folder.');
+        const at = (t) => '"' + t.title + '" · ' + t.path;
+        if (key === 'day') {
+            out.push('- Now (pinned): ' + (f.now_task ? at(f.now_task) : 'none'));
+            out.push(...TaskRecipes._list('Due today or overdue', f.dueNow, (t) => at(t) + ' · due ' + t.due + (t.prompt ? ' · prompt ready' : '')));
+        } else if (key === 'week') {
+            out.push(...TaskRecipes._list('Finished from ' + f.weekStart + ' to ' + f.today, f.finished, (t) => at(t) + ' · finished ' + t.completed));
+            out.push(...TaskRecipes._list('Open and overdue', f.overdue, (t) => at(t) + ' · due ' + t.due));
+        } else if (key === 'meeting' && f.meeting) {
+            out.push('- Meeting: ' + at(f.meeting));
+            out.push(...TaskRecipes._list('Tasks already made from it', f.made, at));
+        }
+        return out.join('\n');
+    }
+
+    static _scopeSteps(key, f) {
+        if (key === 'day') {
+            return ['Plan my day for ' + f.today + '. Read only: change nothing in the vault, and run nothing that changes state.'].concat(TaskRecipes._numbered([
+                'Read each task listed in the vault facts, and the newest Context and Findings notes in its notes/ folder.',
+                'Propose an order for today: the pinned Now task first unless something overdue is more urgent; the tasks marked "prompt ready" can run in an agent session while the owner does something else, so say which to start first; and what to move to another day, with the day.',
+                'For each task in the order, one line: the first thing to do, how long it should take, and what it waits on.',
+                'Write no note. End your reply with the one task to start now.',
+            ]));
+        }
+        if (key === 'week') {
+            return ['Review the week from ' + f.weekStart + ' to ' + f.today + '. Read only: change nothing in the vault.'].concat(TaskRecipes._numbered([
+                'Read each finished task in the vault facts and its Findings notes, then each overdue task and its newest notes.',
+                'Look for stalled work too: open tasks under spice/tasks/ whose notes have not changed in seven days or more, though they have notes from the last month.',
+                'Reply with text ready to paste into the weekly note: what got done (each as a [[link]], with one line on what it changed); what stalled, and why if the notes say; what is overdue; and the three things that matter most next week.',
+                'Write no note.',
+            ]));
+        }
+        if (key === 'meeting' && f.meeting) {
+            const out = ['Turn the meeting "' + f.meeting.title + '" into tasks: its action items, the decisions that need a follow-up, and what the owner said they would do.'].concat(TaskRecipes._numbered([
+                'Read ' + f.meeting.path + '. Skip a line that already ends with ✓ [[<task name>]], and anything that is already a task (the vault facts list the tasks made from this meeting).',
+                'Reply with the tasks you would make, one line each (title, due date if one was said, whose it is), and wait for the owner\'s yes or edits before you create anything.',
+                'Make each one a task under spice/tasks/: a folder and a note of the same name, "<Title>", from the task skeleton below (its source and source_note are set already). Something another person owes the owner is titled "Hear back from <Name>: <thing>".',
+                'Give each one notes/Context (<task name>).md of three lines or fewer: what was said, who asked, and the due date, with a [[link]] to [[' + f.meeting.name + ']].',
+                'Where an item came from a line starting with -> or →, end that line with " ✓ [[<task name>]]", so Make tasks does not offer it again. Change nothing else in the meeting note.',
+                'Reply with the new tasks as [[links]].',
+            ]));
+            const skeleton = TaskRecipes._taskSkeleton(f, { top: true, source: 'meeting', source_note: '[[' + f.meeting.name + ']]' });
+            return skeleton ? out.concat(['', 'Skeleton for a new task (set title, due and created_at):', skeleton]) : out;
+        }
+        return null;
+    }
+
+    /** The clipboard text for vault-wide recipe `key`: steps, vault facts, rules. '' for an unknown key. Pure. */
+    static renderScope(key, facts) {
+        const f = facts || {};
+        const steps = TaskRecipes._scopeSteps(String(key || ''), f);
+        if (!steps) return '';
+        const rules = TaskRecipes.rules(f).replace('relative to the vault root in the task facts', 'relative to the vault root in the vault facts');
+        return steps.join('\n') + '\n\n' + TaskRecipes.scopeFactsBlock(key, f) + '\n\n' + rules + '\n';
+    }
+
+    /**
+     * Read the vault's tasks for the vault-wide recipes: the data scopeFacts
+     * takes. opts.meetingPath names the meeting for Meeting to tasks. Reads
+     * only; never throws; null without the vault.
+     */
+    static async gatherScope(app, opts) {
+        try {
+            const o = opts || {};
+            const cjs = TaskRecipes._cjs();
+            const TE = cjs.TaskEntity;
+            const TD = cjs.TaskDocs;
+            if (!app || !app.vault) return null;
+            const vault = app.vault;
+            const t = TaskRecipes._now();
+            const today = t.now.slice(0, 10);
+            let weekStart = '';
+            try {
+                if (typeof window !== 'undefined' && typeof window.moment === 'function') weekStart = window.moment().subtract(6, 'days').format('YYYY-MM-DD');
+            } catch (_e) { weekStart = ''; }
+            if (!weekStart) {
+                const w = new Date(today + 'T12:00:00');
+                w.setDate(w.getDate() - 6);
+                weekStart = isNaN(w.getTime()) ? '' : w.toISOString().slice(0, 10);
+            }
+            const tasks = [];
+            for (const file of vault.getMarkdownFiles() || []) {
+                const p = String(file.path || '');
+                if (p.indexOf('spice/tasks/') !== 0 || p.indexOf('spice/tasks/_trash/') === 0) continue;
+                const fm = TaskRecipes._fmOf(app, file);
+                if (String(fm.type || '') !== 'task') continue;
+                const status = TE && typeof TE.taskState === 'function' ? TE.taskState({ path: p, status: fm.status }) : String(fm.status || 'open');
+                tasks.push({ path: p, title: fm.title, status, due: fm.due, completed_at: fm.completed_at, pinned_at: fm.pinned_at, parent_task: fm.parent_task, source_note: fm.source_note, prompt: false, file });
+            }
+            const facts0 = TaskRecipes.scopeFacts({ today, weekStart, tasks });
+            if (o.key === 'day' && TD && typeof TD.list === 'function') {
+                const want = new Set(facts0.dueNow.map((x) => x.path));
+                for (const task of tasks) {
+                    if (!want.has(task.path)) continue;
+                    for (const x of (TD.list(app, task.path) || []).filter((n) => TD.isDoc(n.fm) && n.kind === 'prompt')) {
+                        let text = '';
+                        try { text = await vault.cachedRead(x.file); } catch (_e) { text = ''; }
+                        if (!TD.isBlank(text) && String(TD.extractPrompt(text) || '').trim()) { task.prompt = true; break; }
+                    }
+                }
+            }
+            let meeting = null;
+            if (o.meetingPath) {
+                const mf = vault.getAbstractFileByPath(String(o.meetingPath));
+                if (mf) meeting = { path: mf.path, title: TaskRecipes._fmOf(app, mf).title || mf.basename };
+            }
+            let root = '';
+            try { const ad = vault.adapter; if (ad && typeof ad.getBasePath === 'function') root = String(ad.getBasePath() || ''); } catch (_e) { root = ''; }
+            let vaultName = '';
+            try { vaultName = typeof vault.getName === 'function' ? String(vault.getName() || '') : ''; } catch (_e) { vaultName = ''; }
+            return { now: t.now, iso: t.iso, today, weekStart, root, vaultName, tasks: tasks.map((x) => { const c = Object.assign({}, x); delete c.file; return c; }), meeting };
+        } catch (_e) {
+            return null;
+        }
+    }
+
+    /** Copy vault-wide recipe `key` and say so. opts.meetingPath as in gatherScope. Resolves { ok, text }. Never throws. */
+    static async copyScope(app, key, opts) {
+        const r = TaskRecipes.SCOPE_RECIPES.find((x) => x.key === key);
+        const label = r ? r.label : 'Recipe';
+        let text = '';
+        try {
+            const data = await TaskRecipes.gatherScope(app, Object.assign({}, opts || {}, { key }));
+            text = data ? TaskRecipes.renderScope(key, TaskRecipes.scopeFacts(data)) : '';
+        } catch (_e) { text = ''; }
+        return TaskRecipes._put(text, label);
+    }
+
+    /** The Copy for agent menu of the Plan the day panel: Plan my day, Week in review. Without MenuPopover it copies Plan my day. */
+    static openScopeMenu(opts) {
+        const o = opts || {};
+        const app = o.app || (typeof window !== 'undefined' ? window.app : null);
+        const MP = TaskRecipes._cjs().MenuPopover;
+        if (!MP || typeof MP.open !== 'function') return TaskRecipes.copyScope(app, 'day');
+        const entries = [];
+        let section = null;
+        for (const r of TaskRecipes.SCOPE_RECIPES.filter((x) => x.menu !== false)) {
+            if (r.section !== section) { section = r.section; entries.push({ section }); }
+            entries.push({ label: r.label, hint: r.hint, onSelect: () => { TaskRecipes.copyScope(app, r.key); } });
+        }
+        try { return MP.open(entries, { anchor: o.anchor, title: TaskRecipes.TITLE, animate: true }); } catch (_e) { return null; }
+    }
+
+    /** Write `text` to the clipboard and say so. Resolves { ok, text }. */
+    static async _put(text, label) {
+        let ok = false;
+        if (text) {
+            try {
+                const TD = TaskRecipes._cjs().TaskDocs;
+                ok = !!(TD && typeof TD.copyText === 'function'
+                    ? await TD.copyText(text)
+                    : (typeof navigator !== 'undefined' && navigator.clipboard ? await navigator.clipboard.writeText(text).then(() => true, () => false) : false));
+            } catch (_e) { ok = false; }
+        }
+        TaskRecipes._notice(ok ? label + ' copied (' + text.length + ' characters)' : 'Could not copy the ' + label + ' recipe', ok ? 2500 : 5000);
+        return { ok, text };
     }
 
     static _fmOf(app, file) {
@@ -538,7 +959,7 @@ class TaskRecipes {
 
     /**
      * The Copy for agent menu for the task at opts.taskPath, anchored to
-     * opts.anchor: five recipes in two sections. Without MenuPopover it
+     * opts.anchor: the recipes in RECIPES, in their sections. Without MenuPopover it
      * copies Run. Returns what MenuPopover.open returns, or the copy promise.
      */
     static openMenu(opts) {
@@ -551,7 +972,7 @@ class TaskRecipes {
         let section = null;
         for (const r of TaskRecipes.RECIPES) {
             if (r.section !== section) { section = r.section; entries.push({ section }); }
-            entries.push({ label: r.label, onSelect: () => { TaskRecipes.copy(app, taskPath, r.key); } });
+            entries.push({ label: r.label, hint: r.hint, onSelect: () => { TaskRecipes.copy(app, taskPath, r.key); } });
         }
         try { return MP.open(entries, { anchor: o.anchor, title: TaskRecipes.TITLE, animate: true }); } catch (_e) { return null; }
     }

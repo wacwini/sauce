@@ -398,6 +398,15 @@ const gridEntries = [
       && !html.includes('<beta>') && html.includes('<svg class="ic"></svg>'), html);
 }
 
+// MP-14b — an entry's hint is the row's hover tooltip; no hint, no tooltip.
+{
+  const inst = new MP();
+  const withHint = inst._buildRow(makeDoc(), { label: 'Run', hint: 'Runs the task.', onSelect() {} }, () => {}, false, false);
+  const without = inst._buildRow(makeDoc(), { label: 'Run', onSelect() {} }, () => {}, false, false);
+  ok('MP-14b _buildRow sets title from entry.hint, and leaves it unset without one',
+    withHint.title === 'Runs the task.' && !without.title);
+}
+
 // MP-15 — opts.onClose runs once whichever way the popup closes; opts.animate
 // animates the panel only when motion is allowed and element.animate exists.
 {
