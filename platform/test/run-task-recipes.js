@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * run-task-recipes.js — Copy for agent: TaskRecipes fills one of sixteen
+ * run-task-recipes.js — Copy for agent: TaskRecipes fills one of seventeen
  * task recipes with a task's facts, or one of three vault-wide recipes
  * (Plan my day, Week in review, Meeting to tasks) with the vault's tasks,
  * and follows it with the ten rules. Checks the pure core on plain data
@@ -35,7 +35,7 @@ const TR = loadTR(SRC);
 win.customJS.TaskRecipes = new TR();
 const TD = TDocsClass;
 const KEYS = ['run', 'investigate', 'plan', 'review', 'runbook', 'setup', 'split', 'parallel', 'brief', 'tidy',
-  'checkpoint', 'questions', 'draft', 'park', 'stop', 'wrapup'];
+  'checkpoint', 'questions', 'draft', 'park', 'stop', 'tomorrow', 'wrapup'];
 
 // ---------- plain data: a subtask of a project task, and the project task ----------
 
@@ -155,6 +155,7 @@ for (let i = 0; i <= 10; i++) {
     stop: ['findings', 'Dead end'], questions: ['questions', 'Questions'], draft: ['comms', 'Comms'],
     checkpoint: ['prompt', 'Prompt 2'], split: ['prompt', 'Prompt 2'], setup: ['context', 'Context'], tidy: ['context', 'Context'],
     parallel: ['findings', 'Findings', '<subtask name>'], park: ['context', 'Context', '<task name>'],
+    tomorrow: ['prompt', 'Prompt', '<validation task name>'],
   };
   const wrong = KEYS.filter((k) => {
     const w = want[k];
@@ -392,6 +393,14 @@ for (let i = 0; i <= 10; i++) {
   const wn = (notes) => TR.facts(Object.assign(subData(), { notes }));
   const r1 = TR.titled(wn([n('Review (1 - Inventory)', 'findings', 'Review', false, '2026-12-01')]), 'findings', 'Review');
   const r2 = TR.titled(wn([n('Review (1 - Inventory)', 'findings', 'Review', true, '2026-12-01'), n('Findings (1 - Inventory)', 'findings', 'Findings', true, '2026-11-01')]), 'findings', 'Review');
+  const tm = steps('tomorrow');
+  ok('TR-TOMORROW Prompt for tomorrow documents tests, observability, tickets and rollback, then makes a validation task due the next day with its prompt',
+    ['the tests run, how to run them again, and their results', 'New Relic', 'Azure DevOps', 'how to roll back', 'Ask the owner once, with every update listed',
+      'use the subtask that already exists for validating this work, else create "<n> - Validate Next Day"', 'with due: 2026-12-15 and parent_task: "[[Platform]]"',
+      'what healthy and broken look like', 'need the owner\'s yes', 'a verdict (healthy, degraded or broken)', 'Fence code only with a language'].every((p) => tm.indexOf(p) >= 0)
+    && TR.render('tomorrow', SUB).indexOf('Skeleton for a new task (set title, due and created_at):') > 0, tm);
+  ok('TR-NEXT-DAY the next day crosses month and year ends, and a missing date is a placeholder',
+    TR._nextDay('2026-12-31') === '2027-01-01' && TR._nextDay('2028-02-28') === '2028-02-29' && TR._nextDay('') === '<tomorrow, YYYY-MM-DD>');
   ok('TR-TITLED a titled note numbers past filled ones and fills a blank one of its own title only',
     r1.name === 'Review 2 (1 - Inventory)' && !r1.exists && r2.exists && r2.name === 'Review (1 - Inventory)', JSON.stringify([r1, r2]));
   const answered = wn([n('Questions (1 - Inventory)', 'questions', 'Questions', false, '2026-12-05')]);
@@ -518,11 +527,11 @@ function makeApp(seed, opts) {
   const m = opened[0];
   const sections = m ? m.entries.filter((e) => 'section' in e && !('label' in e)).map((e) => e.section) : [];
   const rows = m ? m.entries.filter((e) => 'label' in e).map((e) => e.label) : [];
-  ok('TR-MENU openMenu passes sixteen entries in three sections to MenuPopover.open, titled Copy for agent, on the anchor',
+  ok('TR-MENU openMenu passes seventeen entries in three sections to MenuPopover.open, titled Copy for agent, on the anchor',
     !!m && JSON.stringify(sections) === JSON.stringify(['Start a new session', 'Project', 'For the session you are in'])
     && JSON.stringify(rows) === JSON.stringify(['Run this task', 'Investigate', 'Plan first', 'Review', 'Make a runbook',
       'Set up project', 'Split this task', 'Run subtasks in parallel', 'Brief me', 'Tidy project',
-      'Checkpoint', 'Questions for me', 'Draft message', 'Park follow-ups', 'Stop and record', 'Wrap up'])
+      'Checkpoint', 'Questions for me', 'Draft message', 'Park follow-ups', 'Stop and record', 'Prompt for tomorrow', 'Wrap up'])
     && JSON.stringify(TR.RECIPES.map((r) => r.key)) === JSON.stringify(KEYS)
     && m.entries[0].section === 'Start a new session' && m.entries[6].section === 'Project' && m.entries[12].section === 'For the session you are in'
     && m.opts.title === 'Copy for agent' && m.opts.anchor === anchor, JSON.stringify(m && m.entries.map((e) => e.label || e.section)));
@@ -566,7 +575,7 @@ function makeApp(seed, opts) {
   ok('TR-INSTANCE every method a caller reaches through customJS is on the instance',
     ['facts', 'target', 'titled', 'rules', 'logStep', 'factsBlock', 'render', 'gather', 'copy', 'openMenu',
       'scopeFacts', 'renderScope', 'gatherScope', 'copyScope', 'openScopeMenu'].every((k) => typeof win.customJS.TaskRecipes[k] === 'function')
-    && win.customJS.TaskRecipes.GUIDE === GUIDE && win.customJS.TaskRecipes.RECIPES.length === 16 && win.customJS.TaskRecipes.SCOPE_RECIPES.length === 3);
+    && win.customJS.TaskRecipes.GUIDE === GUIDE && win.customJS.TaskRecipes.RECIPES.length === 17 && win.customJS.TaskRecipes.SCOPE_RECIPES.length === 3);
 
   // ---------- vault-wide recipes against the fake vault ----------
   const vapp = makeApp({

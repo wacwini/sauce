@@ -55,6 +55,7 @@ class TaskRecipes {
             { key: 'draft', label: 'Draft message', section: 'For the session you are in', hint: 'Current session. Drafts a Slack, ticket or PR message into a Comms note for you to send. Never sends it.' },
             { key: 'park', label: 'Park follow-ups', section: 'For the session you are in', hint: 'Current session. Turns side issues it noticed into new tasks, after your yes. Does none of them.' },
             { key: 'stop', label: 'Stop and record', section: 'For the session you are in', hint: 'Current session, when it went wrong. Records what was tried and why it failed, so no one repeats it.' },
+            { key: 'tomorrow', label: 'Prompt for tomorrow', section: 'For the session you are in', hint: 'Current session, end of day. Records status, tests, monitoring and tickets, then makes a task due tomorrow to check it all works.' },
             { key: 'wrapup', label: 'Wrap up', section: 'For the session you are in', hint: 'Current session, when the work is done. Writes Findings, updates the Context, logs it and lists tasks ready to mark done.' },
         ];
     }
@@ -317,6 +318,7 @@ class TaskRecipes {
             case 'runbook': return titled('note', 'Runbook');
             case 'brief': return titled('note', 'Brief');
             case 'stop': return titled('findings', 'Dead end');
+            case 'tomorrow': return { kind: 'prompt', title: 'Prompt', task: '<validation task name>' };
             case 'questions': return t('questions');
             case 'draft': return t('comms');
             case 'checkpoint': case 'split': return t('prompt');
@@ -385,6 +387,14 @@ class TaskRecipes {
         if (f.subtasks.length) out.push('- Subtasks: ' + f.subtasks.map((s) => '"' + s.title + '" [[' + s.name + ']] ' + s.status).join(' · '));
         if (f.task.project) out.push('- Project: ' + f.task.project);
         return out.join('\n');
+    }
+
+    /** The day after \`date\` (YYYY-MM-DD), or a placeholder when there is none. Pure. */
+    static _nextDay(date) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || ''));
+        if (!m) return '<tomorrow, YYYY-MM-DD>';
+        const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1));
+        return d.toISOString().slice(0, 10);
     }
 
     /** "a", "a, then b", "a, b, then c". */
@@ -626,6 +636,20 @@ class TaskRecipes {
                 TaskRecipes.logStep(f, d.name),
                 'Reply with [[' + d.name + ']] and the one thing to try next.',
             ]));
+        }
+        if (key === 'tomorrow') {
+            const day = TaskRecipes._nextDay(f.date);
+            const parent = f.projectTask;
+            const out = ['Close out today on the task ' + quote + ' and set up tomorrow: a fresh session tomorrow must be able to check, from the notes alone, that everything still works, and know where to go if it does not.'].concat(TaskRecipes._numbered([
+                (context.exists ? 'Bring ' + context.path + ' up to date' : 'Create ' + context.path + ' (kind: context, title: "Context")') + ', keeping its Log section: the state now; what shipped and where (pull requests, deploys, versions, as links); the tests run, how to run them again, and their results; observability (the dashboards, alerts, log searches and queries that show whether it works, such as New Relic, as links or exact queries); the tickets or stories this work touches (Azure DevOps, Jira) and their state; and how to roll back, as exact steps or a [[link]] to where they live. ' + 'Back each line with evidence (a link, a command and its output, file:line) and keep verified apart from assumed.',
+                'Tickets: list each story or ticket this work touches and the update it needs (state, a comment, links to the pull request and the evidence). Ask the owner once, with every update listed, then make the ones approved; put the rest in your reply.',
+                'Set up the next-day check as a task under ' + TaskRecipes._projectFolder(f) + '/: use the subtask that already exists for validating this work, else create "<n> - Validate Next Day" (n one past the highest numbered subtask there) from the task skeleton below, with due: ' + day + ' and parent_task: "[[' + parent.name + ']]". Give it notes/Context (<its name>).md (kind: context, title: "Context") that links [[' + context.name + ']] and does not restate it.',
+                'Write its notes/Prompt (<its name>).md (kind: prompt, title: "Prompt", from the note skeleton below) for a fresh session tomorrow: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; then one check for each thing that must work, each with where to look (the New Relic dashboard or query, the log search, the endpoint, the test command) and what healthy and broken look like; then, for a failure, the rollback steps or the fix path and who to tell, saying that a rollback, a change to production and a message need the owner\'s yes. Done looks like: a Findings note with a verdict (healthy, degraded or broken) and the evidence for each check. Check that every link, query and command in it is real. Do not repeat these rules in it; the copy button adds them. ' + TaskRecipes.FENCE,
+                TaskRecipes.logStep(f, '<the validation task name>'),
+                'Reply with the validation task as a [[link]] and its due date, the ticket updates made or proposed, and anything tomorrow\'s session cannot check without the owner.',
+            ]));
+            const skeleton = TaskRecipes._taskSkeleton(f, { parent: parent.name });
+            return skeleton ? out.concat(['', 'Skeleton for a new task (set title, due and created_at):', skeleton]) : out;
         }
         if (key === 'wrapup') {
             return ['Wrap up this session\'s work on the task ' + quote + '.'].concat(TaskRecipes._numbered([
