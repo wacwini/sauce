@@ -1004,6 +1004,17 @@ class TaskDayPlan {
                 const c = counts.createEl('span', { cls: 'sauce-dp-count ' + chip.cls, text: chip.text });
                 try { c.setAttribute('data-count', chip.key); } catch (_e) {}
             }
+            const TR = typeof window !== 'undefined' && window.customJS && window.customJS.TaskRecipes;
+            if (TR && typeof TR.openScopeMenu === 'function') {
+                const ag = head.createEl('button', { cls: 'sauce-dp-btn sauce-dp-agent' });
+                try { ag.setAttribute('type', 'button'); ag.setAttribute('title', 'Copy for agent: Plan my day, Week in review'); ag.setAttribute('aria-label', 'Copy for agent'); } catch (_e) {}
+                ag.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>';
+                ag.createEl('span', { text: 'Copy for agent' });
+                ag.addEventListener('click', (ev) => {
+                    try { ev.preventDefault(); ev.stopPropagation(); } catch (_e) {}
+                    TR.openScopeMenu({ app, anchor: ag });
+                });
+            }
             const sd = head.createEl('button', { cls: 'sauce-dp-btn sauce-dp-shutdown' });
             try { sd.setAttribute('type', 'button'); sd.setAttribute('title', 'Shut down the day'); sd.setAttribute('aria-label', 'Shut down the day'); } catch (_e) {}
             sd.innerHTML = TaskDayPlan.ICON.moon;
@@ -1383,6 +1394,8 @@ class TaskDayPlan {
             '@media (hover: hover) { body .sauce-dp-now-chip.sauce-dp-now-chip:hover { background: color-mix(in srgb, var(--interactive-accent) 12%, transparent); } }',
             '.sauce-dp-plan[open] > .sauce-dp-plan-head .sauce-dp-now-chip { display: none; }',
             'body .sauce-dp-btn.sauce-dp-shutdown { flex-shrink: 0; margin-left: auto; border-color: transparent; }',
+            'body .sauce-dp-btn.sauce-dp-agent { flex-shrink: 0; margin-left: auto; border-color: transparent; }',
+            'body .sauce-dp-btn.sauce-dp-agent + .sauce-dp-btn.sauce-dp-shutdown { margin-left: 0; }',
             '.sauce-dp-plan-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 12px 12px; }',
             '.sauce-dp-group { display: flex; flex-direction: column; gap: 1px; }',
             '.sauce-dp-group-label, .sauce-dp-sd-label { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; color: var(--text-muted); font-size: 0.72em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }',
@@ -1414,7 +1427,8 @@ class TaskDayPlan {
             'body.is-mobile .sauce-dp-now-chip.sauce-dp-now-chip { min-height: 30px; }',
             'body.is-mobile .sauce-dp-now-top .sauce-dp-pin.sauce-dp-unpin { width: 34px; height: 34px; }',
             'body.is-mobile .sauce-dp-btn.sauce-dp-shutdown > span { display: none; }',
-            '@media (max-width: 480px) { .sauce-dp-row-meta { max-width: 45%; } body .sauce-dp-btn.sauce-dp-shutdown > span { display: none; } }',
+            'body.is-mobile .sauce-dp-btn.sauce-dp-agent > span { display: none; }',
+            '@media (max-width: 480px) { .sauce-dp-row-meta { max-width: 45%; } body .sauce-dp-btn.sauce-dp-shutdown > span { display: none; } body .sauce-dp-btn.sauce-dp-agent > span { display: none; } }',
         ].join('\n');
     }
 

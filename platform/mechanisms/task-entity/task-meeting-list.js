@@ -440,6 +440,16 @@ class TaskMeetingList {
                 try { ev.preventDefault(); ev.stopPropagation(); } catch (_e) {}
                 TaskMeetingList.openMakeTasks(appRef, meetingPath);
             });
+            const TR = typeof window !== 'undefined' && window.customJS && window.customJS.TaskRecipes;
+            if (TR && typeof TR.copyScope === 'function') {
+                const agent = bar.createEl('button', { cls: 'sauce-btn sauce-mtg-agent', text: 'Copy for agent' });
+                agent.setAttribute('type', 'button');
+                agent.setAttribute('title', 'Copy a prompt that turns this meeting into tasks');
+                agent.addEventListener('click', (ev) => {
+                    try { ev.preventDefault(); ev.stopPropagation(); } catch (_e) {}
+                    TR.copyScope(appRef, 'meeting', { meetingPath });
+                });
+            }
             if (host.firstChild !== bar && typeof host.insertBefore === 'function') {
                 host.removeChild(bar);
                 host.insertBefore(bar, host.firstChild);
@@ -707,6 +717,7 @@ class TaskMeetingList {
         return [
             '.sauce-mtg-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 6px; }',
             'body .sauce-mtg-make.sauce-mtg-make { min-height: 36px; font-size: 0.85em; }',
+            'body .sauce-mtg-agent.sauce-mtg-agent { min-height: 36px; font-size: 0.85em; }',
             '.sauce-mtg-review-copy { color: var(--text-muted); font-size: 0.9em; margin-bottom: 10px; }',
             '.sauce-mtg-review { display: flex; flex-direction: column; gap: 6px; max-height: 55vh; overflow-y: auto; }',
             '.sauce-mtg-review-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); background: var(--background-primary); }',
