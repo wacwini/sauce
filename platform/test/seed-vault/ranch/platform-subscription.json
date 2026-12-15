@@ -55,7 +55,7 @@
     },
     {
       "name": "task-entity",
-      "version": "0.45.0"
+      "version": "0.45.1"
     },
     {
       "name": "modal",
@@ -111,7 +111,7 @@
     },
     {
       "name": "menu-popover",
-      "version": "0.6.0"
+      "version": "0.6.1"
     },
     {
       "name": "chrome-bar",
