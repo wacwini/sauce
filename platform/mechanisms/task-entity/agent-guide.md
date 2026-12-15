@@ -26,16 +26,29 @@ Written for a session with no memory.
 
 Sections, in this order:
 
-1. How to use: the folder to start the session in, and the tool.
-2. Read first.
+1. One line telling the agent which folder or repository to work in.
+2. Read first, as [[wikilinks]].
 3. What to do.
-4. Done looks like.
+4. Done looks like, ending with: write a Findings note with a verdict and the evidence.
 
 No rules, no pasted context, no session ids. The copy button adds the rules when the prompt is copied.
+
+Copy prompt copies only the first fenced block with no language. Fence code with a language (`bash`, `json`, `diff`), never a bare, `text` or `markdown` fence, unless that block is the whole prompt.
 
 ## Findings
 
 Opens with a verdict callout. Then what changed, what was learned, the evidence, corrections to the Context notes, and the next steps.
+
+Evidence is file:line, a command and its output, or a link. Mark each claim verified or assumed. Prefer the code, the live system and official docs over notes and memory.
+
+## Comms
+
+A message for the owner to send; never send it.
+
+- Frontmatter: `to:` (person or channel), `via:` (Slack, Email, Teams or Other), `sent_at:` empty.
+- Body: the message and nothing else. No heading, no notes to the owner.
+- Concise and technical: the point or the ask first, then short bullet points. A link inline next to each claim wherever one exists.
+- Copy message follows the same fence rule as Copy prompt.
 
 ## Log
 

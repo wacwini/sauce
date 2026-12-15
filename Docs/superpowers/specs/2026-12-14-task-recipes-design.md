@@ -254,6 +254,19 @@ Step 2 is left out when the task has no Context note.
 - **Menu.** `openMenu` passes five entries in two sections to `MenuPopover.open`, and falls back to copying `run` when `MenuPopover` is missing.
 - **`run-task-docs.js`.** The `forClaude` checks go; the button's label and its call into `TaskRecipes` are checked.
 
+## Slice 1c: template audit (2026-12-14)
+
+An audit of all nineteen templates, and the owner's report that Draft message showed a Findings skeleton, changed these:
+
+- **Skeletons.** Each recipe's note skeleton is drawn for the note it writes (`skeletonNote`): Draft message a comms note, Plan first a plan note, Checkpoint and Split the next Prompt, and so on. Plan my day and Week in review write no note and carry none. Every step that creates a note names its kind and title.
+- **Rules.** Rule 3 gives way to a step that names a wider scope (Tidy, a wiki runbook). Rule 9 sets `session:` only when the session knows its id. Rule 10 lets a longer reply a step asks for (a message, table, plan or list) come before the report.
+- **Rigor.** Investigate, Review, Plan and Brief ask for primary sources, evidence per claim (file:line, command and output, links), verified kept apart from assumed, at least two options, and an attempt to disprove the leading answer.
+- **Comms.** Concise, technical, bullet points, a link inline next to each claim; `via:` is one of Slack, Email, Teams or Other; the body is the message only.
+- **Copy buttons.** Notes written for Copy prompt and Copy message fence code only with a language, since those buttons copy the first bare fenced block.
+- **Log.** When the project context does not exist, the log step says to create it first. Run subtasks in parallel writes every Log line itself after the subagents return.
+- **Facts.** Subtasks list as `"<title>" [[<name>]] <status>`.
+- **Menu.** The desktop dropdown opens above its button when the room below is short, and its height never runs past the window.
+
 ## Later slices (not this work)
 
 - **Slice 2.** The button creates the notes a recipe names, so no agent creates a note; a `status` kind; blank notes shown as blank on the card.

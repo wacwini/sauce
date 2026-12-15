@@ -257,27 +257,74 @@ class TaskRecipes {
         return TaskRecipes._newNote(f.task.notesFolder, same.length ? t + ' ' + (same.length + 1) : t, f.task.name, f.taken);
     }
 
-    static _how(t) { return t && t.exists ? 'fill it' : 'create it from the skeleton below'; }
+    /** How to write target \`t\`: fill it, or create it from the note skeleton with its kind and title. */
+    static _how(t, kind) {
+        if (t && t.exists) return 'fill it';
+        return 'create it from the note skeleton below, with kind: ' + String(kind || 'note') + ' and title: "' + (t ? t.title : '') + '"';
+    }
+
+    /** "<path> (fill it)" or "<path> (create it … kind … title …)". */
+    static _at(t, kind) { return t.path + ' (' + TaskRecipes._how(t, kind) + ')'; }
+
+    /**
+     * Copy prompt and Copy message copy only the first fenced block with no
+     * language (TaskDocs.extractPrompt), so a note written for them must not
+     * hold one unless it is the whole text.
+     */
+    static get FENCE() {
+        return 'Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.';
+    }
 
     /**
      * The step that appends one line to the Log section of the project
-     * context. On the project task that is its own Context note; when that
-     * does not exist the step is '' unless opts.creating (the recipe creates
-     * it). Pure.
+     * context. On the project task that is its own Context note. When the
+     * project context does not exist the step says to create it first,
+     * unless opts.creating and this is the project task (the recipe's own
+     * steps create it). Pure.
      */
     static logStep(facts, noteName, opts) {
         const f = facts || {};
         const pc = f.projectContext || {};
-        if (f.isProject && !pc.exists && !(opts && opts.creating)) return '';
-        return 'Append one line to the Log section at the end of ' + pc.path
-            + ' (add the section if it is missing): "- <YYYY-MM-DD> · [[' + f.task.name + ']] · <one sentence> · [[' + noteName + ']]".';
+        const line = '"- <YYYY-MM-DD> · [[' + f.task.name + ']] · <one sentence> · [[' + noteName + ']]"';
+        if (pc.exists || (f.isProject && opts && opts.creating)) {
+            return 'Append one line to the Log section at the end of ' + pc.path + ' (add the section if it is missing): ' + line + '.';
+        }
+        return 'Append one line to the Log section at the end of ' + pc.path + ': ' + line
+            + '. That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.';
     }
 
     /** The skeleton a new note starts from: TaskDocs.compose's output. */
-    static _noteSkeleton(f) {
+    static _noteSkeleton(f, note) {
         const TD = TaskRecipes._cjs().TaskDocs;
         if (!TD || typeof TD.compose !== 'function') return '';
-        return TD.compose('findings', 'Findings', f.task ? f.task.name : '<task name>', f.iso);
+        const n = note || { kind: 'findings', title: 'Findings' };
+        return TD.compose(n.kind, n.title, n.task || (f.task ? f.task.name : '<task name>'), f.iso);
+    }
+
+    /**
+     * The note a recipe's skeleton is drawn for: the note it mainly writes,
+     * so the skeleton's kind and title are that note's. null for a recipe
+     * that writes no note (its rules carry no skeleton). Pure.
+     */
+    static skeletonNote(key, facts) {
+        const f = facts || {};
+        const t = (kind) => ({ kind, title: TaskRecipes.target(f, kind).title });
+        const titled = (kind, title) => ({ kind, title: TaskRecipes.titled(f, kind, title).title });
+        switch (String(key || '')) {
+            case 'run': case 'investigate': case 'wrapup': return t('findings');
+            case 'plan': return t('plan');
+            case 'review': return titled('findings', 'Review');
+            case 'runbook': return titled('note', 'Runbook');
+            case 'brief': return titled('note', 'Brief');
+            case 'stop': return titled('findings', 'Dead end');
+            case 'questions': return t('questions');
+            case 'draft': return t('comms');
+            case 'checkpoint': case 'split': return t('prompt');
+            case 'setup': case 'tidy': return t('context');
+            case 'parallel': return { kind: 'findings', title: 'Findings', task: '<subtask name>' };
+            case 'park': case 'meeting': return { kind: 'context', title: 'Context', task: '<task name>' };
+            default: return null;
+        }
     }
 
     /** The skeleton a new subtask starts from: what the task dialog writes. */
@@ -295,24 +342,27 @@ class TaskRecipes {
     }
 
     /** The rules every recipe ends with. Pure. */
-    static rules(facts) {
+    static rules(facts, note) {
         const f = facts || {};
         const taskName = f.task ? f.task.name : '<task name>';
         const lines = [
             'Rules for this vault. They apply to every step above.',
             '1. Every vault path here is relative to the vault root in the task facts. If that folder does not exist, stop and say so.',
             '2. Before you write a note, read ' + TaskRecipes.GUIDE + '. If it is missing, carry on with these rules.',
-            '3. Write only to the notes named above. To add a note that is not named, name it "<Title> (' + taskName + ').md" and start it from the skeleton below.',
+            '3. Write only to the notes named above, unless a step names a wider scope. To add a note that is not named, name it "<Title> (' + taskName + ').md" and start it from the note skeleton below.',
             '4. In a note, point at other vault notes with [[wikilinks]], never with a full path: a task\'s folder moves when the task is finished. To open [[Name]], find Name.md under spice/tasks/.',
             '5. Keep each note\'s frontmatter and the two dataviewjs blocks under it. Write below them.',
             '6. Never change a task\'s status. In your report, list the tasks that are ready to mark done.',
             '7. Nothing here approves a push, a pull request, a merge, a change to production or to another team\'s system, or a message sent to a person. Ask first. Reading and local commands need no ask.',
             '8. Never write a secret, a token or customer data into a note.',
-            '9. Set session: in the frontmatter of each note you write to this session\'s id or link.',
-            '10. Finish with a report of ten lines or fewer: the verdict first, then the notes you wrote, the log line you added, and what needs the owner.',
+            '9. If you know this session\'s id or link, set session: to it in the frontmatter of each note you write; otherwise leave session: out.',
+            '10. Finish with a report of ten lines or fewer: the verdict first, then the notes you wrote as [[links]], the log line you added, and what needs the owner. Where a step above asks for a longer reply (a message, a table, a plan or a list), give that reply first and the report after it.',
         ];
-        const skeleton = TaskRecipes._noteSkeleton(f);
-        if (skeleton) lines.push('', 'Skeleton for a new note (set kind and title; created_at is the time you write it):', skeleton.replace(/\n+$/, ''));
+        const skeleton = note === null ? '' : TaskRecipes._noteSkeleton(f, note);
+        if (skeleton) {
+            const n = note || { kind: 'findings', title: 'Findings' };
+            lines.push('', 'Note skeleton, drawn for the "' + n.title + '" note (kind: ' + n.kind + '). For any other note, set kind (prompt, context, findings, plan, questions, comms or note) and title to match. created_at holds the time of the copy; keep it.', skeleton.replace(/\n+$/, ''));
+        }
         return lines.join('\n');
     }
 
@@ -332,7 +382,7 @@ class TaskRecipes {
             out.push('- Project task: "' + f.projectTask.title + '" · ' + f.projectTask.path);
         }
         out.push('- Project context: ' + f.projectContext.path + ' (' + (f.projectContext.exists ? 'exists' : 'not written yet') + ')');
-        if (f.subtasks.length) out.push('- Subtasks: ' + f.subtasks.map((s) => '"' + s.title + '" ' + s.status).join(' · '));
+        if (f.subtasks.length) out.push('- Subtasks: ' + f.subtasks.map((s) => '"' + s.title + '" [[' + s.name + ']] ' + s.status).join(' · '));
         if (f.task.project) out.push('- Project: ' + f.task.project);
         return out.join('\n');
     }
@@ -377,63 +427,38 @@ class TaskRecipes {
 
     static _steps(key, f, o) {
         const quote = '"' + f.task.title + '"';
+        const at = TaskRecipes._at;
         const findings = TaskRecipes.target(f, 'findings');
         const context = TaskRecipes.target(f, 'context');
+        const asked = TaskRecipes._filled(f, 'questions', '');
+        const answers = asked.length ? asked[asked.length - 1] : null;
+        const projectScope = f.isProject ? quote : 'the project "' + f.projectTask.title + '"';
+        const writesContext = (t) => (t.exists ? '' : ' (kind: context, title: "Context")');
         if (key === 'run') {
             const prompt = o.prompt && String(o.prompt.text || '').trim() ? o.prompt : TaskRecipes._currentPrompt(f);
             const head = prompt
-                ? [String(prompt.text).replace(/\s+$/, '')]
+                ? [String(prompt.text).replace(/\s+$/, '')].concat(answers ? ['', 'Also read ' + answers.path + ': the owner\'s answers to earlier questions. Where they differ from the prompt, the answers win.'] : [])
                 : ['Do this task: ' + quote + '.', 'Read first, in this order: ' + TaskRecipes._readFirst(f) + '. The ask is the task note\'s text.'];
             return head.concat(['', 'When the work is done:'], TaskRecipes._numbered([
-                'Write what you did and what you found to ' + findings.path + ' (' + TaskRecipes._how(findings) + ').',
+                'Check each result against the real thing (run the test, read the output, open the page). A result you could not check is not done: say so.',
+                'Write ' + at(findings, 'findings') + ': a verdict callout in three lines or fewer; what you changed, with links to commits and pull requests; the evidence (commands and their output, file:line); what is assumed and not checked; and the next steps.',
                 TaskRecipes.logStep(f, findings.name),
             ]));
         }
         if (key === 'investigate') {
             const log = TaskRecipes.logStep(f, findings.name);
             return [
-                'Investigate the task ' + quote + ' and report. Change nothing outside the notes named here: no code, no infrastructure, no messages.',
+                'Investigate the task ' + quote + ' and report. Change nothing outside the notes named here: no code, no infrastructure, no messages. Read-only commands and throwaway local experiments are fine; clean them up.',
                 'Read first, in this order: ' + TaskRecipes._readFirst(f) + '. The question is the task note\'s text.',
-                'Write ' + findings.path + ' (' + TaskRecipes._how(findings) + ') with these sections, in this order:',
-                '1. Verdict: three lines or fewer.',
-                '2. What is true today: each fact with how you checked it.',
-                '3. Options: for each one, what it is, what it costs and what could go wrong.',
-                '4. Recommendation.',
+                'Work from primary sources (the code, the live system read-only, official docs), not from notes or memory. Find at least two real explanations or options before you settle, then try to disprove your leading answer and say what you tried.',
+                'Write ' + at(findings, 'findings') + ' with these sections, in this order:',
+                '1. Verdict: three lines or fewer, with your confidence (high, medium or low) and why.',
+                '2. What is true today: each fact with its source (file:line, the command and its output, or a link), marked verified or assumed.',
+                '3. Options: at least two, each with what it is, what it costs, what could go wrong, and what evidence would prove it wrong.',
+                '4. Recommendation, and what would change it.',
                 '5. Not verified: what you assumed, and why you could not check it.',
                 '6. Questions for the owner.',
-            ].concat(log ? ['Then: ' + log] : []);
-        }
-        if (key === 'checkpoint') {
-            const prompt = TaskRecipes.target(f, 'prompt');
-            return ['Checkpoint this session for the task ' + quote + ', so that a session with no memory can continue from the notes alone.'].concat(TaskRecipes._numbered([
-                (context.exists ? 'Rewrite ' : 'Create ') + context.path + ': the goal, the state now, the decisions made and why, what is verified and what is assumed, where things live (repositories, branches, links) and the open questions. Keep its Log section.',
-                'Write the continuation prompt to ' + prompt.path + ' (' + TaskRecipes._how(prompt) + '). Start it with how to use it: the folder to start the session in, and the tool. Then what to read first (as [[wikilinks]]), where the work stands, the next steps in order, and what done looks like. Do not paste the context into the prompt; point at the Context note. Do not repeat these rules in it; the copy button adds them.',
-                TaskRecipes.logStep(f, prompt.name, { creating: true }),
-                'Reply with the name of the prompt note, so the owner can copy it into a new session.',
-            ]));
-        }
-        if (key === 'setup') {
-            const out = [
-                'Set up the task ' + quote + ' as a project that documents itself: one subtask per step, each with its own Context and Prompt, and one project context that every session reads.',
-                'The plan comes from the task note, the notes listed in the task facts and what this session already knows. If that is not enough to plan from, say what is missing and stop.',
-            ].concat(TaskRecipes._numbered([
-                (context.exists ? 'Rewrite ' : 'Create ') + 'the project context ' + context.path + ': the goal, the state now, the decisions, the constraints, where things live, the steps in order (one line each, as [[links]] to the subtasks), and a Log section at the end.',
-                'Make one subtask per step. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under ' + f.task.folder + '/, from the task skeleton below.',
-                'In each subtask, write notes/Context (<subtask name>).md: only what that step needs beyond the project context. Link the project context; do not restate it.',
-                'In each subtask, write notes/Prompt (<subtask name>).md for a session with no memory: how to use it (the folder to start the session in, and the tool), what to read first, what to do, and what done looks like. Do not repeat these rules in it; the copy button adds them.',
-                'Do not create Findings notes. The session that does the work writes them.',
-                'Reply with a table: step, subtask, where to run it, what it waits on.',
-            ]));
-            const skeleton = TaskRecipes._taskSkeleton(f);
-            return skeleton ? out.concat(['', 'Skeleton for a new subtask (set title and created_at):', skeleton]) : out;
-        }
-        if (key === 'wrapup') {
-            return ['Wrap up this session\'s work on the task ' + quote + '.'].concat(TaskRecipes._numbered([
-                'Write ' + findings.path + ' (' + TaskRecipes._how(findings) + '): the verdict in three lines or fewer, what you changed (with links to pull requests and commits), what you learned, the evidence, what in the Context notes is now wrong, and the next steps.',
-                f.ownContext ? 'Bring the state-now part of ' + f.ownContext.path + ' up to date.' : '',
-                TaskRecipes.logStep(f, findings.name),
-                'In your reply, list the tasks that are ready to mark done.',
-            ]));
+            ].concat(log ? ['Then ' + log.charAt(0).toLowerCase() + log.slice(1)] : []);
         }
         if (key === 'plan') {
             const plan = TaskRecipes.target(f, 'plan');
@@ -441,9 +466,10 @@ class TaskRecipes {
                 'Plan the task ' + quote + ' before doing it. Change nothing outside the notes named here: no code, no infrastructure, no messages.',
                 'Read first, in this order: ' + TaskRecipes._readFirst(f) + '. The ask is the task note\'s text.',
             ].concat(TaskRecipes._numbered([
-                'Write ' + plan.path + ' (' + TaskRecipes._how(plan) + '): the goal in one line; the steps in order, each one action with the files, repositories or systems it touches; what could go wrong and how to undo it; how you will check that it worked; and what needs the owner\'s yes.',
+                'Read the files and systems the work will touch before you plan. Cite file:line, or a command and its output, for each assumption the plan rests on.',
+                'Write ' + at(plan, 'plan') + ': the goal in one line; the steps in order, each one action with the files, repositories or systems it touches; the options you rejected and why; what could go wrong and how to undo it; how you will check that it worked; what is not verified; and what needs the owner\'s yes.',
                 TaskRecipes.logStep(f, plan.name),
-                'Stop. Reply with the plan\'s note name and its steps, one line each, and wait for the owner\'s yes before you change anything.',
+                'Stop. Reply with [[' + plan.name + ']] and its steps, one line each, and wait for the owner\'s yes before you change anything.',
             ]));
         }
         if (key === 'review') {
@@ -453,11 +479,12 @@ class TaskRecipes {
                 ? 'Then read the findings: ' + TaskRecipes._inOrder(done.map((n) => n.path)) + '.'
                 : 'This task has no filled Findings note: review the work the task note says was done.';
             return [
-                'Review the work on the task ' + quote + '. Another session did it; check it, do not trust it. Change nothing outside the notes named here.',
+                'Review the work on the task ' + quote + '. Another session did it; check it, do not trust it. Change nothing outside the notes named here. Read-only commands and local tests are fine; run nothing that changes shared state.',
                 'Read first, in this order: ' + TaskRecipes._readFirst(f) + '. ' + what,
             ].concat(TaskRecipes._numbered([
-                'Check each claim (each fact, each "done", each "works") against the real thing: the code, the command output, the live system, read only. Run nothing that changes state.',
-                'Write ' + review.path + ' (' + TaskRecipes._how(review) + '): the verdict in three lines or fewer; a table of claim, result (held, did not hold, not checked) and how you checked; what the task asked for that is missing; and what to do next.',
+                'Form your own view from the primary sources first (the code, the diff, the live system), then compare it with the findings. Re-run the commands they cite.',
+                'Check each claim (each fact, each "done", each "works") and record how: file:line, or the command and its output. Look as well for what the task asked for that nobody claimed, and for evidence that contradicts the findings.',
+                'Write ' + at(review, 'findings') + ': a verdict callout (approve, approve with changes, or reject) in three lines or fewer; a table of claim, result (held, did not hold, not checked) and evidence; what is missing; and what to do next.',
                 TaskRecipes.logStep(f, review.name),
             ]));
         }
@@ -467,11 +494,29 @@ class TaskRecipes {
                 'Turn the work on the task ' + quote + ' into a runbook: the steps someone follows the next time this comes up, without reading the task.',
                 'Read first, in this order: ' + TaskRecipes._readFirst(f) + ', then the filled notes listed in the task facts.',
             ].concat(TaskRecipes._numbered([
-                'If the vault has a spice/wiki/ folder, read the vault\'s CLAUDE.md and the wiki rules it points to, and write the runbook as a wiki page where those rules put it. Otherwise write it to ' + rb.path + ' (' + TaskRecipes._how(rb) + ').',
+                'If the vault has a spice/wiki/ folder, read the vault\'s CLAUDE.md and the wiki rules it points to, and write the runbook as a wiki page where those rules put it; the wiki\'s rules then replace rules 3 and 5 and the note skeleton. Otherwise write it to ' + at(rb, 'note') + '.',
                 'The runbook has: when to use it; what you need first (access, tools); the steps in order with the exact commands; how to check each step worked; what went wrong last time and the fix; and a [[link]] back to [[' + f.task.name + ']].',
+                'Take each command from the task\'s evidence, or run it read-only to confirm it; mark any you could not confirm.',
                 'Leave out what was true only this once: dates, one-off names, this session\'s dead ends.',
-                TaskRecipes.logStep(f, '<runbook name>'),
+                TaskRecipes.logStep(f, '<the runbook\'s note name>'),
             ]));
+        }
+        if (key === 'setup') {
+            const name = f.isProject ? 'the project context ' : 'this task\'s Context note ';
+            const out = [
+                'Set up the task ' + quote + ' as a project that documents itself: one subtask per step, each with its own Context and Prompt, and one context note that every session reads.',
+                'The plan comes from the task note, the notes listed in the task facts and what this session already knows. If that is not enough to plan from, say what is missing and stop.',
+            ].concat(TaskRecipes._numbered([
+                (context.exists ? 'Rewrite ' : 'Create ') + name + context.path + writesContext(context) + ': the goal, the state now, the decisions, the constraints, where things live, the steps in order (one line each, as [[links]] to the subtasks), and a Log section at the end.',
+                'Make one subtask per step. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under ' + f.task.folder + '/, from the task skeleton below.',
+                'In each subtask, write notes/Context (<subtask name>).md (kind: context, title: "Context"): only what that step needs beyond [[' + context.name + ']]. Link it; do not restate it.',
+                'In each subtask, write notes/Prompt (<subtask name>).md (kind: prompt, title: "Prompt") for a session with no memory: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; what to do; and what done looks like, ending with "write a Findings note with a verdict and the evidence". Check that every file, command and path it names exists. Do not repeat these rules in it; the copy button adds them. ' + TaskRecipes.FENCE,
+                'Do not create Findings notes. The session that does the work writes them.',
+                TaskRecipes.logStep(f, context.name, { creating: true }),
+                'Reply with a table: step, subtask, where to run it, what it waits on.',
+            ]));
+            const skeleton = TaskRecipes._taskSkeleton(f);
+            return skeleton ? out.concat(['', 'Skeleton for a new subtask (set title and created_at):', skeleton]) : out;
         }
         if (key === 'split') {
             const out = [
@@ -479,8 +524,8 @@ class TaskRecipes {
                 'The split comes from the task note, the notes listed in the task facts and what this session already knows.',
             ].concat(TaskRecipes._numbered([
                 'Make one subtask per piece of work left. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under ' + f.task.folder + '/, from the task skeleton below.',
-                'In each new subtask, write notes/Context (<subtask name>).md (what that piece needs beyond [[' + context.name + ']]; link it, do not restate it) and notes/Prompt (<subtask name>).md for a session with no memory (the folder to start the session in and the tool, what to read first, what to do, what done looks like). Do not repeat these rules in it; the copy button adds them.',
-                (context.exists ? 'Update ' : 'Create ') + context.path + ': what is done so far, and the subtasks in order as [[links]]. Keep its Log section.',
+                'In each new subtask, write notes/Context (<subtask name>).md (kind: context, title: "Context"): what that piece needs beyond [[' + context.name + ']]; link it, do not restate it. Then write notes/Prompt (<subtask name>).md (kind: prompt, title: "Prompt") for a session with no memory: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; what to do; and what done looks like, ending with "write a Findings note with a verdict and the evidence". Do not repeat these rules in it; the copy button adds them. ' + TaskRecipes.FENCE,
+                (context.exists ? 'Update ' : 'Create ') + context.path + writesContext(context) + ': what is done so far, and the subtasks in order as [[links]]. Keep its Log section.',
                 TaskRecipes.logStep(f, context.name, { creating: true }),
                 'Reply with a table: subtask, what it does, what it waits on.',
             ]));
@@ -490,49 +535,63 @@ class TaskRecipes {
         if (key === 'parallel') {
             const open = f.subtasks.filter((x) => x.status === 'open');
             if (!open.length) return ['The task ' + quote + ' has no open subtasks, so there is nothing to run in parallel. Say so and stop.'];
+            const pc = f.projectContext;
             return [
-                'Run the open subtasks of ' + quote + ' in parallel. You are the orchestrator: one subagent per subtask, and you do none of the work yourself.',
+                'Run the open subtasks of ' + quote + ' in parallel. You are the orchestrator: start one subagent per subtask, and do not do their work yourself. If you cannot start subagents, say so and stop.',
                 'Open subtasks: ' + open.map((x) => '[[' + x.name + ']]').join(', ') + '.',
             ].concat(TaskRecipes._numbered([
                 'Read ' + TaskRecipes._readFirst(f) + ', then each subtask\'s note and the notes in its notes/ folder. A subtask that needs another one\'s result waits for it: say which ones wait, and why, before you start.',
                 'Leave out a subtask with no filled Prompt note and no clear ask in its task note, and list it in your report.',
-                'Give each subagent its subtask\'s Prompt note text (or its task note), the vault root, and the rules below word for word. Each subagent writes its own Findings in its subtask\'s notes folder (its oldest blank findings note, else "Findings (<subtask name>).md" from the skeleton below) and appends its own line to the Log section at the end of ' + f.projectContext.path + (f.projectContext.exists ? ' (add the section if it is missing).' : ' (that note is not written yet: create it first, with the goal and the subtasks as [[links]], from the note skeleton below).'),
+                'Give each subagent its subtask\'s Prompt note text (or its task note), the vault root, and the rules below word for word. Each subagent writes its own Findings in its subtask\'s notes folder (its oldest blank findings note, else "Findings (<subtask name>).md" from the note skeleton below), with a verdict callout and the evidence. Subagents do not touch the Log.',
                 'Subagents bring questions to you, not to the owner. Ask the owner for anything rule 7 names once, with every ask together.',
-                'When every subagent is back, check that each wrote its Findings and its Log line, and write what is missing.',
+                'When every subagent is back, check that each wrote its Findings, and start a subagent again for any that did not. Then append one line per subtask to the Log section at the end of ' + pc.path
+                    + (pc.exists ? ' (add the section if it is missing)' : ' (that note is not written yet: create it first, kind: context, title: "Context", with the goal and the subtasks as [[links]])')
+                    + ': "- <YYYY-MM-DD> · [[<subtask name>]] · <one sentence> · [[<its Findings note>]]".',
             ]));
         }
         if (key === 'brief') {
             const brief = TaskRecipes.titled(f, 'note', 'Brief');
             return [
-                'Brief the owner on ' + quote + ' and everything under it. Read only: change nothing outside the note named here.',
+                'Brief the owner on ' + projectScope + ' and everything under it. Read only: change nothing outside the note named here.',
             ].concat(TaskRecipes._numbered([
                 'Read ' + TaskRecipes._readFirst(f) + ', then every task under ' + TaskRecipes._projectFolder(f) + '/ and the notes in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.',
-                'Write ' + brief.path + ' (' + TaskRecipes._how(brief) + ') with the date at the top, then: the state in three lines or fewer; done, each with its Findings as a [[link]]; in flight; blocked, and on what; the next three steps; what needs the owner.',
+                'Notes go stale: check each "done", "blocked" and "in flight" against the real thing (the pull request, the branch, the ticket, the system) and link it. Mark what you could not check.',
+                'Write ' + at(brief, 'note') + ' with the date at the top, then: the state in three lines or fewer; done, each with its Findings as a [[link]]; in flight; blocked, and on what; the next three steps; what needs the owner.',
                 'Add no Log line for this note.',
             ]));
         }
         if (key === 'tidy') {
             const pc = f.projectContext;
+            const line = '"- <its created_at date, YYYY-MM-DD> · [[<task name>]] · <one sentence> · [[<note name>]]"';
             return [
-                'Tidy the records of ' + quote + ' and every task under it. Change notes only: never a task\'s status, title or folder, and delete nothing.',
+                'Tidy the records of ' + projectScope + ' and every task under it. Change notes only: never a task\'s status, title or folder, and delete nothing. This recipe may edit any note in that tree; rule 3 gives way to it.',
             ].concat(TaskRecipes._numbered([
                 'Read ' + (pc.exists ? pc.path + ', then ' : '') + 'every task under ' + TaskRecipes._projectFolder(f) + '/ and every note in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.',
                 'Rewrite each link that holds a full path, or that points at a note no longer where it says, as a [[wikilink]] to the note\'s name.',
                 pc.exists
-                    ? 'For each filled Findings note that the Log section at the end of ' + pc.path + ' does not link, append its line, oldest first: "- <the date it was written> · [[<task name>]] · <one sentence> · [[<note name>]]".'
-                    : 'The project context ' + pc.path + ' is not written yet. Create it, with the goal, the state now and the tasks as [[links]], and a Log section holding one line per filled Findings note, oldest first: "- <the date it was written> · [[<task name>]] · <one sentence> · [[<note name>]]".',
+                    ? 'For each filled Findings note that the Log section at the end of ' + pc.path + ' does not link, append its line, oldest first: ' + line + '.'
+                    : 'The project context ' + pc.path + ' is not written yet. Create it (kind: context, title: "Context"), with the goal, the state now and the tasks as [[links]], and a Log section holding one line per filled Findings note, oldest first: ' + line + '.',
                 'Find the blank notes (only frontmatter and the header) and the Findings notes that hold only headings. Do not fill or delete them; list them in your report with the task each belongs to.',
-                'In your report, also list the tasks whose Findings say the work is done but which are still open.',
+                'In your report, also list the tasks whose Findings say the work is done but which are still open. These lists may run past ten lines.',
+            ]));
+        }
+        if (key === 'checkpoint') {
+            const prompt = TaskRecipes.target(f, 'prompt');
+            return ['Checkpoint this session for the task ' + quote + ', so that a session with no memory can continue from the notes alone.'].concat(TaskRecipes._numbered([
+                (context.exists ? 'Rewrite ' : 'Create ') + context.path + writesContext(context) + ': the goal, the state now, the decisions made and why, what is verified and what is assumed (kept apart), where things live (repositories, branches, links) and the open questions. Keep its Log section.',
+                'Write the continuation prompt to ' + at(prompt, 'prompt') + '. Start it with one line telling the agent which folder or repository to work in. Then what to read first (as [[wikilinks]]), where the work stands, the next steps in order, and what done looks like. Do not paste the context into the prompt; point at the Context note. Do not repeat these rules in it; the copy button adds them. ' + TaskRecipes.FENCE,
+                TaskRecipes.logStep(f, prompt.name, { creating: true }),
+                'Reply with [[' + prompt.name + ']], so the owner can open it and use Copy for agent on it in a new session.',
             ]));
         }
         if (key === 'questions') {
             const q = TaskRecipes.target(f, 'questions');
             return ['Stop work on the task ' + quote + ' and put your open questions to the owner in a note. Do no more work after this.'].concat(TaskRecipes._numbered([
-                'Write ' + q.path + ' (' + TaskRecipes._how(q) + '). One section per decision you are blocked on, the most blocking first: the question in one line; what you know that bears on it; the options, each with what it costs and what could go wrong; your recommended answer and why; then a line "Answer:" left empty for the owner.',
-                'Leave out what you can answer yourself by reading, or by running something local.',
+                'Before you ask, check what you can: read the code and the docs, run read-only commands. Leave out anything you can answer that way.',
+                'Write ' + at(q, 'questions') + '. One section per decision you are blocked on, the most blocking first: the question in one line; the evidence you already gathered (file:line, output, links); the options, each with what it costs and what could go wrong; your recommended answer and why; then a line "Answer:" left empty for the owner.',
                 f.ownContext ? 'In the state-now part of ' + f.ownContext.path + ', add that the work waits on the answers in [[' + q.name + ']].' : '',
                 TaskRecipes.logStep(f, q.name),
-                'Reply with the note\'s name and the questions, one line each. Once the owner has answered, Run this task reads the answers.',
+                'Reply with [[' + q.name + ']] and the questions, one line each. Once the owner has answered, Run this task reads the answers.',
             ]));
         }
         if (key === 'draft') {
@@ -540,19 +599,19 @@ class TaskRecipes {
             const done = TaskRecipes._filled(f, 'findings', '');
             const from = done.length ? TaskRecipes._inOrder(done.map((n) => n.path)) : 'this session\'s work';
             return ['Draft a message about the task ' + quote + ' for the owner to send. Do not send it, post it, or run anything that sends it.'].concat(TaskRecipes._numbered([
-                'If this session does not know who the message is for and where it goes (a Slack channel, a ticket, a pull request, an email), ask in one line before you write.',
-                'Write it to ' + c.path + ' (' + TaskRecipes._how(c) + '). Set to: and via: in the frontmatter and leave sent_at empty. Below the header, write only the message, so Copy message copies it whole.',
-                'Build it from ' + from + ', not from memory. Short and plain: the point in the first line, what you need from them if anything, then links. Claim nothing you have not checked; say what is not known yet.',
+                'If this session does not know who the message is for and where it goes (Slack, email, Teams, a pull request or ticket comment), ask in one line before you write.',
+                'Write it to ' + at(c, 'comms') + '. In the frontmatter set to: (the person or channel) and via: (Slack, Email, Teams or Other; Other for a pull request or ticket comment), and leave sent_at empty. Below the header put the message and nothing else: no heading, no notes to the owner. ' + TaskRecipes.FENCE,
+                'Build it from ' + from + ', not from memory. Keep it concise and technical: the point or the ask in the first line, then short bullet points with the specifics (what changed, the numbers, the names of systems). Put a link inline next to each claim wherever one exists: the pull request, the ticket, the commit, the run, the dashboard. Claim nothing you have not checked; put what is not known yet in its own bullet.',
                 TaskRecipes.logStep(f, c.name),
-                'Reply with the message as it reads in the note.',
+                'Reply with the message as it reads in the note, then one line on anything in it you could not verify.',
             ]));
         }
         if (key === 'park') {
             const parent = f.projectTask;
-            const out = ['Park the follow-ups this session noticed on the task ' + quote + ' but did not do: make each one a task so nothing is lost, and do none of them.'].concat(TaskRecipes._numbered([
+            const out = ['Park the follow-ups this session noticed on the task ' + quote + ' but did not do: make each one a task so nothing is lost, and start none of them.'].concat(TaskRecipes._numbered([
                 'List the follow-ups first, one line each, and wait for the owner\'s yes or edits before you create anything.',
-                'Make each one a task: a folder and a note of the same name, from the task skeleton below. A follow-up of this project goes under ' + TaskRecipes._projectFolder(f) + '/ with parent_task: "[[' + parent.name + ']]"; anything else goes under spice/tasks/ with parent_task, project and project_slug left empty.',
-                'Give each one notes/Context (<task name>).md of three lines or fewer: what was noticed, where (as a [[link]] to [[' + f.task.name + ']] or a note), and why it matters.',
+                'Make each one a task: a folder and a note named after its title, from the task skeleton below; if that name is taken anywhere in the vault, add " (' + parent.name + ')". A follow-up of this project goes under ' + TaskRecipes._projectFolder(f) + '/ with parent_task: "[[' + parent.name + ']]"; anything else goes under spice/tasks/ with parent_task, project and project_slug left empty.',
+                'Give each one notes/Context (<task name>).md (kind: context, title: "Context", from the note skeleton below) of three lines or fewer: what was noticed, where (as a [[link]] to [[' + f.task.name + ']] or a note), and why it matters.',
                 'For each new task: ' + TaskRecipes.logStep(f, '<new task name>'),
                 'Reply with the new tasks as [[links]].',
             ].filter((x) => x !== 'For each new task: ')));
@@ -562,9 +621,20 @@ class TaskRecipes {
         if (key === 'stop') {
             const d = TaskRecipes.titled(f, 'findings', 'Dead end');
             return ['Stop work on the task ' + quote + ' and record what happened, so the next session does not repeat it. Change nothing else, and undo nothing unless the owner asks.'].concat(TaskRecipes._numbered([
-                'Write ' + d.path + ' (' + TaskRecipes._how(d) + '): the verdict in three lines or fewer; what you tried, in order, each with what happened and the evidence (the command, the error, the output); why you think it failed, marked as a guess where it is one; what is left changed (files, branches, systems) and how to undo it; and what to try next, or what to ask first.',
+                'Write ' + at(d, 'findings') + ': the verdict in three lines or fewer; what you tried, in order, each with what happened and the evidence (the command, the error, the output); why you think it failed, marked as a guess where it is one; what is left changed (files, branches, systems) and how to undo it; and what to try next, or what to ask first.',
                 f.ownContext ? 'In the state-now part of ' + f.ownContext.path + ', add what not to try again, with a [[link]] to [[' + d.name + ']].' : '',
                 TaskRecipes.logStep(f, d.name),
+                'Reply with [[' + d.name + ']] and the one thing to try next.',
+            ]));
+        }
+        if (key === 'wrapup') {
+            return ['Wrap up this session\'s work on the task ' + quote + '.'].concat(TaskRecipes._numbered([
+                'Write ' + at(findings, 'findings') + ': a verdict callout in three lines or fewer; what you changed, with links to pull requests and commits; what you learned; the evidence (commands and their output, file:line); what in the Context notes is now wrong; and the next steps.',
+                f.ownContext
+                    ? 'Bring the state-now part of ' + f.ownContext.path + ' up to date.'
+                    : 'Create ' + context.path + ' (kind: context, title: "Context") with the goal and the state now, so the next session starts from it.',
+                TaskRecipes.logStep(f, findings.name, { creating: true }),
+                'In your reply, list the tasks that are ready to mark done.',
             ]));
         }
         return null;
@@ -581,7 +651,7 @@ class TaskRecipes {
         if (!f.task) return '';
         const steps = TaskRecipes._steps(String(key || ''), f, opts || {});
         if (!steps) return '';
-        return steps.join('\n') + '\n\n' + TaskRecipes.factsBlock(f) + '\n\n' + TaskRecipes.rules(f) + '\n';
+        return steps.join('\n') + '\n\n' + TaskRecipes.factsBlock(f) + '\n\n' + TaskRecipes.rules(f, TaskRecipes.skeletonNote(key, f)) + '\n';
     }
 
 
@@ -685,24 +755,24 @@ class TaskRecipes {
             return ['Plan my day for ' + f.today + '. Read only: change nothing in the vault, and run nothing that changes state.'].concat(TaskRecipes._numbered([
                 'Read each task listed in the vault facts, and the newest Context and Findings notes in its notes/ folder.',
                 'Propose an order for today: the pinned Now task first unless something overdue is more urgent; the tasks marked "prompt ready" can run in an agent session while the owner does something else, so say which to start first; and what to move to another day, with the day.',
-                'For each task in the order, one line: the first thing to do, how long it should take, and what it waits on.',
+                'For each task in the order, one line: the first thing to do, a rough estimate of how long (call it an estimate), and what it waits on.',
                 'Write no note. End your reply with the one task to start now.',
             ]));
         }
         if (key === 'week') {
             return ['Review the week from ' + f.weekStart + ' to ' + f.today + '. Read only: change nothing in the vault.'].concat(TaskRecipes._numbered([
                 'Read each finished task in the vault facts and its Findings notes, then each overdue task and its newest notes.',
-                'Look for stalled work too: open tasks under spice/tasks/ whose notes have not changed in seven days or more, though they have notes from the last month.',
-                'Reply with text ready to paste into the weekly note: what got done (each as a [[link]], with one line on what it changed); what stalled, and why if the notes say; what is overdue; and the three things that matter most next week.',
+                'Look for stalled work too: open tasks under spice/tasks/ whose note files were last modified seven or more days ago but within the last month. Use the files\' modified times, not the frontmatter.',
+                'Reply with text ready to paste into the weekly note: what got done (each as a [[link]] to the task, with one line on what it changed, taken from its Findings); what stalled, and why if the notes say; what is overdue; and the three things that matter most next week. Say where the notes left you guessing.',
                 'Write no note.',
             ]));
         }
         if (key === 'meeting' && f.meeting) {
             const out = ['Turn the meeting "' + f.meeting.title + '" into tasks: its action items, the decisions that need a follow-up, and what the owner said they would do.'].concat(TaskRecipes._numbered([
                 'Read ' + f.meeting.path + '. Skip a line that already ends with ✓ [[<task name>]], and anything that is already a task (the vault facts list the tasks made from this meeting).',
-                'Reply with the tasks you would make, one line each (title, due date if one was said, whose it is), and wait for the owner\'s yes or edits before you create anything.',
+                'Reply with the tasks you would make, one line each: the title, a due date only if one was said (YYYY-MM-DD), whose it is, and the line of the meeting it comes from, quoted. Wait for the owner\'s yes or edits before you create anything.',
                 'Make each one a task under spice/tasks/: a folder and a note of the same name, "<Title>", from the task skeleton below (its source and source_note are set already). Something another person owes the owner is titled "Hear back from <Name>: <thing>".',
-                'Give each one notes/Context (<task name>).md of three lines or fewer: what was said, who asked, and the due date, with a [[link]] to [[' + f.meeting.name + ']].',
+                'Give each one notes/Context (<task name>).md (kind: context, title: "Context", from the note skeleton below) of three lines or fewer: what was said, who asked, and the due date, with a [[link]] to [[' + f.meeting.name + ']].',
                 'Where an item came from a line starting with -> or →, end that line with " ✓ [[<task name>]]", so Make tasks does not offer it again. Change nothing else in the meeting note.',
                 'Reply with the new tasks as [[links]].',
             ]));
@@ -717,7 +787,7 @@ class TaskRecipes {
         const f = facts || {};
         const steps = TaskRecipes._scopeSteps(String(key || ''), f);
         if (!steps) return '';
-        const rules = TaskRecipes.rules(f).replace('relative to the vault root in the task facts', 'relative to the vault root in the vault facts');
+        const rules = TaskRecipes.rules(f, TaskRecipes.skeletonNote(key, f)).replace('relative to the vault root in the task facts', 'relative to the vault root in the vault facts');
         return steps.join('\n') + '\n\n' + TaskRecipes.scopeFactsBlock(key, f) + '\n\n' + rules + '\n';
     }
 
