@@ -106,7 +106,7 @@ npm run release:preflight
 
 ## Boundaries
 
-A crate never:
+An agent never:
 
 - Changes a version, creates a tag or merges a `chore(release)` PR. The release pipeline computes versions from conventional commits, opens the release PR, merges it, tags and ships to the tap; a PR title names the bump its commits carry, which `pr-title-bump` checks.
 - Writes to a consumer vault under `~/obsidian/`, or to `.obsidian/` outside the installer's allowlist (landmine #12 in [`Docs/landmines.md`](Docs/landmines.md)).
@@ -116,12 +116,3 @@ A crate never:
 - Adds a top-level path outside the sanctioned set.
 
 The rest of what needs the owner first is in [`Docs/agent-guides/asking-before-acting.md`](Docs/agent-guides/asking-before-acting.md).
-
-## Working with Baton
-
-This repository is project `SAUCE` on the Baton board; `.baton.json` at the root binds it, so `baton` commands run here need no project key. Work on this repository goes on the Baton board; the sauce plugin's delivery loop and the vault board do not ship it.
-
-- Merge command: `gh pr merge N --squash --delete-branch`
-- Board: https://wacwini.com/baton
-
-`N` in the merge command is the PR number. The review policy (the review quorum, the required checks and who merges) is the project's, set on its Project page under `Board`; a claim hands each crate the policy it was picked up under. What agents must not change or run is in Boundaries above; a crate that needs it is parked for the owner. Name a crate or order to a person as a link to its page under `Board`: `[KEY-N title](Board/crates/KEY-N)`, `[KEY-E title](Board/orders/KEY-E)`.
