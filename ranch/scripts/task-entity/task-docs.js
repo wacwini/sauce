@@ -12,7 +12,7 @@ class TaskDocs {
     // A comms note is marked sent from its header card and waits for a reply
     // (To-Do's Waiting tab); a prompt note copies with its task context for
     // a Claude session; a note changed since this device last opened it shows
-    // New; a handoff with session: offers Resume.
+    // New; a note with session: offers Resume.
     // Spec: Docs/superpowers/specs/2026-11-13-task-flow-design.md §1-2.
     // Copy for agent (the Notes section, and a prompt note's header card)
     // copies a TaskRecipes recipe filled with the task's facts.
@@ -124,6 +124,7 @@ class TaskDocs {
             'title: ' + JSON.stringify(t),
             'task: ' + JSON.stringify('[[' + task + ']]'),
             'created_at: ' + (createdAt || ''),
+            ...(k === 'comms' ? ['to:', 'via:', 'sent_at:'] : []),
             '---',
             '',
             TaskDocs.HEADER,
@@ -1395,18 +1396,20 @@ class TaskDocs {
     // Spec: Docs/superpowers/specs/2026-11-13-task-flow-design.md §2.
 
     /**
-     * What Resume does with a handoff's `session:` value: { kind: 'url', url }
+     * What Resume does with a note's `session:` value: { kind: 'url', url }
      * for an http(s) link or a bare claude.ai/ one (https added),
-     * { kind: 'id', id, command: 'claude --resume <id>' } for an id of
-     * letters, digits, _ and -, { kind: 'invalid', value } for anything else,
-     * null when blank. Pure.
+     * { kind: 'id', id, command } for an id of letters, digits, _ and -, or
+     * for a whole resume command holding one: `opencode --session <id>` for
+     * an opencode id (ses_…), else `claude --resume <id>`;
+     * { kind: 'invalid', value } for anything else, null when blank. Pure.
      */
     static resumeAction(session) {
         const s = String(session == null ? '' : session).trim();
         if (!s) return null;
         if (/^https?:\/\//i.test(s)) return { kind: 'url', url: s };
         if (/^claude\.ai\//i.test(s)) return { kind: 'url', url: 'https://' + s };
-        if (/^[A-Za-z0-9_-]+$/.test(s)) return { kind: 'id', id: s, command: 'claude --resume ' + s };
+        const m = /^(?:claude\s+(?:--resume|-r)\s+|opencode\s+(?:--session|-s)\s+)?([A-Za-z0-9_][A-Za-z0-9_-]*)$/.exec(s);
+        if (m) return { kind: 'id', id: m[1], command: (/^ses_/.test(m[1]) ? 'opencode --session ' : 'claude --resume ') + m[1] };
         return { kind: 'invalid', value: s };
     }
 
@@ -1973,7 +1976,7 @@ class TaskDocs {
      * tinted in the kind's colour (TONES). A prompt note also has Copy for
      * agent (TaskRecipes' Run recipe with this prompt); a comms note has Mark sent
      * before it is sent, then a `Sent Nov 13 · Slack · waiting 2d` chip and
-     * Got reply; a handoff with session: has Resume. Drawing the card records
+     * Got reply; a note with session: has Resume. Drawing the card records
      * the note as seen on this device. opts.app overrides window.app.
      * Returns the card, or null. Never throws.
      */
@@ -2199,7 +2202,7 @@ class TaskDocs {
                 const closed = TaskDocs._closed(path);
                 sentBtn.style.display = st && st.state === 'unsent' && !closed ? '' : 'none';
                 replyBtn.style.display = st && st.state === 'waiting' && !closed ? '' : 'none';
-                const ra = kind === 'handoff' ? TaskDocs.resumeAction(fm.session) : null;
+                const ra = TaskDocs.resumeAction(fm.session);
                 resumeBtn.style.display = ra ? '' : 'none';
                 try { resumeBtn.setAttribute('title', ra ? (ra.kind === 'url' ? 'Open the session' : ra.kind === 'id' ? 'Copy ' + ra.command : 'Not a session id or link') : ''); } catch (_e) {}
             };

@@ -400,6 +400,9 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
   {
     const comms = TD.compose('comms', 'Comms', 'Get SND Alerting', '2026-11-13T09:00:00-06:00');
     const kind = TD.KINDS.find((k) => k.key === 'comms');
+    ok('TD-COMMS-KEYS a new Comms note has to, via and sent_at to fill in, and starts unsent; other kinds do not',
+      /\ncreated_at: [^\n]*\nto:\nvia:\nsent_at:\n---\n/.test(comms) && !/\n(to|via|sent_at):/.test(TD.compose('findings', 'Findings', 'T', '2026-11-13'))
+      && TD.commsState({ to: null, via: null, sent_at: null }, [], '2026-11-13').state === 'unsent' && TD.isBlank(comms));
     ok('TD-COMMS a Comms note has a message-bubble icon, its own colour, and copies its message with Copy message',
       kind && kind.label === 'Comms' && kind.copy === true && kind.copyLabel === 'Copy message' && /M7\.9 20A9 9 0 1 0 4 16\.1L2 22Z/.test(kind.icon)
       && /pink/.test(TD.TONES.comms) && !/Send to/.test(comms)
@@ -848,6 +851,7 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
       [N]: { fm: { type: 'task-doc', kind: 'comms', title: 'Rollout note', to: 'Jason Batai, Matt Hemingway' }, body: 'Hi both', mtime: now - 1000 },
       [`${R}/notes/Kickoff.md`]: { fm: { type: 'task-doc', kind: 'prompt', title: 'Kickoff' }, body: '---\ntype: task-doc\n---\n\nRead the rollout plan.', mtime: now - 2000 },
       [`${R}/notes/Handoff.md`]: { fm: { type: 'task-doc', kind: 'handoff', title: 'Handoff', session: 'abc-123' }, body: 'Continue.', mtime: now - 3000 },
+      [`${R}/notes/Seen by opencode.md`]: { fm: { type: 'task-doc', kind: 'findings', title: 'Seen by opencode', session: 'ses_4f2A1c' }, body: 'It works.', mtime: now - 90 * 86400000 },
       [`${R}/notes/Web handoff.md`]: { fm: { type: 'task-doc', kind: 'handoff', title: 'Web handoff', session: 'https://claude.ai/code/session_1' }, body: 'Continue.', mtime: now - 4000 },
     });
     app.vault.read = async (f) => f._body;
@@ -932,7 +936,11 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
     const web = header(`${R}/notes/Web handoff.md`);
     await by(web, 'sauce-tdv-resume')[0]._l.click();
     ok('FL2-RESUME-URL a session link opens with window.open', openedUrls[0] === 'https://claude.ai/code/session_1');
-    ok('FL2-RESUME-NONE no Resume without a session or on other kinds', !shown(prompt, 'sauce-tdv-resume') && !shown(commsCard, 'sauce-tdv-resume'));
+    ok('FL2-RESUME-NONE no Resume without a session', !shown(prompt, 'sauce-tdv-resume') && !shown(commsCard, 'sauce-tdv-resume'));
+    const fnd = header(`${R}/notes/Seen by opencode.md`);
+    await by(fnd, 'sauce-tdv-resume')[0]._l.click();
+    ok('FL2-RESUME-ANY-KIND a findings note with an opencode session has Resume, which copies opencode --session <id>',
+      shown(fnd, 'sauce-tdv-resume') && copied[copied.length - 1] === 'opencode --session ses_4f2A1c');
 
     const day = 86400000;
     ok('FL2-NEW-RULE a note is new when changed after this device last viewed it, and never when changed over 14 days ago',
@@ -1144,6 +1152,9 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
 
     ok('FL2-RESUME-SHAPES a claude.ai/ link opens with https added; only letters, digits, _ and - make an id; anything else is refused',
       JSON.stringify(TDn.resumeAction('claude.ai/code/session_9')) === JSON.stringify({ kind: 'url', url: 'https://claude.ai/code/session_9' })
+      && TDn.resumeAction('claude --resume a1287f06').command === 'claude --resume a1287f06' && TDn.resumeAction('claude -r a1').id === 'a1'
+      && TDn.resumeAction('opencode -s ses_9x').command === 'opencode --session ses_9x' && TDn.resumeAction('ses_9x').id === 'ses_9x'
+      && TDn.resumeAction('claude --resume a1; rm -rf ~').kind === 'invalid' && TDn.resumeAction('--help').kind === 'invalid' && TDn.resumeAction('<this session\'s URL or id>').kind === 'invalid'
       && TDn.resumeAction('ab_C-12').kind === 'id' && TDn.resumeAction('abc; rm -rf ~').kind === 'invalid' && TDn.resumeAction('two words').kind === 'invalid');
     const H = 'spice/tasks/Hand';
     const hApp = makeApp({

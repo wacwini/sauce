@@ -13,7 +13,9 @@
  *   MenuPopover.open(entries, opts)
  *     entries: [{ label, icon?, onSelect(), danger?, sublabel?, hint? }]
  *              — hint: a sentence shown as the row's tooltip on hover
- *                (the title attribute) and read by screen readers.
+ *                (the title attribute) and read by screen readers. On a
+ *                phone, which has no hover, it is a second line of the row
+ *                (a sublabel wins).
  *              — a bare { section: "This project" } marker starts a new group.
  *              — { section: "Vault", layout: "grid" } renders THAT section's
  *                rows in a 2-column grid instead of a stacked full-width list
@@ -106,7 +108,10 @@ class MenuPopover {
     const icon = (entry && entry.icon) || "";
     const label = this._escapeHtml((entry && entry.label) || "");
     const danger = !!(entry && entry.danger);
-    const sublabel = this._escapeHtml((entry && entry.sublabel) || "");
+    const hint = String((entry && entry.hint) || "").trim();
+    const ownSub = (entry && entry.sublabel) || "";
+    const sublabel = this._escapeHtml(ownSub || (isMobile ? hint : ""));
+    const subWrap = ownSub ? "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" : "white-space:normal;line-height:1.3;";
     const labelColor = danger ? "var(--text-error)" : "var(--text-normal)";
     const labelSpan = `<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${labelColor};">${label}</span>`;
     const iconSpan = `<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 auto;">${icon}</span>`;
@@ -114,7 +119,7 @@ class MenuPopover {
       row.innerHTML = iconSpan
         + `<span style="display:flex;flex-direction:column;min-width:0;flex:1 1 auto;">`
         + labelSpan
-        + `<span style="color:var(--text-muted);font-size:0.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sublabel}</span>`
+        + `<span style="color:var(--text-muted);font-size:0.8em;${subWrap}">${sublabel}</span>`
         + `</span>`;
     } else {
       row.innerHTML = iconSpan + labelSpan;
@@ -126,7 +131,6 @@ class MenuPopover {
       + (isMobile
         ? " padding: 12px; font-size: 1em;"
         : (compact ? " padding: 8px; font-size: 0.88em;" : " padding: 8px 10px; font-size: 0.9em;"));
-    const hint = String((entry && entry.hint) || "").trim();
     if (hint) {
       row.title = hint;
       try { if (typeof row.setAttribute === "function") row.setAttribute("aria-description", hint); } catch (_e) {}
