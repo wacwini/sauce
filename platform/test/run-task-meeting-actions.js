@@ -298,8 +298,9 @@ function setup(seed) {
       comms && cfm.type === 'task-doc' && cfm.kind === 'comms' && cfm.to === 'Jason Batai'
       && cfm.task === '[[Hear back from Jason send the API keys]]' && firstLine === 'send the API keys',
       comms ? JSON.stringify(cfm) + ' / ' + JSON.stringify(firstLine) : 'missing: ' + app._log.creates.join(', '));
-    ok('MA-COMMS-ONLY-TO the comms note gets to: and none of via, sent_at or replied_at',
-      comms && !('via' in cfm) && !('sent_at' in cfm) && !('replied_at' in cfm));
+    ok('MA-COMMS-ONLY-TO only to: is filled in; via: and sent_at: are there but blank, so the message reads as unsent',
+      comms && /^via:\s*$/m.test(comms.text) && /^sent_at:\s*$/m.test(comms.text) && !cfm.via && !cfm.sent_at && !('replied_at' in cfm),
+      comms ? comms.text.slice(0, 300) : 'missing');
     const after = app._files.get(MEETING).text;
     ok('MA-REWRITE each converted line now ends with " ✓ [[<task name>]]"; the unticked and the changed lines are untouched',
       after.includes('- -> Draft the rollout plan (due Fri) ✓ [[Draft the rollout plan for Atlas]]')

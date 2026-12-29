@@ -141,7 +141,7 @@ without being steps of it, so they are notes, not subtasks (`TaskDocs`,
   first takes that tab to the task.
 - **Agents.** The vault's CLAUDE.md directory map names this folder, so a
   session writes its prompts, handoffs and findings here, and sets
-  `session:` on a handoff.
+  `session:` on each note it writes.
 
 Comms follow-ups and the Claude loop (spec:
 `Docs/superpowers/specs/2026-11-13-task-flow-design.md` §1-2):
@@ -172,9 +172,12 @@ Comms follow-ups and the Claude loop (spec:
   which opens the newest and counts down at once. Edits made here (typing in the open note, rename,
   Mark sent, Got reply, + Note) count as seen; notes changed more than 14
   days ago are never new.
-- **Resume.** A handoff with `session:` has Resume: an `http(s)://` or
-  `claude.ai/` link opens; an id of letters, digits, `_` and `-` is copied
-  as `claude --resume <id>`; anything else copies nothing and says so.
+- **Resume.** Any note with `session:` has Resume: an `http(s)://` or
+  `claude.ai/` link opens; an opencode id (`ses_…`) is copied as
+  `opencode --session <id>` and any other id of letters, digits, `_` and `-`
+  as `claude --resume <id>`; a whole resume command is read for its id;
+  anything else copies nothing and says so. Run it in the folder the session
+  worked in.
 
 ## Recipes: Copy for agent
 
@@ -198,7 +201,7 @@ to the clipboard.
   status, tests, observability, tickets and rollback in the Context, then
   makes (or reuses) a top-level task, `Validate <project task>`, due the
   next day with its Prompt; a subtask would not list on the day it is due.
-  Each row's hint is its hover tooltip. Choosing one copies it and says
+  Each row's hint is its hover tooltip, and its second line on a phone. Choosing one copies it and says
   `<Entry> copied (<n> characters)`.
 - **Vault-wide recipes.** `Copy for agent` in the Plan the day panel's head
   opens Plan my day and Week in review; `Copy for agent` beside a meeting's

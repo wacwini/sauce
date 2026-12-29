@@ -407,6 +407,18 @@ const gridEntries = [
     withHint.title === 'Runs the task.' && !without.title);
 }
 
+// MP-14c — a phone has no hover, so the hint is the row's second line there.
+{
+  const inst = new MP();
+  const row = (e, mobile) => inst._buildRow(makeDoc(), Object.assign({ label: 'Run', onSelect() {} }, e), () => {}, mobile, false).innerHTML;
+  const phone = row({ hint: 'Runs <this> task.' }, true);
+  const both = row({ hint: 'The hint.', sublabel: 'The sublabel' }, true);
+  ok('MP-14c on a phone the hint shows as a wrapping second line, escaped; a sublabel wins; on desktop it stays a tooltip',
+    phone.includes('Runs &lt;this&gt; task.') && /white-space:normal[^>]*>Runs/.test(phone)
+      && both.includes('The sublabel') && !both.includes('The hint.')
+      && !row({ hint: 'The hint.' }, false).includes('The hint.') && row({}, true) === row({}, false), phone);
+}
+
 // MP-16 — the desktop dropdown stays inside the window: below the anchor
 // with its height capped to the room there, or above it when the anchor
 // sits low and there is more room above.
