@@ -158,7 +158,7 @@ for (let i = 0; i <= 11; i++) {
     stop: ['findings', 'Dead end'], questions: ['questions', 'Questions'], draft: ['comms', 'Comms'],
     checkpoint: ['prompt', 'Prompt 2'], split: ['prompt', 'Prompt 2'], setup: ['context', 'Context'], tidy: ['context', 'Context'],
     parallel: ['findings', 'Findings', '<subtask name>'], park: ['context', 'Context', '<task name>'],
-    tomorrow: ['prompt', 'Prompt', '<validation task name>'],
+    tomorrow: ['prompt', 'Prompt', 'Validate Platform'],
   };
   const wrong = KEYS.filter((k) => {
     const w = want[k];
@@ -435,9 +435,23 @@ for (let i = 0; i <= 11; i++) {
   const tm = steps('tomorrow');
   ok('TR-TOMORROW Prompt for tomorrow documents tests, observability, tickets and rollback, then makes a validation task due the next day with its prompt',
     ['the tests run, how to run them again, and their results', 'New Relic', 'Azure DevOps', 'how to roll back', 'Ask the owner once, with every update listed',
-      'use the subtask that already exists for validating this work, else create "<n> - Validate Next Day"', 'with due: 2026-12-15 and parent_task: "[[Platform]]"',
+      'as a top-level task, not a subtask', 'Create spice/tasks/Validate Platform/Validate Platform.md from the task skeleton below.', 'notes/Prompt (Validate Platform).md (kind: prompt',
       'what healthy and broken look like', 'need the owner\'s yes', 'a verdict (healthy, degraded or broken)', 'Fence code only with a language'].every((p) => tm.indexOf(p) >= 0)
-    && TR.render('tomorrow', SUB).indexOf('Skeleton for a new task (set title, due and created_at):') > 0, tm);
+    && !/Validate Next Day|<its name>|<the validation/.test(tm), tm);
+  {
+    const block = tm.slice(tm.indexOf('Skeleton for the validation task (set created_at):\n'));
+    const field = (k) => (new RegExp('^' + k + ':(?: (.*))?$', 'm').exec(block) || [])[1];
+    const made = { path: 'spice/tasks/Validate Platform/Validate Platform.md', title: field('title'), status: field('status'), due: String(field('due') || '').replace(/"/g, ''), parent_task: field('parent_task') || '' };
+    const next = TR.scopeFacts({ today: '2026-12-15', tasks: [made] });
+    ok('TR-TOMORROW-SHOWS the task it makes is top level, keeps the project, and is on Plan my day the next day',
+      field('title') === 'Validate Platform' && made.due === '2026-12-15' && field('parent_task') === undefined && /Sauce/.test(field('project') || '')
+      && field('project_slug') === 'sauce' && next.dueNow.map((t) => t.name).join() === 'Validate Platform', block);
+    const again = TR.facts(Object.assign(subData(), { taken: subData().taken.concat(['validate platform']) }));
+    const t2 = steps('tomorrow', again);
+    ok('TR-TOMORROW-AGAIN with a validation task there already it is used while open, else the next number is created',
+      t2.indexOf('If [[Validate Platform]] is still open, use it: set its due: to 2026-12-15') > 0 && t2.indexOf('Otherwise create spice/tasks/Validate Platform 2/Validate Platform 2.md') > 0
+      && tm.indexOf('is still open, use it') < 0, t2);
+  }
   ok('TR-NEXT-DAY the next day crosses month and year ends, and a missing date is a placeholder',
     TR._nextDay('2026-12-31') === '2027-01-01' && TR._nextDay('2028-02-28') === '2028-02-29' && TR._nextDay('') === '<tomorrow, YYYY-MM-DD>');
   ok('TR-TITLED a titled note numbers past filled ones and fills a blank one of its own title only',

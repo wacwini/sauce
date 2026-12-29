@@ -282,6 +282,7 @@ From two weeks of use in a work vault. Notes written by a recipe were well forme
 - **Same session only.** The recipes for the session you are in stop when the conversation holds no work on the task; pasted into a new session they rebuilt it from the notes. Draft message stops only when there are no Findings to draft from.
 - **Empty task notes.** Most tasks had nothing written in them, while three recipes said the ask was the task note's text. Run, Investigate and Plan first now take the title and what the owner typed with the prompt, or ask.
 - **Menu.** The three recipes last used on the device come first, under Recent; the full list below keeps its order. Checkpoint is labelled Save and continue later; its key is still `checkpoint`.
+- **Prompt for tomorrow** makes a top-level task, `Validate <project task>`, in place of the "<n> - Validate Next Day" subtask of slice 1d. A subtask lists only on its parent's card (#986, #990), so the check never showed on tomorrow's To-Do or in Plan my day. The skeleton carries its title and due date.
 
 ## Later slices (not this work)
 

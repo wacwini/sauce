@@ -55,7 +55,7 @@ class TaskRecipes {
             { key: 'draft', label: 'Draft message', section: 'For the session you are in', hint: 'Current session. Drafts a Slack, ticket or PR message into a Comms note for you to send. Never sends it.' },
             { key: 'park', label: 'Park follow-ups', section: 'For the session you are in', hint: 'Current session. Turns side issues it noticed into new tasks, after your yes. Does none of them.' },
             { key: 'stop', label: 'Stop and record', section: 'For the session you are in', hint: 'Current session, when it went wrong. Records what was tried and why it failed, so no one repeats it.' },
-            { key: 'tomorrow', label: 'Prompt for tomorrow', section: 'For the session you are in', hint: 'Current session, end of day. Records status, tests, monitoring and tickets, then makes a task due tomorrow to check it all works.' },
+            { key: 'tomorrow', label: 'Prompt for tomorrow', section: 'For the session you are in', hint: 'Current session, end of day. Records status, tests, monitoring and tickets, then makes a top-level task due tomorrow to check it all works.' },
             { key: 'wrapup', label: 'Wrap up', section: 'For the session you are in', hint: 'Current session, when the work is done. Writes Findings, updates the Context, logs it and lists tasks ready to mark done.' },
         ];
     }
@@ -347,7 +347,7 @@ class TaskRecipes {
             case 'runbook': return titled('note', 'Runbook');
             case 'brief': return titled('note', 'Brief');
             case 'stop': return titled('findings', 'Dead end');
-            case 'tomorrow': return { kind: 'prompt', title: 'Prompt', task: '<validation task name>' };
+            case 'tomorrow': return { kind: 'prompt', title: 'Prompt', task: TaskRecipes._validateTask(f).name };
             case 'questions': return t('questions');
             case 'draft': return t('comms');
             case 'checkpoint': case 'split': return t('prompt');
@@ -358,7 +358,22 @@ class TaskRecipes {
         }
     }
 
-    /** The skeleton a new subtask starts from: what the task dialog writes. */
+    /**
+     * The task Prompt for tomorrow makes: "Validate <project task>", with
+     * " 2", " 3" while the name is taken. Top level, because a subtask lists
+     * only on its parent's card and would not show on the day it is due.
+     * `last` is the newest one there already, or ''. Pure.
+     */
+    static _validateTask(f) {
+        const base = 'Validate ' + f.projectTask.name;
+        const taken = f.taken instanceof Set ? f.taken : new Set();
+        let name = base;
+        let last = '';
+        for (let n = 2; taken.has(name.toLowerCase()) && n < 10000; n++) { last = name; name = base + ' ' + n; }
+        return { name, last };
+    }
+
+    /** The skeleton a new subtask starts from: what the task dialog writes. opts.top makes a top-level task, in no project unless opts.keepProject. */
     static _taskSkeleton(f, opts) {
         const o = opts || {};
         const cjs = TaskRecipes._cjs();
@@ -368,7 +383,7 @@ class TaskRecipes {
         const task = f.task || {};
         const project = task.project ? { name: task.project, slug: task.project_slug } : null;
         const parent = o.top ? '' : (o.parent || task.name);
-        const note = TE.composeNote({ title: '', parent_task: parent ? '[[' + parent + ']]' : '', project: o.top ? null : project, links: [], now: f.iso, source: o.source || '', source_note: o.source_note || '' });
+        const note = TE.composeNote({ title: o.title || '', due: o.due || '', parent_task: parent ? '[[' + parent + ']]' : '', project: o.top && !o.keepProject ? null : project, links: [], now: f.iso, source: o.source || '', source_note: o.source_note || '' });
         return TDlg.renderNote(note.frontmatter, note.body).replace(/\n+$/, '');
     }
 
@@ -670,17 +685,19 @@ class TaskRecipes {
         }
         if (key === 'tomorrow') {
             const day = TaskRecipes._nextDay(f.date);
-            const parent = f.projectTask;
+            const v = TaskRecipes._validateTask(f);
             const out = ['Close out today on the task ' + quote + ' and set up tomorrow: a fresh session tomorrow must be able to check, from the notes alone, that everything still works, and know where to go if it does not.', TaskRecipes.SAME_SESSION].concat(TaskRecipes._numbered([
                 (context.exists ? 'Bring ' + context.path + ' up to date' : 'Create ' + context.path + ' (kind: context, title: "Context")') + ', keeping its Log section: the state now; what shipped and where (pull requests, deploys, versions, as links); the tests run, how to run them again, and their results; observability (the dashboards, alerts, log searches and queries that show whether it works, such as New Relic, as links or exact queries); the tickets or stories this work touches (Azure DevOps, Jira) and their state; and how to roll back, as exact steps or a [[link]] to where they live. ' + 'Back each line with evidence (a link, a command and its output, file:line) and keep verified apart from assumed.',
                 'Tickets: list each story or ticket this work touches and the update it needs (state, a comment, links to the pull request and the evidence). Ask the owner once, with every update listed, then make the ones approved; put the rest in your reply.',
-                'Set up the next-day check as a task under ' + TaskRecipes._projectFolder(f) + '/: use the subtask that already exists for validating this work, else create "<n> - Validate Next Day" (n one past the highest numbered subtask there) from the task skeleton below, with due: ' + day + ' and parent_task: "[[' + parent.name + ']]". Give it notes/Context (<its name>).md (kind: context, title: "Context") that links [[' + context.name + ']] and does not restate it.',
-                'Write its notes/Prompt (<its name>).md (kind: prompt, title: "Prompt", from the note skeleton below) for a fresh session tomorrow: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; then one check for each thing that must work, each with where to look (the New Relic dashboard or query, the log search, the endpoint, the test command) and what healthy and broken look like; then, for a failure, the rollback steps or the fix path and who to tell, saying that a rollback, a change to production and a message need the owner\'s yes. Done looks like: a Findings note with a verdict (healthy, degraded or broken) and the evidence for each check. Check that every link, query and command in it is real. Do not repeat these rules in it; the copy button adds them. ' + TaskRecipes.FENCE,
-                TaskRecipes.logStep(f, '<the validation task name>', { creating: true }),
+                'Set up the next-day check as a top-level task, not a subtask: a subtask does not show on the day it is due. '
+                    + (v.last ? 'If [[' + v.last + ']] is still open, use it: set its due: to ' + day + ' and use its name wherever this prompt says "' + v.name + '". Otherwise create ' : 'Create ')
+                    + 'spice/tasks/' + v.name + '/' + v.name + '.md from the task skeleton below. Give it notes/Context (' + v.name + ').md (kind: context, title: "Context") that links [[' + context.name + ']] and does not restate it.',
+                'Write its notes/Prompt (' + v.name + ').md (kind: prompt, title: "Prompt", from the note skeleton below) for a fresh session tomorrow: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; then one check for each thing that must work, each with where to look (the New Relic dashboard or query, the log search, the endpoint, the test command) and what healthy and broken look like; then, for a failure, the rollback steps or the fix path and who to tell, saying that a rollback, a change to production and a message need the owner\'s yes. Done looks like: a Findings note with a verdict (healthy, degraded or broken) and the evidence for each check. Check that every link, query and command in it is real. Do not repeat these rules in it; the copy button adds them. ' + TaskRecipes.FENCE,
+                TaskRecipes.logStep(f, v.name, { creating: true }),
                 'Reply with the validation task as a [[link]] and its due date, the ticket updates made or proposed, and anything tomorrow\'s session cannot check without the owner.',
             ]));
-            const skeleton = TaskRecipes._taskSkeleton(f, { parent: parent.name });
-            return skeleton ? out.concat(['', 'Skeleton for a new task (set title, due and created_at):', skeleton]) : out;
+            const skeleton = TaskRecipes._taskSkeleton(f, { top: true, keepProject: true, title: v.name, due: day });
+            return skeleton ? out.concat(['', 'Skeleton for the validation task (set created_at):', skeleton]) : out;
         }
         if (key === 'wrapup') {
             return ['Wrap up this session\'s work on the task ' + quote + '.', TaskRecipes.SAME_SESSION].concat(TaskRecipes._numbered([
