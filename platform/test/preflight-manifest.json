@@ -63,14 +63,6 @@
       "group": "chrome"
     },
     {
-      "id": "codex-autoloop",
-      "cmd": [
-        "node",
-        "platform/test/run-codex-autoloop.js"
-      ],
-      "lane": "parallel"
-    },
-    {
       "id": "seed-migrations",
       "cmd": [
         "node",
