@@ -196,7 +196,8 @@ to the clipboard.
   The three recipes last copied from the menu on this device come first,
   under Recent (`localStorage` key `sauce-recipes-recent`). Prompt for tomorrow documents
   status, tests, observability, tickets and rollback in the Context, then
-  makes (or reuses) a validation subtask due the next day with its Prompt.
+  makes (or reuses) a top-level task, `Validate <project task>`, due the
+  next day with its Prompt; a subtask would not list on the day it is due.
   Each row's hint is its hover tooltip. Choosing one copies it and says
   `<Entry> copied (<n> characters)`.
 - **Vault-wide recipes.** `Copy for agent` in the Plan the day panel's head
