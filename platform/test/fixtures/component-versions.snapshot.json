@@ -1,5 +1,5 @@
 {
-  "workshop_version": "0.343.0",
+  "workshop_version": "0.344.0",
   "components": {
     "boards": "0.3.0",
     "cowork": "0.42.0",
@@ -41,9 +41,9 @@
     "platform-claude": "0.7.0",
     "render-safe": "0.3.3",
     "sauce-plugin": "0.3.4",
-    "task-entity": "0.47.1",
+    "task-entity": "0.48.0",
     "modal": "0.2.1",
-    "menu-popover": "0.6.1",
+    "menu-popover": "0.7.0",
     "chrome-bar": "0.8.0",
     "section-explorer": "0.7.0",
     "delivery": "0.7.1",
