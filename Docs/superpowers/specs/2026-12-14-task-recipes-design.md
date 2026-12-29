@@ -271,6 +271,18 @@ An audit of all nineteen templates, and the owner's report that Draft message sh
 
 A seventeenth task recipe, for the end of a day of work that needs checking the next morning. In the session it: brings this task's Context up to date with the state, what shipped, the tests and how to rerun them, the observability (dashboards, alerts, log queries such as New Relic) and the tickets (Azure DevOps, Jira); lists the ticket updates and makes the approved ones after one ask; creates or reuses a "<n> - Validate Next Day" subtask of the project task with `due:` the next day, so it lands on tomorrow's To-Do and Plan my day marks it prompt ready; and writes that subtask's Prompt: one check per thing that must work, where to look, healthy versus broken, and the rollback or fix path, with a rollback, a production change or a message left for the owner's yes.
 
+## Slice 1e: follow-through (2026-12-29)
+
+From two weeks of use in a work vault. Notes written by a recipe were well formed, but the owner mostly runs Investigate and then keeps working in the same session for days, and no recipe covered that: State now fell behind its own Log in about half of the projects, and in several no Findings note held the implementation.
+
+- **State now follows the Log.** This replaces the ruling "One rollup policy". The log step now also corrects the State now section of the project context, only where the work changed it. The recipes whose own steps update that note do not say it twice. Tidy project checks State now against the later Log lines.
+- **Rule 11.** Work done after the last step goes into the notes too: a dated heading in the Findings, a Log line, State now.
+- **Rule 7 (owner's ruling, 2026-12-29).** A session that may change code pushes, opens the pull request and merges it once its checks pass, with no approver. It does not get around a check or review the repository requires. Other production changes, another team's system, deleting data and messages to people still wait for a yes.
+- **Rule 3** names a new note after the task whose folder it goes in, not the task that was clicked. **Rule 9** says where the session id is, after `session:` fell from 27 of 27 notes to 30 of 36 under the softer wording.
+- **Same session only.** The recipes for the session you are in stop when the conversation holds no work on the task; pasted into a new session they rebuilt it from the notes. Draft message stops only when there are no Findings to draft from.
+- **Empty task notes.** Most tasks had nothing written in them, while three recipes said the ask was the task note's text. Run, Investigate and Plan first now take the title and what the owner typed with the prompt, or ask.
+- **Menu.** The three recipes last used on the device come first, under Recent; the full list below keeps its order. Checkpoint is labelled Save and continue later; its key is still `checkpoint`.
+
 ## Later slices (not this work)
 
 - **Slice 2.** The button creates the notes a recipe names, so no agent creates a note; a `status` kind; blank notes shown as blank on the card.

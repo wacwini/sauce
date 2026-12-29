@@ -191,8 +191,10 @@ to the clipboard.
   three sections. Start a new session: Run this task, Investigate, Plan first,
   Review, Make a runbook. Project: Set up project, Split this task, Run
   subtasks in parallel, Brief me, Tidy project. For the session you are in:
-  Checkpoint, Questions for me, Draft message, Park follow-ups, Stop and
-  record, Prompt for tomorrow, Wrap up. Prompt for tomorrow documents
+  Save and continue later (key `checkpoint`), Questions for me, Draft
+  message, Park follow-ups, Stop and record, Prompt for tomorrow, Wrap up.
+  The three recipes last copied from the menu on this device come first,
+  under Recent (`localStorage` key `sauce-recipes-recent`). Prompt for tomorrow documents
   status, tests, observability, tickets and rollback in the Context, then
   makes (or reuses) a validation subtask due the next day with its Prompt.
   Each row's hint is its hover tooltip. Choosing one copies it and says
@@ -203,7 +205,7 @@ to the clipboard.
   vault's tasks (`gatherScope`, then the pure `scopeFacts`): the pinned
   task, open top-level tasks due by today (marked when a filled prompt is
   ready), tasks finished in the last seven days, overdue ones, and the tasks
-  made from the meeting. The same ten rules follow, rule 1 pointing at the
+  made from the meeting. The same eleven rules follow, rule 1 pointing at the
   vault facts. Plan my day and Week in review write no note; Meeting to tasks
   and Park follow-ups list what they would make and wait for a yes.
 - **The text.** The recipe's steps, the task facts, then the rules. The facts
@@ -218,7 +220,12 @@ to the clipboard.
   in the vault. A task has one Context note. Review, Brief, Runbook and Dead
   end are titled notes (`titled`): a blank one of that title is filled, else
   `<Title> 2` and so on.
-- **Rules.** Ten rules follow every recipe (`rules`), then a note skeleton
+- **Following the work.** Every log step also corrects State now in the
+  project context (`STATE_NOW`), and rule 11 keeps the notes going when the
+  session works on past the recipe. The recipes for the session you are in
+  stop when pasted into a new one (`SAME_SESSION`). On an empty task note
+  Run, Investigate and Plan first ask for the ask (`_ask`).
+- **Rules.** Eleven rules follow every recipe (`rules`), then a note skeleton
   that is `TaskDocs.compose`'s output. Rule 2 names the agent guide,
   `ranch/scripts/task-entity/agent-guide.md` (`TaskRecipes.GUIDE`), which this
   mechanism installs and overwrites: how a Context, Prompt and Findings note

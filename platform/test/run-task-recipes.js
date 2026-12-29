@@ -3,7 +3,7 @@
  * run-task-recipes.js — Copy for agent: TaskRecipes fills one of seventeen
  * task recipes with a task's facts, or one of three vault-wide recipes
  * (Plan my day, Week in review, Meeting to tasks) with the vault's tasks,
- * and follows it with the ten rules. Checks the pure core on plain data
+ * and follows it with the eleven rules. Checks the pure core on plain data
  * (paths, rules, skeletons, targets, blank notes, the project task, left-out
  * lines), gather against a fake vault, and the menu. Every rule check is
  * proved against a copy of task-recipes.js with that rule's line removed.
@@ -102,29 +102,32 @@ const outputs = (T) => {
 
 // ---------- Rules: one check per rule, each proved to fail without its line ----------
 const GUIDE = 'ranch/scripts/task-entity/agent-guide.md';
+const STATE = 'Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.';
+const SAME = 'This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.';
 const RULES = {
   0: 'Rules for this vault. They apply to every step above.',
   1: '1. Every vault path here is relative to the vault root in the task facts. If that folder does not exist, stop and say so.',
   2: `2. Before you write a note, read ${GUIDE}. If it is missing, carry on with these rules.`,
-  3: '3. Write only to the notes named above, unless a step names a wider scope. To add a note that is not named, name it "<Title> (<task name>).md" and start it from the note skeleton below.',
+  3: '3. Write only to the notes named above, unless a step names a wider scope. To add a note that is not named, name it "<Title> (<task name>).md" after the task whose notes/ folder it goes in ("<THIS>" for this one), and start it from the note skeleton below.',
   4: '4. In a note, point at other vault notes with [[wikilinks]], never with a full path: a task\'s folder moves when the task is finished. To open [[Name]], find Name.md under spice/tasks/.',
   5: '5. Keep each note\'s frontmatter and the two dataviewjs blocks under it. Write below them.',
   6: '6. Never change a task\'s status. In your report, list the tasks that are ready to mark done.',
-  7: '7. Nothing here approves a push, a pull request, a merge, a change to production or to another team\'s system, or a message sent to a person. Ask first. Reading and local commands need no ask.',
+  7: '7. Where the steps above or the owner let you change code, push a branch, open the pull request and merge it once its checks pass; you need no approver. Never get around a check or a review the repository requires: leave that pull request open and say so. Link every pull request in your note. For any other change to production or to another team\'s system, for deleting data, and for a message sent to a person, ask first and wait for the yes. Reading and local commands need no ask.',
   8: '8. Never write a secret, a token or customer data into a note.',
-  9: '9. If you know this session\'s id or link, set session: to it in the frontmatter of each note you write; otherwise leave session: out.',
+  9: '9. Set session: in the frontmatter of each note you create or fill to this session\'s id or link (in Claude Code the id is in $CLAUDE_CODE_SESSION_ID). Leave a session: that is already there as it is. Leave it out only when you looked and found no id.',
   10: '10. Finish with a report of ten lines or fewer: the verdict first, then the notes you wrote as [[links]], the log line you added, and what needs the owner. Where a step above asks for a longer reply (a message, a table, a plan or a list), give that reply first and the report after it.',
+  11: '11. If you do more work after the last step, the notes go with it. After each piece of work, and before the session ends: add what changed and its evidence to the note you wrote, under a dated heading; append a Log line; and correct the State now section of the context. Do not wait to be asked.',
 };
 const ruleHolds = (T, i) => {
   for (const f of [T.facts(subData()), T.facts(projData())]) {
-    const want = RULES[i].replace('<task name>', f.task.name);
+    const want = RULES[i].replace('<THIS>', () => f.task.name);
     for (const k of KEYS) {
       if (T.render(k, f).split('\n').indexOf(want) < 0) return false;
     }
   }
   return true;
 };
-for (let i = 0; i <= 10; i++) {
+for (let i = 0; i <= 11; i++) {
   const label = i === 0 ? 'the rules heading' : `rule ${i}`;
   ok(`TR-RULE-${i} every recipe carries ${label}, word for word`, ruleHolds(TR, i));
   const lines = SRC.split('\n');
@@ -233,7 +236,7 @@ for (let i = 0; i <= 10; i++) {
 {
   const subLog = TR.logStep(SUB, 'Findings 2 (1 - Inventory)');
   ok('TR-LOG-SUBTASK a subtask\'s log step names the project task\'s Context note',
-    subLog === 'Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]".', subLog);
+    subLog === 'Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]". ' + STATE, subLog);
   const withCtx = TR.facts(Object.assign(projData(), { notes: [{ path: `${P}/notes/Context (Platform).md`, kind: 'context', blank: false, created_at: '2026-12-01' }] }));
   const missing = 'That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.';
   const noPc = TR.facts(Object.assign(subData(), { projectNotes: [] }));
@@ -281,17 +284,17 @@ for (let i = 0; i <= 10; i++) {
     '4. Recommendation, and what would change it.',
     '5. Not verified: what you assumed, and why you could not check it.',
     '6. Questions for the owner.',
-    'Then append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]".',
+    'Then append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]". ' + STATE,
   ].join('\n'), inv);
   const cp = TR.render('checkpoint', SUB).split('\n\nTask facts')[0].split('\n');
   ok('TR-CHECKPOINT checkpoint rewrites the task\'s Context, writes the next prompt to a new Prompt 2, logs it and replies with its name',
     cp[0] === 'Checkpoint this session for the task "Inventory the repos", so that a session with no memory can continue from the notes alone.'
-    && cp[1].indexOf('1. Rewrite spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: the goal, the state now,') === 0 && /Keep its Log section\.$/.test(cp[1])
-    && cp[2].indexOf('2. Write the continuation prompt to spice/tasks/Platform/1 - Inventory/notes/Prompt 2 (1 - Inventory).md (create it from the note skeleton below, with kind: prompt and title: "Prompt 2"). Start it with one line telling the agent which folder or repository to work in.') === 0
-    && cp[2].indexOf('Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language') > 0
-    && /^3\. Append one line .*\[\[Prompt 2 \(1 - Inventory\)\]\]"\.$/.test(cp[3])
-    && cp[4] === '4. Reply with [[Prompt 2 (1 - Inventory)]], so the owner can open it and use Copy for agent on it in a new session.' && cp.length === 5, cp.join('\n'));
-  const cpNew = TR.render('checkpoint', PROJ).split('\n')[1];
+    && cp[1] === SAME && cp[2].indexOf('1. Rewrite spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: the goal, the state now,') === 0 && /Keep its Log section\.$/.test(cp[2])
+    && cp[3].indexOf('2. Write the continuation prompt to spice/tasks/Platform/1 - Inventory/notes/Prompt 2 (1 - Inventory).md (create it from the note skeleton below, with kind: prompt and title: "Prompt 2"). Start it with one line telling the agent which folder or repository to work in.') === 0
+    && cp[3].indexOf('Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language') > 0
+    && /^3\. Append one line .*\[\[Prompt 2 \(1 - Inventory\)\]\]"\. /.test(cp[4]) && cp[4].endsWith(STATE)
+    && cp[5] === '4. Reply with [[Prompt 2 (1 - Inventory)]], so the owner can open it and use Copy for agent on it in a new session.' && cp.length === 6, cp.join('\n'));
+  const cpNew = TR.render('checkpoint', PROJ).split('\n')[2];
   ok('TR-CHECKPOINT-CREATE with no Context note the first step creates it', cpNew.indexOf('1. Create spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context"): ') === 0
     && !/not written yet/.test(TR.render('checkpoint', PROJ).split('\n\nTask facts')[0]), cpNew);
   const su = TR.render('setup', SUB).split('\n\nTask facts')[0].split('\n');
@@ -307,10 +310,46 @@ for (let i = 0; i <= 10; i++) {
   const wu = TR.render('wrapup', SUB).split('\n\nTask facts')[0].split('\n');
   ok('TR-WRAPUP wrap up writes findings, brings the Context up to date, logs and lists what is ready to mark done',
     wu[0] === 'Wrap up this session\'s work on the task "Inventory the repos".'
-    && wu[1].indexOf('1. Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2"): a verdict callout in three lines or fewer;') === 0
-    && wu[2] === '2. Bring the state-now part of spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md up to date.'
-    && /^3\. Append one line/.test(wu[3]) && wu[4] === '4. In your reply, list the tasks that are ready to mark done.', wu.join('\n'));
+    && wu[1] === SAME && wu[2].indexOf('1. Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2"): a verdict callout in three lines or fewer;') === 0
+    && wu[3] === '2. Bring the state-now part of spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md up to date.'
+    && /^3\. Append one line/.test(wu[4]) && wu[5] === '4. In your reply, list the tasks that are ready to mark done.', wu.join('\n'));
   ok('TR-UNKNOWN an unknown recipe renders nothing', TR.render('nope', SUB) === '' && TR.render('run', null) === '');
+}
+
+// ---------- Follow-through: State now, the same session, an empty task note ----------
+{
+  const steps = (k, f) => TR.render(k, f).split('\n\nTask facts')[0];
+  const withState = (f) => KEYS.filter((k) => steps(k, f).indexOf(STATE) >= 0).sort().join(',');
+  const ctx = { path: `${P}/notes/Context (Platform).md`, kind: 'context', title: 'Context', blank: false, created_at: '2026-12-01' };
+  const projCtx = TR.facts(Object.assign(projData(), { notes: [ctx] }));
+  const onSub = KEYS.filter((k) => ['brief', 'tidy', 'park'].indexOf(k) < 0).sort().join(',');
+  ok('TR-STATE-NOW on a subtask every recipe that logs its work also corrects State now in the project context; Brief, Tidy and Park do not',
+    withState(SUB) === onSub, withState(SUB));
+  ok('TR-STATE-NOW-OWN on the project task the recipes whose own steps update its Context do not say it twice',
+    withState(projCtx) === ['draft', 'investigate', 'parallel', 'plan', 'review', 'run', 'runbook'].join(','), withState(projCtx));
+  ok('TR-STATE-NOW-TIDY Tidy project checks State now against the later Log lines, and leaves that out with no context',
+    steps('tidy', SUB).indexOf('Read the State now section of spice/tasks/Platform/notes/Context (Platform).md against the Log lines') > 0
+    && steps('tidy', PROJ).indexOf('State now section') < 0);
+  const noFindings = TR.facts(Object.assign(subData(), { notes: [] }));
+  const guarded = (f) => KEYS.filter((k) => steps(k, f).split('\n')[1] === SAME).sort().join(',');
+  ok('TR-SAME-SESSION the recipes for the session you are in stop when pasted into a new one; Draft message only when there are no Findings to draft from',
+    guarded(noFindings) === ['checkpoint', 'draft', 'park', 'questions', 'stop', 'tomorrow', 'wrapup'].join(',')
+    && guarded(SUB) === ['checkpoint', 'park', 'questions', 'stop', 'tomorrow', 'wrapup'].join(',')
+    && KEYS.every((k) => TR.render(k, SUB).split(SAME).length <= 2), guarded(noFindings) + ' | ' + guarded(SUB));
+  const d = Object.assign(subData(), { notes: [] });
+  d.task = Object.assign({}, d.task, { blank: true });
+  const empty = TR.facts(d);
+  const asks = (f, re) => KEYS.filter((k) => re.test(steps(k, f))).sort().join(',');
+  ok('TR-EMPTY-TASK Run, Investigate and Plan first on an empty task note ask the owner instead of pointing at its text',
+    asks(empty, /The task note is empty, so the (ask|question) is the task's title .* ask the owner in one line and wait\./) === 'investigate,plan,run'
+    && asks(empty, /is the task note's text/) === '' && asks(noFindings, /is the task note's text/) === 'investigate,plan,run'
+    && asks(noFindings, /The task note is empty/) === '', asks(empty, /The task note is empty/));
+  const tp = steps('tomorrow', PROJ);
+  ok('TR-TOMORROW-CONTEXT Prompt for tomorrow on a project task with no Context creates it once and does not call it unwritten later',
+    tp.indexOf('1. Create spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context")') > 0 && !/not written yet/.test(tp), tp);
+  ok('TR-RULE-7-ASKS rule 7 lets a session merge its own pull request, and still asks before other production changes, deletions and messages',
+    /merge it once its checks pass; you need no approver/.test(RULES[7]) && /Never get around a check or a review/.test(RULES[7])
+    && /production .* deleting data, .* message sent to a person, ask first and wait for the yes/.test(RULES[7]) && /^7\. Where the steps above or the owner let you change code/.test(RULES[7]));
 }
 
 // ---------- Facts block ----------
@@ -346,8 +385,8 @@ for (let i = 0; i <= 10; i++) {
   const noCtx = TR.facts(Object.assign(subData(), { notes: [] }));
   const wu = TR.render('wrapup', noCtx).split('\n\nTask facts')[0].split('\n');
   ok('TR-LEFT-OUT-WRAPUP wrap up on a task with no Context creates one instead of updating its state-now part',
-    wu.length === 5 && !/state-now/.test(wu.join('\n')) && /^2\. Create spice\/tasks\/Platform\/1 - Inventory\/notes\/Context \(1 - Inventory\)( 2)?\.md \(kind: context, title: "Context"\) with the goal and the state now, so the next session starts from it\.$/.test(wu[2])
-    && /^3\. Append one line/.test(wu[3]) && /^4\. In your reply/.test(wu[4]), wu.join('\n'));
+    wu.length === 6 && !/state-now/.test(wu.join('\n')) && /^2\. Create spice\/tasks\/Platform\/1 - Inventory\/notes\/Context \(1 - Inventory\)( 2)?\.md \(kind: context, title: "Context"\) with the goal and the state now, so the next session starts from it\.$/.test(wu[3])
+    && /^3\. Append one line/.test(wu[4]) && /^4\. In your reply/.test(wu[5]), wu.join('\n'));
   const pb = TR.factsBlock(PROJ);
   ok('TR-LEFT-OUT-PROJECT a project task has no Parent chain or Project task line; empty lines are left out; no notes reads none',
     !/Parent chain|Project task:|- Project: /.test(pb) && /\n- Notes there now: none\n/.test(pb)
@@ -438,8 +477,8 @@ for (let i = 0; i <= 10; i++) {
     && mt.indexOf('Note skeleton, drawn for the "Context" note (kind: context)') > 0, mt);
   ok('TR-SCOPE-NO-SKELETON Plan my day and Week in review write no note, so they carry no note skeleton',
     ['day', 'week'].every((k) => TR.renderScope(k, sf).indexOf('Note skeleton') < 0));
-  const rules = TR.rules(SUB).split('\n').slice(0, 11);
-  ok('TR-SCOPE-RULES the vault-wide recipes carry the same ten rules, pointing rule 1 at the vault facts',
+  const rules = TR.rules(SUB).split('\n').slice(0, 12);
+  ok('TR-SCOPE-RULES the vault-wide recipes carry the same eleven rules, pointing rule 1 at the vault facts',
     ['day', 'week', 'meeting'].every((k) => {
       const t = TR.renderScope(k, sf);
       return t.indexOf('\n\nVault facts (read from the vault on 2026-12-14 09:30):\n') > 0
@@ -512,6 +551,12 @@ function makeApp(seed, opts) {
     !!data && data.root === ROOT_DIR && data.vaultName === 'Work' && data.subtasks.length === 1 && data.subtasks[0].title === 'Alpha'
     && data.taken.indexOf('elsewhere') >= 0 && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(data.now));
   const mobile = await TR.gather(makeApp({ 'spice/tasks/A/A.md': { fm: { type: 'task', title: 'A' } } }, { noBase: true }), 'spice/tasks/A/A.md');
+  const blankTask = await TR.gather(makeApp({
+    'spice/tasks/A/A.md': { fm: { type: 'task', title: 'A' }, body: '---\ntype: task\ntitle: A\n---\n' + TEClass._chromeBody() },
+    'spice/tasks/B/B.md': { fm: { type: 'task', title: 'B' }, body: '---\ntype: task\ntitle: B\n---\n' + TEClass._chromeBody() + 'Find out why.\n' },
+  }), 'spice/tasks/A/A.md');
+  const askedTask = await TR.gather(makeApp({ 'spice/tasks/B/B.md': { fm: { type: 'task', title: 'B' }, body: TEClass._chromeBody() + 'Find out why.\n' } }), 'spice/tasks/B/B.md');
+  ok('TR-GATHER-EMPTY-TASK a task note as the dialog creates it is empty; one line of text makes it not', blankTask.task.blank === true && askedTask.task.blank === false);
   ok('TR-GATHER-NO-BASE an adapter without getBasePath gives a blank root', !!mobile && mobile.root === '' && TR.facts(mobile).isProject);
   ok('TR-GATHER-NONE a missing or flat task gives null',
     (await TR.gather(app, 'spice/tasks/Nope/Nope.md')) === null && (await TR.gather(app, 'spice/tasks/Flat.md')) === null);
@@ -531,10 +576,43 @@ function makeApp(seed, opts) {
     !!m && JSON.stringify(sections) === JSON.stringify(['Start a new session', 'Project', 'For the session you are in'])
     && JSON.stringify(rows) === JSON.stringify(['Run this task', 'Investigate', 'Plan first', 'Review', 'Make a runbook',
       'Set up project', 'Split this task', 'Run subtasks in parallel', 'Brief me', 'Tidy project',
-      'Checkpoint', 'Questions for me', 'Draft message', 'Park follow-ups', 'Stop and record', 'Prompt for tomorrow', 'Wrap up'])
+      'Save and continue later', 'Questions for me', 'Draft message', 'Park follow-ups', 'Stop and record', 'Prompt for tomorrow', 'Wrap up'])
     && JSON.stringify(TR.RECIPES.map((r) => r.key)) === JSON.stringify(KEYS)
     && m.entries[0].section === 'Start a new session' && m.entries[6].section === 'Project' && m.entries[12].section === 'For the session you are in'
     && m.opts.title === 'Copy for agent' && m.opts.anchor === anchor, JSON.stringify(m && m.entries.map((e) => e.label || e.section)));
+  {
+    const mem = new Map();
+    const store = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } };
+    ['draft', 'run', 'investigate', 'plan', 'run'].forEach((k) => TR.markRecent(k, store));
+    const order = TR.readRecent(store).join(',');
+    mem.set(TR.RECENT_KEY, '["gone","draft","draft",7]');
+    const cleaned = TR.readRecent(store).join(',');
+    mem.set(TR.RECENT_KEY, '{broken');
+    const broken = TR.readRecent(store).length;
+    const throws = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    TR.markRecent('run', throws);
+    ok('TR-RECENT the last three recipes used, newest first and once each; unknown keys, bad data and blocked storage are ignored',
+      order === 'run,plan,investigate' && cleaned === 'draft' && broken === 0 && TR.readRecent(throws).length === 0 && TR.readRecent(null).length === 0,
+      JSON.stringify([order, cleaned, broken]));
+    mem.clear();
+    win.localStorage = store;
+    const names = () => { opened.length = 0; win.customJS.TaskRecipes.openMenu({ app, taskPath: T, anchor }); return opened[0].entries; };
+    const pick = async (label) => { await names().find((e) => e.label === label).onSelect(); };
+    await pick('Investigate');
+    await pick('Draft message');
+    const after = names().map((e) => e.label || e.section);
+    const TTL = win.customJS.TaskTodayList;
+    win.customJS.TaskTodayList = { copyText: async () => false };
+    await pick('Review');
+    win.customJS.TaskTodayList = TTL;
+    ok('TR-MENU-RECENT the menu opens with the recipes last copied on this device, then the full list unchanged; a failed copy does not count',
+      after.slice(0, 5).join('|') === 'Recent|Draft message|Investigate|Start a new session|Run this task' && after.length === rows.length + sections.length + 3
+      && TR.readRecent(store).join(',') === 'draft,investigate', after.slice(0, 6).join('|'));
+    delete win.localStorage;
+    copied.length = 0;
+    opened.length = 0;
+    opened.push(m);
+  }
   ok('TR-MENU-HINTS every menu row carries its recipe\'s one-line hover hint',
     m.entries.filter((e) => 'label' in e).every((e) => { const r = TR.RECIPES.find((x) => x.label === e.label); return r && e.hint === r.hint && /^\S.{20,140}\.$/.test(e.hint); })
     && TR.SCOPE_RECIPES.every((r) => /^\S.{20,140}\.$/.test(r.hint || '')));

@@ -20,6 +20,8 @@ Sections, in this order:
 
 A subtask's Context links the project context and never restates it.
 
+State now is what the next session trusts, so it never says less than the newest Log line. When your work makes a line of it untrue, correct that line; do not add a dated update beside it. In a context that other sessions share, change only what your work changed.
+
 ## Prompt
 
 Written for a session with no memory.
@@ -40,6 +42,14 @@ Copy prompt copies only the first fenced block with no language. Fence code with
 Opens with a verdict callout. Then what changed, what was learned, the evidence, corrections to the Context notes, and the next steps.
 
 Evidence is file:line, a command and its output, or a link. Mark each claim verified or assumed. Prefer the code, the live system and official docs over notes and memory.
+
+## After the last step
+
+Work often goes on in the same session after the recipe is done: the owner says to build what was found. The notes go with it. After each piece of work, and before the session ends:
+
+1. Add what changed and its evidence to the Findings note you wrote, under a dated heading, and correct the verdict if it moved. Start a second Findings note only for a separate question.
+2. Append a Log line.
+3. Correct State now in the project context.
 
 ## Comms
 
