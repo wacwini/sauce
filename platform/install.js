@@ -1500,6 +1500,8 @@ function ensureAlwaysOnMechanisms(subscription, manifest, history, git) {
 // touched; neither is anything else outside `plumbing`.
 const RETIRED_BLUEPRINTS = [
   { name: "finance", plumbing: ["{{scripts_path}}/finance", "{{rules_path}}/finance.json"] },
+  { name: "products", plumbing: ["{{scripts_path}}/products", "{{rules_path}}/products.json"] },
+  { name: "teams", plumbing: ["{{scripts_path}}/teams", "{{rules_path}}/teams.json"] },
 ];
 
 // Mechanisms removed from the workshop; the same heal drops them from the
@@ -7356,8 +7358,6 @@ function _healNoteChromeBody(body, type) {
     "trips-hub": "TripsChromeBar", "trip": "TripsChromeBar", "trip-section": "TripsChromeBar", "trip-board-card": "TripsChromeBar",
     "reader-hub": "ReaderChromeBar", "reader-article": "ReaderChromeBar",
     "people-hub": "PeopleChromeBar", "person": "PeopleChromeBar",
-    "products-hub": "ProductsChromeBar", "product": "ProductsChromeBar",
-    "teams-hub": "TeamsChromeBar", "team": "TeamsChromeBar",
     "journal": "JournalChromeBar",
     "board-card": "BoardsChromeBar",
   };
@@ -7907,7 +7907,7 @@ function _healReaderChromeBody(raw) {
 async function applyNoteChromeHeal(tp, history, git) {
   if (!tp || !tp.app || !tp.app.vault || !tp.app.vault.adapter) return;
   const adapter = tp.app.vault.adapter;
-  const roots = ["spice/meetings", "spice/scratch", "spice/sticky-notes", "spice/to-do", "spice/people", "spice/wiki", "spice/projects", "spice/trips", "spice/reader", "spice/products", "spice/teams", "spice/journal", "spice/boards", "spice/tasks"];
+  const roots = ["spice/meetings", "spice/scratch", "spice/sticky-notes", "spice/to-do", "spice/people", "spice/wiki", "spice/projects", "spice/trips", "spice/reader", "spice/journal", "spice/boards", "spice/tasks"];
   const ts = new Date().toISOString().replace(/[:.]/g, "-");
   let healed = 0, warned = 0;
   for (const root of roots) {
@@ -7927,7 +7927,7 @@ async function applyNoteChromeHeal(tp, history, git) {
         const before = await adapter.read(fpath);
         const type = _noteChromeFrontmatterType(before);
         const WIKI_TYPES = ["wiki-hub", "wiki-section", "wiki-page"];
-        const CYCLE3_TYPES = ["trips-hub", "trip", "trip-section", "trip-board-card", "reader-hub", "reader-article", "people-hub", "products-hub", "product", "teams-hub", "team", "journal"];
+        const CYCLE3_TYPES = ["trips-hub", "trip", "trip-section", "trip-board-card", "reader-hub", "reader-article", "people-hub", "journal"];
         const CYCLE4_TYPES = ["board-card"];
         if (!["meeting", "scratch", "scratch-day", "scratch-hub", "sticky-note", "sticky-day", "sticky-hub", "to-do", "to-do-hub", "project-todo", "to-do-recurring", "person", "task", ...WIKI_TYPES, ...CYCLE3_TYPES, ...CYCLE4_TYPES].includes(type)) continue;
         let after = WIKI_TYPES.includes(type) ? _healWikiChromeBody(before, type) : _healNoteChromeBody(before, type);

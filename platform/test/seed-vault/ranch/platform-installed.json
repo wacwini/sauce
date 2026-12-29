@@ -193,11 +193,6 @@
       ]
     },
     {
-      "name": "products",
-      "version": "0.3.0",
-      "installed_at": "2026-06-15T05:05:37.681Z"
-    },
-    {
       "name": "project",
       "version": "1.22.2",
       "installed_at": "2026-06-16T17:23:56.609Z",
@@ -505,11 +500,6 @@
           "inline_body": "```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"SpaceNavButtons\" });\n```\n\n---\n\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"ScratchLeafActions\" });\n```\n\n---\n"
         }
       ]
-    },
-    {
-      "name": "teams",
-      "version": "0.3.0",
-      "installed_at": "2026-06-15T05:05:37.744Z"
     }
   ],
   "history": [

@@ -67,18 +67,6 @@
         }
       }
     ],
-    "products": [
-      {
-        "id": "products-hub",
-        "label": "Products",
-        "icon": "package",
-        "order": 70,
-        "action": {
-          "type": "openLink",
-          "target": "spice/products/Products.md"
-        }
-      }
-    ],
     "project": [
       {
         "id": "projects-hub",
@@ -151,18 +139,6 @@
           "filename_prefix": "Scratch-Day-",
           "filename_date_pattern": "YYYY-MM-DD",
           "filename_suffix": ""
-        }
-      }
-    ],
-    "teams": [
-      {
-        "id": "teams-hub",
-        "label": "Teams",
-        "icon": "users",
-        "order": 75,
-        "action": {
-          "type": "openLink",
-          "target": "spice/teams/Teams.md"
         }
       }
     ]

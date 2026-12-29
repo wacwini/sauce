@@ -160,49 +160,6 @@ await dv.view("ranch/views/customjs-guard", { class: "PeopleHubCards" });
     !after.includes('class: "EntityCreate"') && after.includes('class: "PeopleHubCards"'));
 }
 
-// ---- products: product body carries SpaceNavButtons only ----
-{
-  const before = `---
-type: product
-name: "Acme"
----
-
-\`\`\`dataviewjs
-await dv.view("ranch/views/customjs-guard", { class: "SpaceNavButtons" });
-\`\`\`
-
-# Acme
-
-\`\`\`dataviewjs
-await dv.view("ranch/views/customjs-guard", { class: "ProductPageCards" });
-\`\`\`
-`;
-  const after = _healNoteChromeBody(before, 'product');
-  ok('CBC3-PRODUCTS-1: product heal inserts ProductsChromeBar', after.includes('class: "ProductsChromeBar"'));
-  ok('CBC3-PRODUCTS-2: product heal strips legacy SpaceNavButtons', !after.includes('class: "SpaceNavButtons"'));
-  ok('CBC3-PRODUCTS-3: product heal KEEPS ProductPageCards', after.includes('class: "ProductPageCards"'));
-}
-
-// ---- teams: team body carries SpaceNavButtons only ----
-{
-  const before = `---
-type: team
-name: "Platform"
-products:
-  - "[[Acme]]"
----
-
-\`\`\`dataviewjs
-await dv.view("ranch/views/customjs-guard", { class: "SpaceNavButtons" });
-\`\`\`
-
-# Platform
-`;
-  const after = _healNoteChromeBody(before, 'team');
-  ok('CBC3-TEAMS-1: team heal inserts TeamsChromeBar', after.includes('class: "TeamsChromeBar"'));
-  ok('CBC3-TEAMS-2: team heal strips legacy SpaceNavButtons', !after.includes('class: "SpaceNavButtons"'));
-}
-
 // ---- journal: SpaceNavButtons + a trailing bare "---" divider ----
 {
   const before = `---

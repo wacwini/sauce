@@ -61,7 +61,7 @@ ok('CTL-2 allowlist admits the canonical path tokens', ['views_path', 'templates
 
 // Targeted: the three hubs the audit flagged now use created_at with a literal
 // value (no leak, not the bare `created` field).
-for (const [bp, hub] of [['products', 'Products.md'], ['teams', 'Teams.md'], ['wiki', 'Wiki Hub.md']]) {
+for (const [bp, hub] of [['wiki', 'Wiki Hub.md']]) {
   const fp = path.join(BP, bp, 'content', hub);
   if (!fs.existsSync(fp)) { ok(`CTL-3 ${bp}/${hub} present`, false); continue; }
   const fm = (fs.readFileSync(fp, 'utf8').match(/^---\n([\s\S]*?)\n---/) || [null, ''])[1];

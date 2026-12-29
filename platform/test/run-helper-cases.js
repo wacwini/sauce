@@ -5794,98 +5794,98 @@ async function caseMCS3MissingSourceLogsErrorContinuesLoop() {
 }
 
 // ============================================================
-// v0.39.0 S1.6 — products@0.1.0 install coverage (3 cases).
+// v0.39.0 S1.6 — gadgets@0.1.0 install coverage (3 cases).
 // Mirrors the harness's scaffoldBlueprintVault + runHarness pattern (see M3/R6).
-// Cases validate the structural invariants the products manifest declares:
+// Cases validate the structural invariants the gadgets manifest declares:
 //   PROD-1: files[] entries materialize at substituted paths (scripts + content + commands + skills)
 //   PROD-2: nav_buttons[] entries register into ranch/nav-buttons-registry.json
 //   PROD-3: rule_fragments[] entries aggregate into ranch/rules/<target>.json
 // Each case uses a fake-fixture blueprint whose manifest mirrors the
-// real products manifest shape (kind=blueprint, module_directory=products,
+// real gadgets manifest shape (kind=blueprint, module_directory=gadgets,
 // the same nav_buttons + rule_fragments shape), proving the install path
 // honors what the real manifest will encounter at install time.
 // ============================================================
 
 async function caseProd1FilesMaterialize() {
-  console.log("\n--- Case PROD-1: products@0.1.0 install — files materialize at expected paths ---");
+  console.log("\n--- Case PROD-1: gadgets@0.1.0 install — files materialize at expected paths ---");
   const scratch = await fsp.mkdtemp(path.join(os.tmpdir(), "beacon-prod1-"));
   try {
     await scaffoldBlueprintVault(scratch, [
       {
-        name: "products",
+        name: "gadgets",
         version: "0.1.0",
         manifest: {
-          name: "products",
+          name: "gadgets",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "products",
-          skills_dir: ".claude/skills/products",
+          module_directory: "gadgets",
+          skills_dir: ".claude/skills/gadgets",
           files: [
-            { source: "scripts/products-hub-cards.js",     "dest": "{{scripts_path}}/products/products-hub-cards.js" },
-            { source: "scripts/product-page-cards.js",     "dest": "{{scripts_path}}/products/product-page-cards.js" },
-            { source: "scripts/product-action-buttons.js", "dest": "{{scripts_path}}/products/product-action-buttons.js" },
+            { source: "scripts/gadgets-hub-cards.js",     "dest": "{{scripts_path}}/gadgets/gadgets-hub-cards.js" },
+            { source: "scripts/gadget-page-cards.js",     "dest": "{{scripts_path}}/gadgets/gadget-page-cards.js" },
+            { source: "scripts/gadget-action-buttons.js", "dest": "{{scripts_path}}/gadgets/gadget-action-buttons.js" },
             { source: "templates/Template, Product.md",    "dest": "{{templates_path}}/Template, Product.md" },
-            { source: "content/Products.md",               "dest": "{{module_directory}}/Products.md" }
+            { source: "content/Gadgets.md",               "dest": "{{module_directory}}/Gadgets.md" }
           ],
           claude_surface: [
-            { kind: "command", source: "commands/products.md",        dest: ".claude/commands/products.md" },
-            { kind: "skill",   source: "skills/new-product/SKILL.md", dest: "{{skills_dir}}/new-product/SKILL.md" }
+            { kind: "command", source: "commands/gadgets.md",        dest: ".claude/commands/gadgets.md" },
+            { kind: "skill",   source: "skills/new-gadget/SKILL.md", dest: "{{skills_dir}}/new-gadget/SKILL.md" }
           ]
         },
         sourceFiles: [
-          { relPath: "scripts/products-hub-cards.js",      body: "// hub cards stub\n" },
-          { relPath: "scripts/product-page-cards.js",      body: "// page cards stub\n" },
-          { relPath: "scripts/product-action-buttons.js",  body: "// action buttons stub\n" },
+          { relPath: "scripts/gadgets-hub-cards.js",      body: "// hub cards stub\n" },
+          { relPath: "scripts/gadget-page-cards.js",      body: "// page cards stub\n" },
+          { relPath: "scripts/gadget-action-buttons.js",  body: "// action buttons stub\n" },
           { relPath: "templates/Template, Product.md",     body: "stub template\n" },
-          { relPath: "content/Products.md",                body: "# Products\nhub\n" },
-          { relPath: "commands/products.md",               body: "---\ndescription: products\n---\nstub\n" },
-          { relPath: "skills/new-product/SKILL.md",        body: "---\nname: new-product\ndescription: stub\n---\nbody\n" }
+          { relPath: "content/Gadgets.md",                body: "# Gadgets\nhub\n" },
+          { relPath: "commands/gadgets.md",               body: "---\ndescription: gadgets\n---\nstub\n" },
+          { relPath: "skills/new-gadget/SKILL.md",        body: "---\nname: new-gadget\ndescription: stub\n---\nbody\n" }
         ]
       }
     ]);
     const result = await runHarness(scratch);
     assertTrue("PROD-1: platform-installed.json was written", result !== null);
 
-    assertTrue("PROD-1: hub note materialized at spice/products/Products.md",
-      fs.existsSync(path.join(scratch, "spice/products/Products.md")));
-    assertTrue("PROD-1: hub-cards script materialized at ranch/scripts/products/products-hub-cards.js",
-      fs.existsSync(path.join(scratch, "ranch/scripts/products/products-hub-cards.js")));
+    assertTrue("PROD-1: hub note materialized at spice/gadgets/Gadgets.md",
+      fs.existsSync(path.join(scratch, "spice/gadgets/Gadgets.md")));
+    assertTrue("PROD-1: hub-cards script materialized at ranch/scripts/gadgets/gadgets-hub-cards.js",
+      fs.existsSync(path.join(scratch, "ranch/scripts/gadgets/gadgets-hub-cards.js")));
     assertTrue("PROD-1: page-cards script materialized",
-      fs.existsSync(path.join(scratch, "ranch/scripts/products/product-page-cards.js")));
+      fs.existsSync(path.join(scratch, "ranch/scripts/gadgets/gadget-page-cards.js")));
     assertTrue("PROD-1: action-buttons script materialized",
-      fs.existsSync(path.join(scratch, "ranch/scripts/products/product-action-buttons.js")));
+      fs.existsSync(path.join(scratch, "ranch/scripts/gadgets/gadget-action-buttons.js")));
     assertTrue("PROD-1: Product template materialized at ranch/templates/Template, Product.md",
       fs.existsSync(path.join(scratch, "ranch/templates/Template, Product.md")));
-    assertTrue("PROD-1: /products slash command materialized at .claude/commands/products.md",
-      fs.existsSync(path.join(scratch, ".claude/commands/products.md")));
-    assertTrue("PROD-1: new-product SKILL.md materialized at .claude/skills/products/new-product/SKILL.md",
-      fs.existsSync(path.join(scratch, ".claude/skills/products/new-product/SKILL.md")));
+    assertTrue("PROD-1: /gadgets slash command materialized at .claude/commands/gadgets.md",
+      fs.existsSync(path.join(scratch, ".claude/commands/gadgets.md")));
+    assertTrue("PROD-1: new-gadget SKILL.md materialized at .claude/skills/gadgets/new-gadget/SKILL.md",
+      fs.existsSync(path.join(scratch, ".claude/skills/gadgets/new-gadget/SKILL.md")));
   } finally {
     await fsp.rm(scratch, { recursive: true, force: true });
   }
 }
 
 async function caseProd2NavButtonRegistry() {
-  console.log("\n--- Case PROD-2: products@0.1.0 install — nav-button registry includes products-hub ---");
+  console.log("\n--- Case PROD-2: gadgets@0.1.0 install — nav-button registry includes gadgets-hub ---");
   const scratch = await fsp.mkdtemp(path.join(os.tmpdir(), "beacon-prod2-"));
   try {
     await scaffoldBlueprintVault(scratch, [
       {
-        name: "products",
+        name: "gadgets",
         version: "0.1.0",
         manifest: {
-          name: "products",
+          name: "gadgets",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "products",
+          module_directory: "gadgets",
           files: [],
           nav_buttons: [
             {
-              id: "products-hub",
-              label: "Products",
+              id: "gadgets-hub",
+              label: "Gadgets",
               icon: "package",
               order: 70,
-              action: { type: "openLink", target: "{{module_directory}}/Products.md" }
+              action: { type: "openLink", target: "{{module_directory}}/Gadgets.md" }
             }
           ]
         }
@@ -5895,13 +5895,13 @@ async function caseProd2NavButtonRegistry() {
     assertTrue("PROD-2: platform-installed.json was written", result !== null);
 
     const registry = await readJson(path.join(scratch, "ranch/nav-buttons-registry.json"));
-    const contribs = registry.contributions["products"];
-    assertTrue("PROD-2: registry has contributions for products", Array.isArray(contribs) && contribs.length >= 1);
-    const hubBtn = contribs.find((c) => c.id === "products-hub");
-    assertTrue("PROD-2: registry contains products-hub button entry", !!hubBtn);
-    assertEq("PROD-2: action.target has {{module_directory}} substituted to spice/products",
-      hubBtn.action.target, "spice/products/Products.md");
-    assertEq("PROD-2: label preserved", hubBtn.label, "Products");
+    const contribs = registry.contributions["gadgets"];
+    assertTrue("PROD-2: registry has contributions for gadgets", Array.isArray(contribs) && contribs.length >= 1);
+    const hubBtn = contribs.find((c) => c.id === "gadgets-hub");
+    assertTrue("PROD-2: registry contains gadgets-hub button entry", !!hubBtn);
+    assertEq("PROD-2: action.target has {{module_directory}} substituted to spice/gadgets",
+      hubBtn.action.target, "spice/gadgets/Gadgets.md");
+    assertEq("PROD-2: label preserved", hubBtn.label, "Gadgets");
     assertEq("PROD-2: icon preserved", hubBtn.icon, "package");
     assertEq("PROD-2: order preserved", hubBtn.order, 70);
   } finally {
@@ -5910,30 +5910,30 @@ async function caseProd2NavButtonRegistry() {
 }
 
 async function caseProd3RuleFragmentAggregated() {
-  console.log("\n--- Case PROD-3: products@0.1.0 install — rule_fragment aggregated into ranch/rules/products.json ---");
+  console.log("\n--- Case PROD-3: gadgets@0.1.0 install — rule_fragment aggregated into ranch/rules/gadgets.json ---");
   const scratch = await fsp.mkdtemp(path.join(os.tmpdir(), "beacon-prod3-"));
   try {
     await scaffoldBlueprintVault(scratch, [
       {
-        name: "products",
+        name: "gadgets",
         version: "0.1.0",
         manifest: {
-          name: "products",
+          name: "gadgets",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "products",
+          module_directory: "gadgets",
           files: [],
           rule_fragments: [
             {
-              target: "products",
+              target: "gadgets",
               fragment: {
-                scope: { path_glob: "spice/products/*.md", exclude_basenames: ["Products.md"] },
+                scope: { path_glob: "spice/gadgets/*.md", exclude_basenames: ["Gadgets.md"] },
                 required_frontmatter: {
-                  type:    { required: true, type: "string", equals: "product" },
+                  type:    { required: true, type: "string", equals: "gadget" },
                   name:    { required: true, type: "string" },
                   created: { required: true, type: "string", matches: "^\\d{4}-\\d{2}-\\d{2}$" }
                 },
-                required_tags: [{ tag: "product" }],
+                required_tags: [{ tag: "gadget" }],
                 naming_pattern: "^[A-Z][\\w '\\-&]+\\.md$"
               }
             }
@@ -5944,133 +5944,133 @@ async function caseProd3RuleFragmentAggregated() {
     const result = await runHarness(scratch);
     assertTrue("PROD-3: platform-installed.json was written", result !== null);
 
-    const rulePath = path.join(scratch, "ranch/rules/products.json");
-    assertTrue("PROD-3: ranch/rules/products.json was written", fs.existsSync(rulePath));
+    const rulePath = path.join(scratch, "ranch/rules/gadgets.json");
+    assertTrue("PROD-3: ranch/rules/gadgets.json was written", fs.existsSync(rulePath));
     const rule = await readJson(rulePath);
-    assertTrue("PROD-3: contributions.products is an array", Array.isArray(rule.contributions && rule.contributions.products));
-    assertEq("PROD-3: contributions.products has exactly one fragment", rule.contributions.products.length, 1);
-    const frag = rule.contributions.products[0];
-    assertEq("PROD-3: scope.path_glob preserved", frag.scope.path_glob, "spice/products/*.md");
-    assertEq("PROD-3: required_frontmatter.type.equals === product", frag.required_frontmatter.type.equals, "product");
+    assertTrue("PROD-3: contributions.gadgets is an array", Array.isArray(rule.contributions && rule.contributions.gadgets));
+    assertEq("PROD-3: contributions.gadgets has exactly one fragment", rule.contributions.gadgets.length, 1);
+    const frag = rule.contributions.gadgets[0];
+    assertEq("PROD-3: scope.path_glob preserved", frag.scope.path_glob, "spice/gadgets/*.md");
+    assertEq("PROD-3: required_frontmatter.type.equals === gadget", frag.required_frontmatter.type.equals, "gadget");
   } finally {
     await fsp.rm(scratch, { recursive: true, force: true });
   }
 }
 
 // ============================================================
-// v0.39.0 S3.6 — teams@0.1.0 install coverage (3 cases).
-// Mirrors PROD-1/PROD-2/PROD-3 with teams substituted for products + an
-// extra products fixture co-subscribed (teams depends_on products).
-// Cases validate the structural invariants the teams manifest declares:
+// v0.39.0 S3.6 — crews@0.1.0 install coverage (3 cases).
+// Mirrors PROD-1/PROD-2/PROD-3 with crews substituted for gadgets + an
+// extra gadgets fixture co-subscribed (crews depends_on gadgets).
+// Cases validate the structural invariants the crews manifest declares:
 //   TEAM-1: files[] entries materialize at substituted paths
 //   TEAM-2: nav_buttons[] entries register into ranch/nav-buttons-registry.json
-//   TEAM-3: rule_fragments[] include the required product: field
+//   TEAM-3: rule_fragments[] include the required gadget: field
 // ============================================================
 
 async function caseTeam1FilesMaterialize() {
-  console.log("\n--- Case TEAM-1: teams@0.1.0 install — files materialize at expected paths ---");
+  console.log("\n--- Case TEAM-1: crews@0.1.0 install — files materialize at expected paths ---");
   const scratch = await fsp.mkdtemp(path.join(os.tmpdir(), "beacon-team1-"));
   try {
     await scaffoldBlueprintVault(scratch, [
       {
-        name: "products",
+        name: "gadgets",
         version: "0.1.0",
         manifest: {
-          name: "products",
+          name: "gadgets",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "products",
+          module_directory: "gadgets",
           files: []
         }
       },
       {
-        name: "teams",
+        name: "crews",
         version: "0.1.0",
         manifest: {
-          name: "teams",
+          name: "crews",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "teams",
-          skills_dir: ".claude/skills/teams",
-          depends_on: [{ name: "products", range: ">=0.1.0" }],
+          module_directory: "crews",
+          skills_dir: ".claude/skills/crews",
+          depends_on: [{ name: "gadgets", range: ">=0.1.0" }],
           files: [
-            { source: "scripts/teams-hub-cards.js",     "dest": "{{scripts_path}}/teams/teams-hub-cards.js" },
-            { source: "scripts/team-page-cards.js",     "dest": "{{scripts_path}}/teams/team-page-cards.js" },
-            { source: "scripts/team-action-buttons.js", "dest": "{{scripts_path}}/teams/team-action-buttons.js" },
+            { source: "scripts/crews-hub-cards.js",     "dest": "{{scripts_path}}/crews/crews-hub-cards.js" },
+            { source: "scripts/crew-page-cards.js",     "dest": "{{scripts_path}}/crews/crew-page-cards.js" },
+            { source: "scripts/crew-action-buttons.js", "dest": "{{scripts_path}}/crews/crew-action-buttons.js" },
             { source: "templates/Template, Team.md",    "dest": "{{templates_path}}/Template, Team.md" },
-            { source: "content/Teams.md",               "dest": "{{module_directory}}/Teams.md" }
+            { source: "content/Crews.md",               "dest": "{{module_directory}}/Crews.md" }
           ],
           claude_surface: [
-            { kind: "command", source: "commands/teams.md",        dest: ".claude/commands/teams.md" },
-            { kind: "skill",   source: "skills/new-team/SKILL.md", dest: "{{skills_dir}}/new-team/SKILL.md" }
+            { kind: "command", source: "commands/crews.md",        dest: ".claude/commands/crews.md" },
+            { kind: "skill",   source: "skills/new-crew/SKILL.md", dest: "{{skills_dir}}/new-crew/SKILL.md" }
           ]
         },
         sourceFiles: [
-          { relPath: "scripts/teams-hub-cards.js",     body: "// hub cards stub\n" },
-          { relPath: "scripts/team-page-cards.js",     body: "// page cards stub\n" },
-          { relPath: "scripts/team-action-buttons.js", body: "// action buttons stub\n" },
+          { relPath: "scripts/crews-hub-cards.js",     body: "// hub cards stub\n" },
+          { relPath: "scripts/crew-page-cards.js",     body: "// page cards stub\n" },
+          { relPath: "scripts/crew-action-buttons.js", body: "// action buttons stub\n" },
           { relPath: "templates/Template, Team.md",    body: "stub template\n" },
-          { relPath: "content/Teams.md",               body: "# Teams\nhub\n" },
-          { relPath: "commands/teams.md",              body: "---\ndescription: teams\n---\nstub\n" },
-          { relPath: "skills/new-team/SKILL.md",       body: "---\nname: new-team\ndescription: stub\n---\nbody\n" }
+          { relPath: "content/Crews.md",               body: "# Crews\nhub\n" },
+          { relPath: "commands/crews.md",              body: "---\ndescription: crews\n---\nstub\n" },
+          { relPath: "skills/new-crew/SKILL.md",       body: "---\nname: new-crew\ndescription: stub\n---\nbody\n" }
         ]
       }
     ]);
     const result = await runHarness(scratch);
     assertTrue("TEAM-1: platform-installed.json was written", result !== null);
 
-    assertTrue("TEAM-1: hub note materialized at spice/teams/Teams.md",
-      fs.existsSync(path.join(scratch, "spice/teams/Teams.md")));
-    assertTrue("TEAM-1: hub-cards script materialized at ranch/scripts/teams/teams-hub-cards.js",
-      fs.existsSync(path.join(scratch, "ranch/scripts/teams/teams-hub-cards.js")));
+    assertTrue("TEAM-1: hub note materialized at spice/crews/Crews.md",
+      fs.existsSync(path.join(scratch, "spice/crews/Crews.md")));
+    assertTrue("TEAM-1: hub-cards script materialized at ranch/scripts/crews/crews-hub-cards.js",
+      fs.existsSync(path.join(scratch, "ranch/scripts/crews/crews-hub-cards.js")));
     assertTrue("TEAM-1: page-cards script materialized",
-      fs.existsSync(path.join(scratch, "ranch/scripts/teams/team-page-cards.js")));
+      fs.existsSync(path.join(scratch, "ranch/scripts/crews/crew-page-cards.js")));
     assertTrue("TEAM-1: action-buttons script materialized",
-      fs.existsSync(path.join(scratch, "ranch/scripts/teams/team-action-buttons.js")));
+      fs.existsSync(path.join(scratch, "ranch/scripts/crews/crew-action-buttons.js")));
     assertTrue("TEAM-1: Team template materialized at ranch/templates/Template, Team.md",
       fs.existsSync(path.join(scratch, "ranch/templates/Template, Team.md")));
-    assertTrue("TEAM-1: /teams slash command materialized at .claude/commands/teams.md",
-      fs.existsSync(path.join(scratch, ".claude/commands/teams.md")));
-    assertTrue("TEAM-1: new-team SKILL.md materialized at .claude/skills/teams/new-team/SKILL.md",
-      fs.existsSync(path.join(scratch, ".claude/skills/teams/new-team/SKILL.md")));
+    assertTrue("TEAM-1: /crews slash command materialized at .claude/commands/crews.md",
+      fs.existsSync(path.join(scratch, ".claude/commands/crews.md")));
+    assertTrue("TEAM-1: new-crew SKILL.md materialized at .claude/skills/crews/new-crew/SKILL.md",
+      fs.existsSync(path.join(scratch, ".claude/skills/crews/new-crew/SKILL.md")));
   } finally {
     await fsp.rm(scratch, { recursive: true, force: true });
   }
 }
 
 async function caseTeam2NavButtonRegistry() {
-  console.log("\n--- Case TEAM-2: teams@0.1.0 install — nav-button registry includes teams-hub ---");
+  console.log("\n--- Case TEAM-2: crews@0.1.0 install — nav-button registry includes crews-hub ---");
   const scratch = await fsp.mkdtemp(path.join(os.tmpdir(), "beacon-team2-"));
   try {
     await scaffoldBlueprintVault(scratch, [
       {
-        name: "products",
+        name: "gadgets",
         version: "0.1.0",
         manifest: {
-          name: "products",
+          name: "gadgets",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "products",
+          module_directory: "gadgets",
           files: []
         }
       },
       {
-        name: "teams",
+        name: "crews",
         version: "0.1.0",
         manifest: {
-          name: "teams",
+          name: "crews",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "teams",
-          depends_on: [{ name: "products", range: ">=0.1.0" }],
+          module_directory: "crews",
+          depends_on: [{ name: "gadgets", range: ">=0.1.0" }],
           files: [],
           nav_buttons: [
             {
-              id: "teams-hub",
-              label: "Teams",
+              id: "crews-hub",
+              label: "Crews",
               icon: "users",
               order: 75,
-              action: { type: "openLink", target: "{{module_directory}}/Teams.md" }
+              action: { type: "openLink", target: "{{module_directory}}/Crews.md" }
             }
           ]
         }
@@ -6080,13 +6080,13 @@ async function caseTeam2NavButtonRegistry() {
     assertTrue("TEAM-2: platform-installed.json was written", result !== null);
 
     const registry = await readJson(path.join(scratch, "ranch/nav-buttons-registry.json"));
-    const contribs = registry.contributions["teams"];
-    assertTrue("TEAM-2: registry has contributions for teams", Array.isArray(contribs) && contribs.length >= 1);
-    const hubBtn = contribs.find((c) => c.id === "teams-hub");
-    assertTrue("TEAM-2: registry contains teams-hub button entry", !!hubBtn);
-    assertEq("TEAM-2: action.target has {{module_directory}} substituted to spice/teams",
-      hubBtn.action.target, "spice/teams/Teams.md");
-    assertEq("TEAM-2: label preserved", hubBtn.label, "Teams");
+    const contribs = registry.contributions["crews"];
+    assertTrue("TEAM-2: registry has contributions for crews", Array.isArray(contribs) && contribs.length >= 1);
+    const hubBtn = contribs.find((c) => c.id === "crews-hub");
+    assertTrue("TEAM-2: registry contains crews-hub button entry", !!hubBtn);
+    assertEq("TEAM-2: action.target has {{module_directory}} substituted to spice/crews",
+      hubBtn.action.target, "spice/crews/Crews.md");
+    assertEq("TEAM-2: label preserved", hubBtn.label, "Crews");
     assertEq("TEAM-2: icon preserved", hubBtn.icon, "users");
     assertEq("TEAM-2: order preserved", hubBtn.order, 75);
   } finally {
@@ -6095,43 +6095,43 @@ async function caseTeam2NavButtonRegistry() {
 }
 
 async function caseTeam3RuleFragmentRequiresProduct() {
-  console.log("\n--- Case TEAM-3: teams@0.1.0 install — rule_fragment aggregated into ranch/rules/teams.json with required product field ---");
+  console.log("\n--- Case TEAM-3: crews@0.1.0 install — rule_fragment aggregated into ranch/rules/crews.json with required gadget field ---");
   const scratch = await fsp.mkdtemp(path.join(os.tmpdir(), "beacon-team3-"));
   try {
     await scaffoldBlueprintVault(scratch, [
       {
-        name: "products",
+        name: "gadgets",
         version: "0.1.0",
         manifest: {
-          name: "products",
+          name: "gadgets",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "products",
+          module_directory: "gadgets",
           files: []
         }
       },
       {
-        name: "teams",
+        name: "crews",
         version: "0.1.0",
         manifest: {
-          name: "teams",
+          name: "crews",
           version: "0.1.0",
           kind: "blueprint",
-          module_directory: "teams",
-          depends_on: [{ name: "products", range: ">=0.1.0" }],
+          module_directory: "crews",
+          depends_on: [{ name: "gadgets", range: ">=0.1.0" }],
           files: [],
           rule_fragments: [
             {
-              target: "teams",
+              target: "crews",
               fragment: {
-                scope: { path_glob: "spice/teams/*.md", exclude_basenames: ["Teams.md"] },
+                scope: { path_glob: "spice/crews/*.md", exclude_basenames: ["Crews.md"] },
                 required_frontmatter: {
-                  type:    { required: true, type: "string", equals: "team" },
+                  type:    { required: true, type: "string", equals: "crew" },
                   name:    { required: true, type: "string" },
                   created: { required: true, type: "string", matches: "^\\d{4}-\\d{2}-\\d{2}$" },
-                  product: { required: true, type: "string" }
+                  gadget: { required: true, type: "string" }
                 },
-                required_tags: [{ tag: "team" }],
+                required_tags: [{ tag: "crew" }],
                 naming_pattern: "^[A-Z][\\w '\\-&]+\\.md$"
               }
             }
@@ -6142,146 +6142,19 @@ async function caseTeam3RuleFragmentRequiresProduct() {
     const result = await runHarness(scratch);
     assertTrue("TEAM-3: platform-installed.json was written", result !== null);
 
-    const rulePath = path.join(scratch, "ranch/rules/teams.json");
-    assertTrue("TEAM-3: ranch/rules/teams.json was written", fs.existsSync(rulePath));
+    const rulePath = path.join(scratch, "ranch/rules/crews.json");
+    assertTrue("TEAM-3: ranch/rules/crews.json was written", fs.existsSync(rulePath));
     const rule = await readJson(rulePath);
-    assertTrue("TEAM-3: contributions.teams is an array", Array.isArray(rule.contributions && rule.contributions.teams));
-    assertEq("TEAM-3: contributions.teams has exactly one fragment", rule.contributions.teams.length, 1);
-    const frag = rule.contributions.teams[0];
-    assertEq("TEAM-3: scope.path_glob preserved", frag.scope.path_glob, "spice/teams/*.md");
-    assertEq("TEAM-3: required_frontmatter.type.equals === team", frag.required_frontmatter.type.equals, "team");
-    assertTrue("TEAM-3: required_frontmatter.product.required === true",
-      frag.required_frontmatter.product && frag.required_frontmatter.product.required === true);
+    assertTrue("TEAM-3: contributions.crews is an array", Array.isArray(rule.contributions && rule.contributions.crews));
+    assertEq("TEAM-3: contributions.crews has exactly one fragment", rule.contributions.crews.length, 1);
+    const frag = rule.contributions.crews[0];
+    assertEq("TEAM-3: scope.path_glob preserved", frag.scope.path_glob, "spice/crews/*.md");
+    assertEq("TEAM-3: required_frontmatter.type.equals === crew", frag.required_frontmatter.type.equals, "crew");
+    assertTrue("TEAM-3: required_frontmatter.gadget.required === true",
+      frag.required_frontmatter.gadget && frag.required_frontmatter.gadget.required === true);
   } finally {
     await fsp.rm(scratch, { recursive: true, force: true });
   }
-}
-
-// ============================================================
-// v0.39.0 S2.4 — products@0.1.0 validator green/red cases.
-// Direct exercise of platform/audit/rule-runner.js with the real
-// rule_fragment loaded from platform/blueprints/products/manifest.json.
-// Same engine the in-vault validator + CLI auditor both use, so a green
-// here = green in production at install/audit time. Mirrors HC-PR-1/2
-// pattern (no temp-vault scaffolding needed; in-memory record + fragment).
-// ============================================================
-async function caseProd4ValidatorAcceptsWellFormedProduct() {
-  console.log("\n--- Case PROD-4: products validator accepts a well-formed Product note (v0.54.0 canonical) ---");
-  const manifestPath = path.join(WORKSHOP, "platform/blueprints/products/manifest.json");
-  const manifest = _readJson(manifestPath);
-  const fragments = manifest.rule_fragments.map((rf) => rf.fragment);
-  const record = {
-    relPath: "spice/products/Sauce.md",
-    frontmatter: {
-      type: "product",
-      name: "Sauce",
-      created_at: "2026-05-12T09:30:00-07:00",
-    },
-    body: "# Sauce\n",
-    blueprint: "products",
-  };
-  const violations = _ruleRunner.applyRules(fragments, record,
-    { workshopRoot: WORKSHOP, vaultPath: null });
-  assertEqual(violations.length, 0,
-    "PROD-4: well-formed Product note produces zero violations");
-}
-
-async function caseProd5ValidatorRejectsProductMissingCreatedAt() {
-  console.log("\n--- Case PROD-5: products validator rejects a Product note missing required created_at (canonical) ---");
-  const manifestPath = path.join(WORKSHOP, "platform/blueprints/products/manifest.json");
-  const manifest = _readJson(manifestPath);
-  const fragments = manifest.rule_fragments.map((rf) => rf.fragment);
-  // Missing created_at — canonical-vocab extends declares it required.
-  const record = {
-    relPath: "spice/products/Acme.md",
-    frontmatter: {
-      type: "product",
-      name: "Acme",
-      // created_at omitted on purpose
-    },
-    body: "# Acme\n",
-    blueprint: "products",
-  };
-  const violations = _ruleRunner.applyRules(fragments, record,
-    { workshopRoot: WORKSHOP, vaultPath: null });
-  assertTrue("PROD-5: missing-created_at Product surfaces required_frontmatter.created_at via extends",
-    violations.some((v) => v.rule === "required_frontmatter.created_at"));
-}
-
-// ============================================================
-// v0.39.0 S4.4 — teams@0.1.0 validator green/red cases.
-// Direct exercise of platform/audit/rule-runner.js with the real
-// rule_fragment loaded from platform/blueprints/teams/manifest.json.
-// Mirrors PROD-4/PROD-5 pattern (in-memory record + fragment; no temp-vault).
-// TEAM-4 green = well-formed Team record; TEAM-5 red = missing required
-// `product:` wikilink; TEAM-6 red = missing required `team` tag.
-// ============================================================
-async function caseTeam4ValidatorAcceptsWellFormedTeam() {
-  console.log("\n--- Case TEAM-4: teams validator accepts a well-formed Team note (v0.54.0 canonical) ---");
-  const manifestPath = path.join(WORKSHOP, "platform/blueprints/teams/manifest.json");
-  const manifest = _readJson(manifestPath);
-  const fragments = manifest.rule_fragments.map((rf) => rf.fragment);
-  const record = {
-    relPath: "spice/teams/Platform Engineering.md",
-    frontmatter: {
-      type: "team",
-      name: "Platform Engineering",
-      created_at: "2026-05-12T09:30:00-07:00",
-      products: ["[[Sauce]]"],
-    },
-    body: "# Platform Engineering\n",
-    blueprint: "teams",
-  };
-  const violations = _ruleRunner.applyRules(fragments, record,
-    { workshopRoot: WORKSHOP, vaultPath: null });
-  assertEqual(violations.length, 0,
-    "TEAM-4: well-formed Team note produces zero violations");
-}
-
-async function caseTeam5ValidatorRejectsTeamMissingProducts() {
-  console.log("\n--- Case TEAM-5: teams validator rejects a Team note missing required products: list (canonical) ---");
-  const manifestPath = path.join(WORKSHOP, "platform/blueprints/teams/manifest.json");
-  const manifest = _readJson(manifestPath);
-  const fragments = manifest.rule_fragments.map((rf) => rf.fragment);
-  // Missing products list (was: missing singular product wikilink pre-FA-2).
-  const record = {
-    relPath: "spice/teams/Orphan.md",
-    frontmatter: {
-      type: "team",
-      name: "Orphan",
-      created_at: "2026-05-12T09:30:00-07:00",
-      // products omitted on purpose
-    },
-    body: "# Orphan\n",
-    blueprint: "teams",
-  };
-  const violations = _ruleRunner.applyRules(fragments, record,
-    { workshopRoot: WORKSHOP, vaultPath: null });
-  assertTrue("TEAM-5: missing-products Team surfaces required_frontmatter.products",
-    violations.some((v) => v.rule === "required_frontmatter.products"));
-}
-
-async function caseTeam6ValidatorRejectsTeamMissingCreatedAt() {
-  console.log("\n--- Case TEAM-6: teams validator rejects a Team note missing canonical created_at ---");
-  const manifestPath = path.join(WORKSHOP, "platform/blueprints/teams/manifest.json");
-  const manifest = _readJson(manifestPath);
-  const fragments = manifest.rule_fragments.map((rf) => rf.fragment);
-  // Missing created_at — canonical-vocab extends declares it required.
-  const record = {
-    relPath: "spice/teams/Mobile.md",
-    frontmatter: {
-      type: "team",
-      name: "Mobile",
-      products: ["[[Sauce]]"],
-      // created_at omitted on purpose
-    },
-    body: "# Mobile\n",
-    blueprint: "teams",
-  };
-  const violations = _ruleRunner.applyRules(fragments, record,
-    { workshopRoot: WORKSHOP, vaultPath: null });
-  assertTrue("TEAM-6: missing-created_at Team surfaces required_frontmatter.created_at via extends",
-    violations.some((v) => v.rule === "required_frontmatter.created_at"));
 }
 
 // ============================================================
@@ -7165,45 +7038,6 @@ async function caseFA2PeopleCanonical() {
     `got tags: ${JSON.stringify(ec.tags)}`);
 }
 
-async function caseFA2ProductsCanonical() {
-  console.log("\n--- Case FA2-PRODUCTS: products@0.2.0 canonical vocab adoption ---");
-  const manifest = JSON.parse(fs.readFileSync(
-    path.join(WORKSHOP, "platform/blueprints/products/manifest.json"), "utf8"));
-  assertTrue("FA2-PRODUCTS-1: products manifest.version matches the snapshot SSOT",
-    manifest.version === VERSION_SNAPSHOT.components.products,
-    `got: ${manifest.version}`);
-  const tmpl = fs.readFileSync(
-    path.join(WORKSHOP, "platform/blueprints/products/templates/Template, Product.md"), "utf8");
-  assertTrue("FA2-PRODUCTS-2: Template, Product.md uses created_at (not created)",
-    /created_at:/.test(tmpl) && !/^created:/m.test(tmpl));
-  assertTrue("FA2-PRODUCTS-3: Template, Product.md drops 'product' discriminator tag",
-    !/\n\s+- product\s*$/m.test(tmpl) || /tags:\s*$/m.test(tmpl));
-}
-
-async function caseFA2TeamsCanonical() {
-  console.log("\n--- Case FA2-TEAMS: teams@0.2.0 canonical vocab adoption + product→products ---");
-  const manifest = JSON.parse(fs.readFileSync(
-    path.join(WORKSHOP, "platform/blueprints/teams/manifest.json"), "utf8"));
-  assertTrue("FA2-TEAMS-1: teams manifest.version matches the snapshot SSOT",
-    manifest.version === VERSION_SNAPSHOT.components.teams,
-    `got: ${manifest.version}`);
-  const tmpl = fs.readFileSync(
-    path.join(WORKSHOP, "platform/blueprints/teams/templates/Template, Team.md"), "utf8");
-  assertTrue("FA2-TEAMS-2: Template, Team.md uses created_at (not created)",
-    /created_at:/.test(tmpl));
-  assertTrue("FA2-TEAMS-3: Template, Team.md emits products: list (not product: scalar)",
-    /products:\n\s+- "\[\[/.test(tmpl));
-  assertTrue("FA2-TEAMS-4: Template, Team.md no singular product: line outside the products list",
-    !/^product: /m.test(tmpl));
-  const rule = manifest.rule_fragments[0].fragment;
-  assertTrue("FA2-TEAMS-5: rule_fragment products field is type:list min_length 1",
-    rule.required_frontmatter && rule.required_frontmatter.products &&
-    rule.required_frontmatter.products.type === "list" &&
-    rule.required_frontmatter.products.min_length === 1);
-  assertTrue("FA2-TEAMS-6: rule_fragment no longer declares 'product' (singular)",
-    !rule.required_frontmatter.product);
-}
-
 // ============================================================
 // v0.55.0 FA-3 — canonical vocab adoption asserts (project)
 // ============================================================
@@ -7628,7 +7462,7 @@ async function caseHCV01174TodoTemplate() {
 
 async function caseFA2RuleFragmentsExtends() {
   console.log("\n--- Case FA2-EXTENDS: all 4 blueprints' rule_fragments declare extends ---");
-  const blueprints = ["meetings", "people", "products", "teams"];
+  const blueprints = ["meetings", "people"];
   for (const bp of blueprints) {
     const manifest = JSON.parse(fs.readFileSync(
       path.join(WORKSHOP, "platform/blueprints", bp, "manifest.json"), "utf8"));
@@ -13361,8 +13195,6 @@ async function caseRetireOldClaudianOnce() {
 
   // v0.39.0 S2.4 — products@0.1.0 validator green/red on Product notes
   // using the real rule_fragment loaded from the products manifest.
-  await caseProd4ValidatorAcceptsWellFormedProduct();
-  await caseProd5ValidatorRejectsProductMissingCreatedAt();
 
   // v0.39.0 S3.6 — teams@0.1.0 install coverage (3 cases mirroring PROD-1/2/3).
   // Co-subscribes products in the fake fixture since teams depends_on products.
@@ -13372,9 +13204,6 @@ async function caseRetireOldClaudianOnce() {
 
   // v0.39.0 S4.4 — teams@0.1.0 validator green/red on Team notes
   // using the real rule_fragment loaded from the teams manifest.
-  await caseTeam4ValidatorAcceptsWellFormedTeam();
-  await caseTeam5ValidatorRejectsTeamMissingProducts();
-  await caseTeam6ValidatorRejectsTeamMissingCreatedAt();
 
   // v0.39.0 S5.4 — project@1.6.0 validator green/red on project notes
   // for the expanded frontmatter (status enum + status_changed_at +
@@ -13506,8 +13335,6 @@ async function caseRetireOldClaudianOnce() {
   await caseHCV0891Versions();
   await caseHCV01340RenderSafe();
   await caseHCV0127Versions();
-  await caseFA2ProductsCanonical();
-  await caseFA2TeamsCanonical();
   await caseFA2RuleFragmentsExtends();
 
   // v0.55.0 FA-3 — canonical vocab adoption asserts (project — 5 template families)

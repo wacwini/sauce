@@ -586,29 +586,6 @@
         }
       }
     ],
-    "products": [
-      {
-        "kind": "command",
-        "source": "commands/products.md",
-        "dest": ".claude/commands/products.md",
-        "version": "0.3.0"
-      },
-      {
-        "kind": "skill",
-        "source": "skills/new-product/SKILL.md",
-        "dest": ".claude/skills/products/new-product/SKILL.md",
-        "version": "0.3.0"
-      },
-      {
-        "kind": "claude_md_row",
-        "table": "resolvers",
-        "row": {
-          "topic": "Products",
-          "path": "spice/products",
-          "command": "/products"
-        }
-      }
-    ],
     "project": [
       {
         "kind": "command",
@@ -652,29 +629,6 @@
           "topic": "Scratch",
           "path": "spice/scratch",
           "command": "/scratch"
-        }
-      }
-    ],
-    "teams": [
-      {
-        "kind": "command",
-        "source": "commands/teams.md",
-        "dest": ".claude/commands/teams.md",
-        "version": "0.3.0"
-      },
-      {
-        "kind": "skill",
-        "source": "skills/new-team/SKILL.md",
-        "dest": ".claude/skills/teams/new-team/SKILL.md",
-        "version": "0.3.0"
-      },
-      {
-        "kind": "claude_md_row",
-        "table": "resolvers",
-        "row": {
-          "topic": "Teams",
-          "path": "spice/teams",
-          "command": "/teams"
         }
       }
     ]

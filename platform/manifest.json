@@ -235,11 +235,6 @@
       "path": "blueprints/people"
     },
     {
-      "name": "products",
-      "version": "0.4.0",
-      "path": "blueprints/products"
-    },
-    {
       "name": "project",
       "version": "1.73.0",
       "path": "blueprints/project"
@@ -263,11 +258,6 @@
       "name": "sticky-notes",
       "version": "0.11.8",
       "path": "blueprints/sticky-notes"
-    },
-    {
-      "name": "teams",
-      "version": "0.4.0",
-      "path": "blueprints/teams"
     },
     {
       "name": "wiki",

@@ -667,14 +667,6 @@
       "lane": "parallel"
     },
     {
-      "id": "products-render-guards",
-      "cmd": [
-        "node",
-        "platform/test/run-products-render-guards.js"
-      ],
-      "lane": "parallel"
-    },
-    {
       "id": "task-entity-render-guards",
       "cmd": [
         "node",
@@ -719,14 +711,6 @@
       "cmd": [
         "node",
         "platform/test/run-trips-render-guards.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "teams-render-guards",
-      "cmd": [
-        "node",
-        "platform/test/run-teams-render-guards.js"
       ],
       "lane": "parallel"
     },
@@ -1308,22 +1292,6 @@
       "cmd": [
         "node",
         "platform/test/run-people-chrome-bar.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "products-chrome-bar",
-      "cmd": [
-        "node",
-        "platform/test/run-products-chrome-bar.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "teams-chrome-bar",
-      "cmd": [
-        "node",
-        "platform/test/run-teams-chrome-bar.js"
       ],
       "lane": "parallel"
     },

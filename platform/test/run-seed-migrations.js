@@ -188,7 +188,6 @@ withTempVault((vault) => {
         ["spice/sticky-notes/Sticky.md", "sticky-hub", "FM-7"],
         ["spice/to-do/All-ToDos.md", "to-do-hub", "FM-8"],
         ["spice/people/People.md", "people-hub", "FM-9"],
-        ["spice/products/Products.md", "products-hub", "FM-10"],
     ];
     for (const [relPath, expectedType, tag] of hubChecks) {
         let actualType = null;
@@ -293,7 +292,6 @@ withTempVault((vault) => {
         ["spice/cowork/Monthly Hub.md", "CoworkMonthlyHubCards", "BODY-12"],
         ["spice/projects/Projects.md", "ProjectsHubCards", "BODY-13"],
         ["spice/people/People.md", "PeopleHubCards", "BODY-14"],
-        ["spice/products/Products.md", "ProductsHubCards", "BODY-15"],
         ["spice/sticky-notes/Sticky.md", "StickyHubCards", "BODY-16"],
         ["spice/to-do/All-ToDos.md", "ToDoAllList", "BODY-17"],
     ];
