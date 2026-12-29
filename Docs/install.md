@@ -1578,3 +1578,7 @@ sauce update --bump-pins
 ## smart-connections-bridge retired
 
 The `smart-connections-bridge` mechanism no longer ships, and with it the `@xenova/transformers` dependency. The usual upgrade applies the retirement: the install drops it from `ranch/platform-subscription.json` `mechanisms[]` and deletes `.local/mechanisms/smart-connections-bridge/`, both after a snapshot under `.sauce-backup/`. The Smart Connections plugin and its `.smart-env/` index are left alone. The two cowork skills that called the bridge, `gather-semantic-related` and `gather-semantic-memory`, find nothing and the brief goes out without its related notes.
+
+## products and teams retired
+
+The `products` and `teams` blueprints no longer ship. The install drops them from `blueprints[]` and deletes `ranch/scripts/{products,teams}/` and `ranch/rules/{products,teams}.json`, after a snapshot. Notes under `spice/products/` and `spice/teams/` stay as plain Markdown. The `products:` and `teams:` keys on project notes still work.

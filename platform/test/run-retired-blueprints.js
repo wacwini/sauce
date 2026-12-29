@@ -214,6 +214,24 @@ async function main() {
     ok("RB-IDEM-5 spice/finance/ still byte-identical after the second install",
       treeHash(path.join(vault, "spice", "finance")) === userBefore);
 
+    // ------------------------------------------- products and teams, together
+    const pt = path.join(tmp, "products-teams-vault");
+    seedVault(pt, [{ name: "products", version: "0.4.0" }, { name: "teams", version: "0.4.0" }]);
+    const ptNotes = { "spice/products/Acme.md": "---\ntype: product\n---\n", "spice/teams/Platform.md": "---\ntype: team\n---\n" };
+    for (const [rel, body] of Object.entries(ptNotes)) write(pt, rel, body);
+    const ptFiles = ["products", "teams"].flatMap((n) => [`ranch/scripts/${n}/${n}-hub-cards.js`, `ranch/rules/${n}.json`]);
+    for (const rel of ptFiles) write(pt, rel, "{}\n");
+    const p1 = runCli(pt);
+    ok("RB-PT-1 a vault subscribed to products and teams installs with exit 0 and is unsubscribed from both",
+      p1.status === 0 && !readJson(pt, "ranch/platform-subscription.json").blueprints.some((b) => ["products", "teams"].includes(b.name)),
+      `status=${p1.status} stderr=${(p1.stderr || "").slice(-400)}`);
+    ok("RB-PT-2 their scripts and rules are deleted; the notes are untouched",
+      ptFiles.every((rel) => !fs.existsSync(path.join(pt, rel)))
+        && Object.entries(ptNotes).every(([rel, body]) => fs.readFileSync(path.join(pt, rel), "utf8") === body));
+    ok("RB-PT-3 the workshop ships neither",
+      !(manifest.blueprints || []).some((b) => ["products", "teams"].includes(b.name))
+        && ["products", "teams"].every((n) => !fs.existsSync(path.join(REPO_ROOT, "platform", "blueprints", n))));
+
     // ------------------------------------------------- a retired mechanism
     const bridge = ".local/mechanisms/smart-connections-bridge/sc-bridge.js";
     const mv = path.join(tmp, "mechanism-vault");
@@ -252,7 +270,8 @@ async function main() {
       ok("RB-SAFE-1 a scripts_path/rules_path resolving into spice/ is refused; spice/ untouched",
         treeHash(path.join(v, "spice")) === before && fs.existsSync(path.join(v, "spice", "finance")));
       ok("RB-SAFE-2 the refusal is recorded loudly (warning per refused path)",
-        history.filter((h) => h.event === "warning" && h.step === "retired_blueprint" && /unsafe plumbing path/.test(h.message)).length === 2);
+        history.filter((h) => h.event === "warning" && h.step === "retired_blueprint" && /unsafe plumbing path/.test(h.message)).length
+          === installer.RETIRED_BLUEPRINTS.flatMap((r) => r.plumbing).length);
     }
     {
       const v = path.join(tmp, "snapfail");

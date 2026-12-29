@@ -98,8 +98,6 @@
     "test:trip-links": "node platform/test/run-trip-links.js",
     "test:reader-chrome-bar": "node platform/test/run-reader-chrome-bar.js",
     "test:people-chrome-bar": "node platform/test/run-people-chrome-bar.js",
-    "test:products-chrome-bar": "node platform/test/run-products-chrome-bar.js",
-    "test:teams-chrome-bar": "node platform/test/run-teams-chrome-bar.js",
     "test:journal-chrome-bar": "node platform/test/run-journal-chrome-bar.js",
     "test:boards-chrome-bar": "node platform/test/run-boards-chrome-bar.js",
     "test:chrome-bar-cycle3-heal": "node platform/test/run-chrome-bar-cycle3-heal.js",
