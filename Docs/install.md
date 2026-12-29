@@ -1574,3 +1574,7 @@ sauce update --bump-pins
 - The finance note templates in `ranch/templates/` (`Template, Budget.md` and the other five) and Templater's folder-template entries for `spice/finance/budgets` and `spice/finance/paychecks` are left as they are.
 - Notes under `spice/finance/` are not touched. They stay as plain Markdown, but their `dataviewjs` widget blocks no longer have a class to render. Archive or delete the folder yourself if you no longer want it.
 - Cowork no longer ships the finance-snapshot run or its finance gather skills.
+
+## smart-connections-bridge retired
+
+The `smart-connections-bridge` mechanism no longer ships, and with it the `@xenova/transformers` dependency. The usual upgrade applies the retirement: the install drops it from `ranch/platform-subscription.json` `mechanisms[]` and deletes `.local/mechanisms/smart-connections-bridge/`, both after a snapshot under `.sauce-backup/`. The Smart Connections plugin and its `.smart-env/` index are left alone. The two cowork skills that called the bridge, `gather-semantic-related` and `gather-semantic-memory`, find nothing and the brief goes out without its related notes.

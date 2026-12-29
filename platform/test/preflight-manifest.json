@@ -562,14 +562,6 @@
       "lane": "parallel"
     },
     {
-      "id": "smart-connections-bridge",
-      "cmd": [
-        "node",
-        "platform/test/run-smart-connections-bridge.js"
-      ],
-      "lane": "parallel"
-    },
-    {
       "id": "v0109-projects-overhaul",
       "cmd": [
         "node",

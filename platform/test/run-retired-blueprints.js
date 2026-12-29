@@ -2,6 +2,8 @@
 "use strict";
 // run-retired-blueprints.js — applyRetiredBlueprintsHeal (platform/install.js).
 //
+// RB-MECH-*   the same heal for a retired mechanism (smart-connections-bridge).
+//
 // The finance blueprint was removed from the workshop. Consumer vaults still
 // list {"name":"finance"} in ranch/platform-subscription.json and carry its
 // platform-owned plumbing (ranch/scripts/finance/, ranch/rules/finance.json)
@@ -211,6 +213,33 @@ async function main() {
         && fs.readFileSync(path.join(vault, "ranch", "platform-subscription.json"), "utf8") === subBefore);
     ok("RB-IDEM-5 spice/finance/ still byte-identical after the second install",
       treeHash(path.join(vault, "spice", "finance")) === userBefore);
+
+    // ------------------------------------------------- a retired mechanism
+    const bridge = ".local/mechanisms/smart-connections-bridge/sc-bridge.js";
+    const mv = path.join(tmp, "mechanism-vault");
+    seedVault(mv, []);
+    const mech = { name: "smart-connections-bridge", version: "0.3.0" };
+    write(mv, "ranch/platform-subscription.json", JSON.stringify({ mechanisms: [mech], blueprints: [] }, null, 2));
+    write(mv, "ranch/platform-installed.json", JSON.stringify({ workshop_version: null, mechanisms: [{ ...mech, installed_at: "2026-01-01T00:00:00.000Z" }], blueprints: [], history: [] }, null, 2));
+    write(mv, bridge, "// bridge\n");
+    write(mv, ".local/mechanisms/other/keep.js", "// another mechanism\n");
+    write(mv, ".smart-env/multi/note.ajson", "{}\n");
+    const m1 = runCli(mv);
+    const mSub = readJson(mv, "ranch/platform-subscription.json");
+    const mInst = readJson(mv, "ranch/platform-installed.json");
+    ok("RB-MECH-1 a vault subscribed to the retired mechanism installs with exit 0 and no skip or warning about it",
+      m1.status === 0 && !(mInst.history || []).some((h) => ["skip", "warning", "error"].includes(h.event) && JSON.stringify(h).includes("smart-connections-bridge")),
+      `status=${m1.status} stderr=${(m1.stderr || "").slice(-400)}`);
+    ok("RB-MECH-2 it is dropped from mechanisms[] and the ledger; the always-on mechanisms stay subscribed",
+      !mSub.mechanisms.some((x) => x.name === mech.name) && mSub.mechanisms.some((x) => x.name === "platform-claude")
+        && !(mInst.mechanisms || []).some((x) => x.name === mech.name), JSON.stringify(mSub.mechanisms));
+    ok("RB-MECH-3 only its own files are deleted, after a snapshot",
+      !fs.existsSync(path.join(mv, bridge)) && fs.existsSync(path.join(mv, ".local/mechanisms/other/keep.js"))
+        && fs.existsSync(path.join(mv, ".smart-env/multi/note.ajson"))
+        && filesBelow(path.join(mv, ".sauce-backup")).some((f) => f.endsWith(bridge)));
+    ok("RB-MECH-4 the workshop ships neither the mechanism nor its embedding dependency",
+      !(manifest.mechanisms || []).some((x) => x.name === mech.name) && !fs.existsSync(path.join(REPO_ROOT, "platform", "mechanisms", mech.name))
+        && !("@xenova/transformers" in require(path.join(REPO_ROOT, "package.json")).dependencies));
 
     // ------------------------------------------------------- direct: safety
     {
