@@ -95,8 +95,8 @@ without being steps of it, so they are notes, not subtasks (`TaskDocs`,
 
 - **Where.** `spice/tasks/<Task>/notes/<Name>.md`, only under a task in the
   folder layout. They move with the task's folder to `_done/` or `_trash/`.
-- **Frontmatter.** `type: task-doc`, `kind:` one of prompt, handoff, comms, plan,
-  context, findings, questions, note (anything else reads as note),
+- **Frontmatter.** `type: task-doc`, `kind:` one of prompt, handoff, status, comms,
+  plan, context, findings, questions, note (anything else reads as note),
   `title`, `task: "[[<Task>]]"`, `created_at`. No `status`: a note never
   counts toward the task's progress and never lists as a to-do.
 - **Names.** `TaskEntity.taskName(title, { parentTitle })`: the plain title

@@ -71,8 +71,9 @@ function makeApp(seed) {
 const win = { customJS: { TaskEntity: new TEClass() }, moment: null };
 const TD = TaskDocs(win, function () {});
 
-ok('TD-KINDS the kinds are prompt, handoff, comms, plan, context, findings, questions, note; anything else reads as note',
-  JSON.stringify(TD.KINDS.map((k) => k.key)) === JSON.stringify(['prompt', 'handoff', 'comms', 'plan', 'context', 'findings', 'questions', 'note'])
+ok('TD-KINDS the kinds are prompt, handoff, status, comms, plan, context, findings, questions, note; anything else reads as note',
+  JSON.stringify(TD.KINDS.map((k) => k.key)) === JSON.stringify(['prompt', 'handoff', 'status', 'comms', 'plan', 'context', 'findings', 'questions', 'note'])
+  && !TD.KINDS.find((k) => k.key === 'status').copy && TD.KINDS.every((k) => !!TD.TONES[k.key]) && new Set(Object.values(TD.TONES)).size === TD.KINDS.length
   && TD.kindOf('Handoff') === 'handoff' && TD.kindOf('runbook') === 'note' && TD.kindOf(null) === 'note');
 ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has none',
   TD.notesFolder('spice/tasks/Backup Script/Backup Script.md') === 'spice/tasks/Backup Script/notes'
@@ -156,7 +157,7 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
   byCls(rows[3], 'sauce-tnv-doc-main')[0]._l.click();
   ok('TD-RENDER-OPEN clicking a row opens the note', app._opened[0] === `${T}/notes/Plan (Backup Script).md`);
   byCls(section, 'sauce-tnv-doc-add')[0]._l.click();
-  ok('TD-RENDER-ADD + Note offers every kind', menus[0] && menus[0].entries.map((e) => e.label).join(',') === 'Prompt,Handoff,Comms,Plan,Context,Findings,Questions,Note');
+  ok('TD-RENDER-ADD + Note offers every kind', menus[0] && menus[0].entries.map((e) => e.label).join(',') === 'Prompt,Handoff,Status,Comms,Plan,Context,Findings,Questions,Note');
   {
     const agent = byCls(section, 'sauce-tnv-doc-agent')[0];
     const row = byCls(section, 'sauce-tnv-notes-actions')[0];
@@ -195,6 +196,7 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
     TD.titleKind('Prompt (Backup Script)') === 'prompt' && TD.titleKind('Handoff Prompt (Finish AccurAPI Plugin)') === 'handoff'
     && TD.titleKind('Redis us-west-2 handoff') === 'handoff' && TD.titleKind('Proposed Plan') === 'plan'
     && TD.titleKind('Questions (Prompt) 2') === 'questions' && TD.titleKind('Explanation') === 'context'
+    && TD.titleKind('Status (Prompt)') === 'status' && TD.titleKind('Check the status') === '' && TD.titleKind('Status page rollout') === ''
     && TD.titleKind('CI Impact') === 'findings' && TD.titleKind('Major Theme Initial Prompt') === 'prompt'
     && TD.titleKind('Determine Plan to Handle Multi Service Deploys') === '' && TD.titleKind('Plan out Refactor') === ''
     && TD.titleKind('Take a look at Re-Authenticate Prompts PR for Mesh') === '' && TD.titleKind('') === '');
@@ -378,7 +380,7 @@ ok('TD-FOLDER a folder task keeps its notes in <Task>/notes; a flat task has non
     ok('TD-HEADER-OPEN Open task and the trail open the task', hApp._opened.slice(-2).every((p) => p === 'spice/tasks/Infra/Backup Script/Backup Script.md'));
     by(card, 'sauce-tdv-kind')[0]._l.click();
     const menu = menus[menus.length - 1];
-    ok('TD-HEADER-KIND-MENU the kind badge offers every kind, the current one ticked', menu && menu.entries.length === 8 && /✓/.test(menu.entries[0].label));
+    ok('TD-HEADER-KIND-MENU the kind badge offers every kind, the current one ticked', menu && menu.entries.length === TD.KINDS.length && /✓/.test(menu.entries[0].label));
     await menu.entries.find((e) => e.label === 'Plan').onSelect();
     ok('TD-HEADER-KIND-CHANGE picking a kind writes it through RenderSafe.mutate and recolours the card; Copy prompt hides for a plan',
       mutations.length === 1 && mutations[0].path === P && fmCalls[0] === P && hApp._files.get(P)._fm.kind === 'plan'

@@ -261,6 +261,17 @@ for (let i = 0; i <= 11; i++) {
   const none = TR.render('run', TR.facts(Object.assign(subData(), { notes: [] })));
   ok('TR-RUN-NONE without one they start with Do this task and the read-first list',
     none.indexOf('Do this task: "Inventory the repos".\nRead first, in this order: spice/tasks/Platform/notes/Context (Platform).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md. The ask is the task note\'s text.\n\nWhen the work is done:\n1. ') === 0, none.slice(0, 300));
+  const st = (n, blank, day) => ({ path: `${S}/notes/${n} (1 - Inventory).md`, kind: 'status', title: n, blank, created_at: day });
+  const withStatus = (list) => TR.facts(Object.assign(subData(), { notes: list }));
+  const cold = TR.render('run', withStatus([st('Status', false, '2026-12-05'), st('Status 2', true, '2026-12-06')]));
+  const upd = ' If this work changed what spice/tasks/Platform/1 - Inventory/notes/Status (1 - Inventory).md says, update that note in place.';
+  const F1 = withStatus([st('Status', false, '2026-12-05')]);
+  ok('TR-STATUS a filled Status note is read first and kept up to date by every recipe that logs its work; a blank one is not, and Park and Brief leave it alone',
+    cold.indexOf('notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Status (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md.') > 0
+      && ['run', 'investigate', 'checkpoint', 'questions', 'stop', 'tomorrow', 'wrapup'].every((k) => TR.render(k, F1).split(upd).length === 2)
+      && ['park', 'brief'].every((k) => TR.render(k, F1).indexOf('update that note in place') < 0)
+      && TR.render('wrapup', withStatus([st('Status', true, '2026-12-05')])).indexOf('update that note in place') < 0,
+    JSON.stringify(['run', 'investigate', 'checkpoint', 'questions', 'stop', 'tomorrow', 'wrapup', 'park', 'brief'].map((k) => [k, TR.render(k, F1).split(upd).length])));
   const clicked = TR.render('run', SUB, { prompt: { name: 'Other', text: 'Use this one.\n\n' } });
   const blankPrompt = TR.render('run', TR.facts(Object.assign(subData(), { notes: [{ path: `${S}/notes/P.md`, kind: 'prompt', blank: true, created_at: '1', prompt: '' }] })));
   const pr = (name, created, text) => ({ path: `${S}/notes/${name}.md`, kind: 'prompt', blank: false, created_at: created, prompt: text });
