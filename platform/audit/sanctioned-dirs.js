@@ -12,6 +12,6 @@
 //   assets/   — vendored themes / images / static assets
 //   .obsidian — Obsidian app config
 //   .claude   — Claude Code project config
-//   .local/   — mechanism runtime artifacts (smart-connections-bridge sc-bridge; post-v0.75.0)
+//   .local/   — mechanism runtime artifacts (none ship today; older vaults may hold some)
 
 module.exports = ["spice", "pantry", "ranch", "assets", ".obsidian", ".claude", ".local"];

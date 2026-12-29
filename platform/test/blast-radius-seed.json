@@ -26,7 +26,6 @@
   "people-identity":        { "tier": "low",  "rationale": "Stable resolver; rare edits." },
   "people-rendering":       { "tier": "low",  "rationale": "Pure widget; stable." },
   "platform-claude":        { "tier": "high", "rationale": "Owns CLAUDE.md + claude_surface[]; touched every cycle close." },
-  "smart-connections-bridge": { "tier": "med", "rationale": "Cowork-adjacent embedding bridge; opt-in." },
   "styling":                { "tier": "low",  "rationale": "CSS surface; visual only." },
   "validator":              { "tier": "high", "rationale": "Front-line schema gate; touched by every blueprint change." }
 }

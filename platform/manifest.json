@@ -163,11 +163,6 @@
       "path": "mechanisms/platform-claude"
     },
     {
-      "name": "smart-connections-bridge",
-      "version": "0.3.0",
-      "path": "mechanisms/smart-connections-bridge"
-    },
-    {
       "name": "render-safe",
       "version": "0.3.3",
       "path": "mechanisms/render-safe"

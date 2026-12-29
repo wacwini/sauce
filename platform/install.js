@@ -168,7 +168,7 @@ module.exports = async function (tp) {
       new Notice(`platformInstall: subscribed always-on mechanism(s) ${alwaysOnAdded.join(", ")}`, 6000);
     }
 
-    // 0b. retired blueprints: drop them from the subscription and delete their
+    // 0b. retired blueprints and mechanisms: drop them from the subscription and delete their
     //     platform-owned plumbing. Runs before resolveDependencies so the
     //     subscription-aware registry and ledger prunes below see the healed
     //     subscription, and so no "workshop has no item" skip is logged.
@@ -1502,6 +1502,12 @@ const RETIRED_BLUEPRINTS = [
   { name: "finance", plumbing: ["{{scripts_path}}/finance", "{{rules_path}}/finance.json"] },
 ];
 
+// Mechanisms removed from the workshop; the same heal drops them from the
+// subscription's mechanisms[] and deletes their plumbing.
+const RETIRED_MECHANISMS = [
+  { name: "smart-connections-bridge", plumbing: [".local/mechanisms/smart-connections-bridge"] },
+];
+
 function _retiredPlumbingPath(template, variables) {
   const vars = variables || {};
   const resolved = template
@@ -1516,7 +1522,8 @@ function _retiredPlumbingPath(template, variables) {
 }
 
 // applyRetiredBlueprintsHeal — per-vault, ungated, idempotent. For each entry in
-// RETIRED_BLUEPRINTS: (a) remove it from the subscription's blueprints[] (in
+// RETIRED_BLUEPRINTS and RETIRED_MECHANISMS: (a) remove it from the
+// subscription's blueprints[] or mechanisms[] (in
 // memory, so the rest of this install sees the healed subscription, and on disk
 // after a .sauce-backup snapshot of ranch/platform-subscription.json); (b) delete
 // each plumbing path that exists, after snapshotting it under .sauce-backup/.
@@ -1558,9 +1565,13 @@ async function applyRetiredBlueprintsHeal(tp, subscription, variables, history, 
 
   const unsubscribed = [];
   let removed = 0;
-  for (const retired of RETIRED_BLUEPRINTS) {
+  const retirements = [
+    ...RETIRED_BLUEPRINTS.map((r) => ({ ...r, bucket: "blueprints" })),
+    ...RETIRED_MECHANISMS.map((r) => ({ ...r, bucket: "mechanisms" })),
+  ];
+  for (const retired of retirements) {
     const name = retired.name;
-    const bps = Array.isArray(subscription.blueprints) ? subscription.blueprints : [];
+    const bps = Array.isArray(subscription[retired.bucket]) ? subscription[retired.bucket] : [];
     if (bps.some((b) => b && b.name === name)) {
       let snapshot = null;
       try {
@@ -1569,7 +1580,7 @@ async function applyRetiredBlueprintsHeal(tp, subscription, variables, history, 
         warn({ name, path: "ranch/platform-subscription.json" }, `could not snapshot ranch/platform-subscription.json before unsubscribing ${name}: ${e && e.message ? e.message : String(e)}`);
       }
       if (snapshot) {
-        subscription.blueprints = bps.filter((b) => !(b && b.name === name));
+        subscription[retired.bucket] = bps.filter((b) => !(b && b.name === name));
         try {
           await writeJson(tp.app, "ranch/platform-subscription.json", subscription);
           unsubscribed.push(name);
@@ -1621,7 +1632,7 @@ async function applyRetiredBlueprintsHeal(tp, subscription, variables, history, 
       }
     }
   }
-  push("info", { name: "vault", message: `unsubscribed ${unsubscribed.length} retired blueprint(s), removed ${removed} plumbing path(s)` });
+  push("info", { name: "vault", message: `unsubscribed ${unsubscribed.length} retired component(s), removed ${removed} plumbing path(s)` });
   return unsubscribed;
 }
 
@@ -20624,6 +20635,7 @@ if (typeof module !== "undefined" && module.exports && typeof module.exports ===
     module.exports.ALWAYS_ON_MECHANISMS = ALWAYS_ON_MECHANISMS;
     module.exports.applyRetiredBlueprintsHeal = applyRetiredBlueprintsHeal;
     module.exports.RETIRED_BLUEPRINTS = RETIRED_BLUEPRINTS;
+    module.exports.RETIRED_MECHANISMS = RETIRED_MECHANISMS;
     module.exports.applyBundledPlugin = applyBundledPlugin;
     module.exports.resetSourceContributions = resetSourceContributions;
     // sentinel-guarded one-time plugin-removal heals — expose for
