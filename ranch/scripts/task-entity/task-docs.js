@@ -70,6 +70,7 @@ class TaskDocs {
         return [
             { key: 'prompt', label: 'Prompt', copy: true, copyLabel: 'Copy prompt', copied: 'Prompt', icon: svg('<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>') },
             { key: 'handoff', label: 'Handoff', copy: true, copyLabel: 'Copy prompt', copied: 'Prompt', icon: svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>') },
+            { key: 'status', label: 'Status', copy: false, icon: svg('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>') },
             { key: 'comms', label: 'Comms', copy: true, copyLabel: 'Copy message', copied: 'Message', icon: svg('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/>') },
             { key: 'plan', label: 'Plan', copy: false, icon: svg('<path d="M9 18 3 21V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15"/><path d="M15 6v15"/>') },
             { key: 'context', label: 'Context', copy: false, icon: svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>') },
@@ -633,6 +634,7 @@ class TaskDocs {
         if (/^(the |initial |kickoff |major theme initial )?prompt\b/.test(t) || /\bprompt$/.test(t)) return 'prompt';
         if (/^(comms|communications?|message|messages|slack message|email|email draft|announcement)$/.test(t) || /\bcomms$/.test(t)) return 'comms';
         if (/^(proposed |the |initial )?plan$/.test(t)) return 'plan';
+        if (/^(current )?status$/.test(t)) return 'status';
         if (/^questions?$/.test(t)) return 'questions';
         if (/^(context|explanation|background|summary)$/.test(t)) return 'context';
         if (/\b(impact|findings|analysis)$/.test(t)) return 'findings';
@@ -1917,6 +1919,7 @@ class TaskDocs {
         return {
             prompt: 'var(--color-purple, #8b5cf6)',
             handoff: 'var(--color-cyan, #0891b2)',
+            status: 'var(--color-red, #dc2626)',
             comms: 'var(--color-pink, #db2777)',
             plan: 'var(--color-orange, #ea580c)',
             context: 'var(--color-blue, #2563eb)',

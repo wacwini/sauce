@@ -292,12 +292,20 @@ class TaskRecipes {
         const line = '"- <YYYY-MM-DD> · [[' + f.task.name + ']] · <one sentence> · [[' + noteName + ']]"';
         const o = opts || {};
         const own = !!(f.isProject && o.creating);
+        const at = TaskRecipes._statusPath(f);
+        const status = at && o.state !== false ? ' If this work changed what ' + at + ' says, update that note in place.' : '';
         if (pc.exists || own) {
             return 'Append one line to the Log section at the end of ' + pc.path + ' (add the section if it is missing): ' + line + '.'
-                + (own || o.state === false ? '' : ' ' + TaskRecipes.STATE_NOW);
+                + (own || o.state === false ? '' : ' ' + TaskRecipes.STATE_NOW) + status;
         }
         return 'Append one line to the Log section at the end of ' + pc.path + ': ' + line
-            + '. That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.';
+            + '. That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.' + status;
+    }
+
+    /** The path of the task's newest filled Status note, or ''. */
+    static _statusPath(f) {
+        const filled = TaskRecipes._filled({ notes: f.notes || [] }, 'status', '');
+        return filled.length ? filled[filled.length - 1].path : '';
     }
 
     /** What every log step adds, so the context never says less than its own Log. */
@@ -450,12 +458,15 @@ class TaskRecipes {
 
     /**
      * What to read first: the project context (when it exists and is not
-     * this task's own), this task's Context note (when filled), the task note.
+     * this task's own), this task's Context note (when filled), its newest
+     * filled Status note, the task note, the owner's answers.
      */
     static _readFirst(f) {
         const out = [];
         if (!f.isProject && f.projectContext.exists) out.push(f.projectContext.path);
         if (f.ownContext && !f.ownContext.blank) out.push(f.ownContext.path);
+        const status = TaskRecipes._statusPath(f);
+        if (status) out.push(status);
         out.push(f.task.path);
         const asked = TaskRecipes._filled(f, 'questions', '');
         if (asked.length) out.push(asked[asked.length - 1].path + ' (the owner\'s answers)');

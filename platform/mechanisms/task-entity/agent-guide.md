@@ -43,13 +43,22 @@ Opens with a verdict callout. Then what changed, what was learned, the evidence,
 
 Evidence is file:line, a command and its output, or a link. Mark each claim verified or assumed. Prefer the code, the live system and official docs over notes and memory.
 
+## Status
+
+Where long-running work stands, for the owner to read at a glance. Only for work that runs over days or waits on something; otherwise State now in the Context note is enough.
+
+- One per task, kept up to date in place. Never a second one.
+- Opens with a callout: where it stands, what it waits on, what happens next and when.
+- No prompt in it. A prompt for the next session is a Prompt note.
+- It covers this task only. The project's state stays in State now of the project context.
+
 ## After the last step
 
 Work often goes on in the same session after the recipe is done: the owner says to build what was found. The notes go with it. After each piece of work, and before the session ends:
 
 1. Add what changed and its evidence to the Findings note you wrote, under a dated heading, and correct the verdict if it moved. Start a second Findings note only for a separate question.
 2. Append a Log line.
-3. Correct State now in the project context.
+3. Correct State now in the project context, and the task's Status note if it has one.
 
 ## Comms
 

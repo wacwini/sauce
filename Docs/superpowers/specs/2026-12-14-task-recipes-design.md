@@ -283,11 +283,13 @@ From two weeks of use in a work vault. Notes written by a recipe were well forme
 - **Empty task notes.** Most tasks had nothing written in them, while three recipes said the ask was the task note's text. Run, Investigate and Plan first now take the title and what the owner typed with the prompt, or ask.
 - **Menu.** The three recipes last used on the device come first, under Recent; the full list below keeps its order. Checkpoint is labelled Save and continue later; its key is still `checkpoint`.
 - **Prompt for tomorrow** makes a top-level task, `Validate <project task>`, in place of the "<n> - Validate Next Day" subtask of slice 1d. A subtask lists only on its parent's card (#986, #990), so the check never showed on tomorrow's To-Do or in Plan my day. The skeleton carries its title and due date.
+- **Resume** shows on any note with `session:`, not only a handoff, and gives an opencode id (`ses_...`) `opencode --session <id>`.
+- **`status` kind.** Sessions wrote 15 Status notes as `kind: handoff`, so each offered Copy prompt over text that is not a prompt. A Status note has no copy button; a filled one is read first, and every recipe that logs its work keeps it current.
 
 ## Later slices (not this work)
 
-- **Slice 2.** The button creates the notes a recipe names, so no agent creates a note; a `status` kind; blank notes shown as blank on the card.
-- **Slice 3.** A derived project board on the parent task (per subtask: Context, Prompt, Findings filled, reported but open); Resume that handles opencode and Claude Code session values.
+- **Slice 2.** The button creates the notes a recipe names, so no agent creates a note; blank notes shown as blank on the card.
+- **Slice 3.** A derived project board on the parent task (per subtask: Context, Prompt, Findings filled, reported but open).
 - **Slice 4.** Recipes a vault owns, as notes; a second menu group (orchestrate subtasks, one worker per repository, validate, draft a message, debrief).
 
 ## Order of work
