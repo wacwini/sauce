@@ -272,6 +272,16 @@ function applyPlan(plan, root) {
         writeJson(pkgPath, pkg);
     }
 
+    // package-lock.json repeats the version twice. Left behind, it is rewritten
+    // by the next `npm install` and conflicts with every Dependabot branch.
+    const lockPath = path.join(root, "package-lock.json");
+    if (fs.existsSync(lockPath)) {
+        const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+        lock.version = plan.workshop.to;
+        if (lock.packages && lock.packages[""]) lock.packages[""].version = plan.workshop.to;
+        writeJson(lockPath, lock);
+    }
+
     // regenerate the version-pin snapshot from the updated manifest (if the
     // fixtures dir exists — it always does in the workshop; absent in bare temp
     // fixtures that don't exercise it).

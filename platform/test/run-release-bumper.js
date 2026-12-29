@@ -110,6 +110,8 @@ try {
     fs.writeFileSync(path.join(tmp, "ranch/platform-subscription.json"),
         JSON.stringify({ workshop_version: "0.128.0", blueprints: [{ name: "meetings", version: "0.12.0" }], mechanisms: [] }, null, 2) + "\n");
     fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "sauce", version: "0.128.0" }, null, 2) + "\n");
+    fs.writeFileSync(path.join(tmp, "package-lock.json"), JSON.stringify({ name: "sauce", version: "0.127.0", lockfileVersion: 3,
+        packages: { "": { name: "sauce", version: "0.127.0" }, "node_modules/ajv": { version: "8.12.0" } } }, null, 2) + "\n");
     // a contract file the bumper must NOT touch
     fs.mkdirSync(path.join(tmp, "platform/blueprints/cowork/data"), { recursive: true });
     fs.writeFileSync(path.join(tmp, "platform/blueprints/cowork/data/scheduled-job-contract.json"),
@@ -135,6 +137,9 @@ try {
     eq("HC-V0129-RELEASE-WRITE-E: ranch workshop bumped", ranch2.workshop_version, "0.129.0");
     const pkg2 = JSON.parse(fs.readFileSync(path.join(tmp, "package.json"), "utf8"));
     eq("HC-V0129-RELEASE-WRITE-F: package.json bumped", pkg2.version, "0.129.0");
+    const lock2 = JSON.parse(fs.readFileSync(path.join(tmp, "package-lock.json"), "utf8"));
+    eq("HC-V0129-RELEASE-WRITE-F2: both package-lock.json versions bumped, dependencies untouched",
+        [lock2.version, lock2.packages[""].version, lock2.packages["node_modules/ajv"].version].join(), "0.129.0,0.129.0,8.12.0");
     const contract2 = JSON.parse(fs.readFileSync(path.join(tmp, "platform/blueprints/cowork/data/scheduled-job-contract.json"), "utf8"));
     eq("HC-V0129-RELEASE-WRITE-G: contract_version UNTOUCHED", contract2.contract_version, "0.35.1");
     const seedSub2 = JSON.parse(fs.readFileSync(path.join(tmp, "platform/test/seed-vault/ranch/platform-subscription.json"), "utf8"));
