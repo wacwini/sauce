@@ -107,6 +107,13 @@ const byClass = (root, cls) => all(root).filter((n) => has(n, cls));
 const one = (root, cls) => byClass(root, cls)[0];
 const tick = () => new Promise((r) => setImmediate(r));
 const settle = async () => { for (let i = 0; i < 6; i++) await tick(); };
+// The dialog focuses its title on a 50 ms timer. On a loaded machine that lands
+// in the middle of a case and takes the focus, so a case that checks focus waits
+// for it first.
+const titleFocused = async (doc, m) => {
+  const title = one(m, 'sauce-meeting-title-input');
+  for (let i = 0; i < 400 && doc.activeElement !== title; i++) await new Promise((r) => setTimeout(r, 5));
+};
 
 // ── fake moment, fixed clock 2026-11-10 13:20:05 -06:00 ─────────────────────
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -398,6 +405,7 @@ const typeInto = (input, text) => { input.value = text; if (input.oninput) input
     const chipNames = () => byClass(m, 'sauce-people-picker-chip').map((c) => c.children[0].textContent);
     const listed = () => byClass(m, 'sauce-people-picker-name').map((n) => n.textContent);
     const activeName = () => { const r = byClass(m, 'sauce-people-picker-row').find((x) => has(x, 'is-active')); return r ? r.textContent : null; };
+    await titleFocused(e.doc, m);
     search.focus();
     typeInto(search, 'bo');
     e.doc.activeElement = e.doc.body;
