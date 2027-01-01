@@ -36,8 +36,8 @@ function stringify(v) {
   return JSON.stringify(v);
 }
 
-// A var default may itself contain ${...} (the shipped delivery-slice graph
-// builds commands from other vars), so substitution repeats until the text
+// A var default may itself contain ${...} (a graph may
+// build commands from other vars), so substitution repeats until the text
 // is stable, bounded to stop a self-referencing var from looping.
 // Expansion is single-pass over GRAPH-AUTHORED text. A value that came from
 // outside the graph (a captured receipt field, a worker's summary, a --var)

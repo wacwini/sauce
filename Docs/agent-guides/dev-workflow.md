@@ -160,7 +160,7 @@ CI fires on every push to `main` + every PR targeting `main` (plus manual `workf
 
 1. Run `npm run status` to see live state.
 2. Read the most recent `Docs/plans/*-result.md` (workshop-status lists it).
-3. For board-bound work, read live state with `/sauce:status`. (Dated `Docs/prompts/*-next-cycle-handoff.md` prompts are history — the last was written 2026-08-05.)
+3. (Dated `Docs/prompts/*-next-cycle-handoff.md` prompts are history — the last was written 2026-08-05.)
 4. Check `Docs/agent-guides/cycle-status.md` § Current for the live pointer (run `npm run regen-cycle-status -- --check` first to detect drift).
 5. Pick a lane from the open brainstorm (`Docs/plans/*-enhancements-brainstorm.md`) OR start a new brief.
 

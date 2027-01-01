@@ -1,0 +1,1615 @@
+{
+ "production": {
+  "receipt": {
+   "action": "board-health",
+   "ok": true,
+   "no_op": false,
+   "project": "test",
+   "ledger": "present",
+   "checked": {
+    "epics": 2,
+    "slices": 4,
+    "records": 2
+   },
+   "findings": {
+    "untracked_members": [
+     {
+      "epic": "Mixed Epic",
+      "card": "MX-1",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Mixed Epic",
+      "card": "MX-3",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     }
+    ],
+    "untracked_members_by_provenance": {
+     "coordinator": 1,
+     "foreign": 1
+    },
+    "unprojectable_epics": [],
+    "binding_drift": {
+     "atlases": 0,
+     "slices": 0,
+     "orphan_lines": 0,
+     "reports": 0,
+     "report_codes": {},
+     "remedy": "heal-epic-bindings --dry-run --json"
+    },
+    "lane_divergence": [
+     {
+      "epic": "Stale Epic",
+      "derived": "active",
+      "painted": "In Planning",
+      "agrees": false
+     },
+     {
+      "epic": "Mixed Epic",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     }
+    ],
+    "projection_errors": [
+     {
+      "card": "ST-1",
+      "phase": "implementing",
+      "error": "fixture projection refusal"
+     }
+    ],
+    "foreign_writes": [
+     {
+      "card": "MX-2",
+      "phase": "implementing",
+      "foreign_write": {
+       "detected_at": "2026-08-01T10:00:00.000Z",
+       "expected_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "actual_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+     }
+    ]
+   },
+   "note": {
+    "path": "Board Health.md",
+    "changed": true,
+    "scaffolded": true
+   }
+  },
+  "raw": "---\n\ntype: \"board-health\"\nschema_version: \"1.0.0\"\nproject: \"test\"\nledger: \"present\"\nno_op: false\nchecked: {\"epics\":2,\"slices\":4,\"records\":2}\nuntracked_members: [{\"epic\":\"Mixed Epic\",\"card\":\"MX-1\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Mixed Epic\",\"card\":\"MX-3\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"}]\nuntracked_members_overflow_count: 0\nuntracked_members_by_provenance: {\"coordinator\":1,\"foreign\":1}\nunprojectable_epics: []\nunprojectable_epics_overflow_count: 0\nbinding_drift: {\"atlases\":0,\"slices\":0,\"orphan_lines\":0,\"reports\":0,\"report_codes\":{},\"remedy\":\"heal-epic-bindings --dry-run --json\"}\nlane_divergence: [{\"epic\":\"Stale Epic\",\"derived\":\"active\",\"painted\":\"In Planning\",\"agrees\":false},{\"epic\":\"Mixed Epic\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true}]\nlane_divergence_overflow_count: 0\nprojection_errors: [{\"card\":\"ST-1\",\"phase\":\"implementing\",\"error\":\"fixture projection refusal\"}]\nprojection_errors_overflow_count: 0\nforeign_writes: [{\"card\":\"MX-2\",\"phase\":\"implementing\",\"foreign_write\":{\"detected_at\":\"2026-08-01T10:00:00.000Z\",\"expected_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"actual_sha\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}}]\nforeign_writes_overflow_count: 0\n---\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"BoardHealth\" });\n```\n"
+ },
+ "lane-overflow": {
+  "receipt": {
+   "action": "board-health",
+   "ok": true,
+   "no_op": false,
+   "project": "test",
+   "ledger": "present",
+   "checked": {
+    "epics": 24,
+    "slices": 46,
+    "records": 24
+   },
+   "findings": {
+    "untracked_members": [
+     {
+      "epic": "Epic 01",
+      "card": "Epic 01 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 02",
+      "card": "Epic 02 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 03",
+      "card": "Epic 03 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 04",
+      "card": "Epic 04 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 05",
+      "card": "Epic 05 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 06",
+      "card": "Epic 06 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 07",
+      "card": "Epic 07 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 08",
+      "card": "Epic 08 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 09",
+      "card": "Epic 09 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 10",
+      "card": "Epic 10 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 11",
+      "card": "Epic 11 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 12",
+      "card": "Epic 12 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 13",
+      "card": "Epic 13 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 14",
+      "card": "Epic 14 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 15",
+      "card": "Epic 15 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 16",
+      "card": "Epic 16 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 17",
+      "card": "Epic 17 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 18",
+      "card": "Epic 18 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 19",
+      "card": "Epic 19 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 20",
+      "card": "Epic 20 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 21",
+      "card": "Epic 21 cross-clone",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Epic 21",
+      "card": "Epic 21 foreign",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     }
+    ],
+    "untracked_members_by_provenance": {
+     "coordinator": 21,
+     "foreign": 1
+    },
+    "unprojectable_epics": [],
+    "binding_drift": {
+     "atlases": 0,
+     "slices": 0,
+     "orphan_lines": 0,
+     "reports": 0,
+     "report_codes": {},
+     "remedy": "heal-epic-bindings --dry-run --json"
+    },
+    "lane_divergence": [
+     {
+      "epic": "Epic 01",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 02",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 03",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 04",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 05",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 06",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 07",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 08",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 09",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 10",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 11",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 12",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 13",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 14",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 15",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 16",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 17",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 18",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 19",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 20",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 21",
+      "derived": "active",
+      "painted": "In Progress",
+      "agrees": true
+     },
+     {
+      "epic": "Epic 22",
+      "derived": "active",
+      "painted": "Completed",
+      "agrees": false
+     },
+     {
+      "epic": "Epic 23",
+      "derived": "active",
+      "painted": "Completed",
+      "agrees": false
+     },
+     {
+      "epic": "Epic 24",
+      "derived": "active",
+      "painted": "Completed",
+      "agrees": false
+     }
+    ],
+    "projection_errors": [],
+    "foreign_writes": []
+   },
+   "note": {
+    "path": "Board Health.md",
+    "changed": true,
+    "scaffolded": true
+   }
+  },
+  "raw": "---\n\ntype: \"board-health\"\nschema_version: \"1.0.0\"\nproject: \"test\"\nledger: \"present\"\nno_op: false\nchecked: {\"epics\":24,\"slices\":46,\"records\":24}\nuntracked_members: [{\"epic\":\"Epic 01\",\"card\":\"Epic 01 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 02\",\"card\":\"Epic 02 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 03\",\"card\":\"Epic 03 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 04\",\"card\":\"Epic 04 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 05\",\"card\":\"Epic 05 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 06\",\"card\":\"Epic 06 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 07\",\"card\":\"Epic 07 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 08\",\"card\":\"Epic 08 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 09\",\"card\":\"Epic 09 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 10\",\"card\":\"Epic 10 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 11\",\"card\":\"Epic 11 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 12\",\"card\":\"Epic 12 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 13\",\"card\":\"Epic 13 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 14\",\"card\":\"Epic 14 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 15\",\"card\":\"Epic 15 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 16\",\"card\":\"Epic 16 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 17\",\"card\":\"Epic 17 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 18\",\"card\":\"Epic 18 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 19\",\"card\":\"Epic 19 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Epic 20\",\"card\":\"Epic 20 cross-clone\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"}]\nuntracked_members_overflow_count: 2\nuntracked_members_by_provenance: {\"coordinator\":21,\"foreign\":1}\nunprojectable_epics: []\nunprojectable_epics_overflow_count: 0\nbinding_drift: {\"atlases\":0,\"slices\":0,\"orphan_lines\":0,\"reports\":0,\"report_codes\":{},\"remedy\":\"heal-epic-bindings --dry-run --json\"}\nlane_divergence: [{\"epic\":\"Epic 01\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 02\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 03\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 04\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 05\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 06\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 07\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 08\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 09\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 10\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 11\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 12\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 13\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 14\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 15\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 16\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 17\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 18\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 19\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true},{\"epic\":\"Epic 20\",\"derived\":\"active\",\"painted\":\"In Progress\",\"agrees\":true}]\nlane_divergence_overflow_count: 4\nprojection_errors: []\nprojection_errors_overflow_count: 0\nforeign_writes: []\nforeign_writes_overflow_count: 0\n---\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"BoardHealth\" });\n```\n"
+ },
+ "ledgerless-absent": {
+  "receipt": {
+   "action": "board-health",
+   "ok": true,
+   "no_op": false,
+   "project": "test",
+   "ledger": "absent",
+   "checked": {
+    "epics": 1,
+    "slices": 2,
+    "records": 0
+   },
+   "findings": {
+    "untracked_members": [
+     {
+      "epic": "Ledgerless Epic",
+      "card": "LL-1",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Ledgerless Epic",
+      "card": "LL-2",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     }
+    ],
+    "untracked_members_by_provenance": {
+     "coordinator": 1,
+     "foreign": 1
+    },
+    "unprojectable_epics": [],
+    "binding_drift": {
+     "atlases": 0,
+     "slices": 0,
+     "orphan_lines": 0,
+     "reports": 0,
+     "report_codes": {},
+     "remedy": "heal-epic-bindings --dry-run --json"
+    },
+    "lane_divergence": [],
+    "projection_errors": [],
+    "foreign_writes": []
+   },
+   "note": {
+    "path": "Board Health.md",
+    "changed": true,
+    "scaffolded": true
+   }
+  },
+  "raw": "---\n\ntype: \"board-health\"\nschema_version: \"1.0.0\"\nproject: \"test\"\nledger: \"absent\"\nno_op: false\nchecked: {\"epics\":1,\"slices\":2,\"records\":0}\nuntracked_members: [{\"epic\":\"Ledgerless Epic\",\"card\":\"LL-1\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Ledgerless Epic\",\"card\":\"LL-2\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"}]\nuntracked_members_overflow_count: 0\nuntracked_members_by_provenance: {\"coordinator\":1,\"foreign\":1}\nunprojectable_epics: []\nunprojectable_epics_overflow_count: 0\nbinding_drift: {\"atlases\":0,\"slices\":0,\"orphan_lines\":0,\"reports\":0,\"report_codes\":{},\"remedy\":\"heal-epic-bindings --dry-run --json\"}\nlane_divergence: []\nlane_divergence_overflow_count: 0\nprojection_errors: []\nprojection_errors_overflow_count: 0\nforeign_writes: []\nforeign_writes_overflow_count: 0\n---\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"BoardHealth\" });\n```\n"
+ },
+ "ledgerless-empty": {
+  "receipt": {
+   "action": "board-health",
+   "ok": true,
+   "no_op": false,
+   "project": "test",
+   "ledger": "empty",
+   "checked": {
+    "epics": 1,
+    "slices": 2,
+    "records": 0
+   },
+   "findings": {
+    "untracked_members": [
+     {
+      "epic": "Ledgerless Epic",
+      "card": "LL-1",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Ledgerless Epic",
+      "card": "LL-2",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     }
+    ],
+    "untracked_members_by_provenance": {
+     "coordinator": 1,
+     "foreign": 1
+    },
+    "unprojectable_epics": [],
+    "binding_drift": {
+     "atlases": 0,
+     "slices": 0,
+     "orphan_lines": 0,
+     "reports": 0,
+     "report_codes": {},
+     "remedy": "heal-epic-bindings --dry-run --json"
+    },
+    "lane_divergence": [],
+    "projection_errors": [],
+    "foreign_writes": []
+   },
+   "note": {
+    "path": "Board Health.md",
+    "changed": true,
+    "scaffolded": true
+   }
+  },
+  "raw": "---\n\ntype: \"board-health\"\nschema_version: \"1.0.0\"\nproject: \"test\"\nledger: \"empty\"\nno_op: false\nchecked: {\"epics\":1,\"slices\":2,\"records\":0}\nuntracked_members: [{\"epic\":\"Ledgerless Epic\",\"card\":\"LL-1\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Ledgerless Epic\",\"card\":\"LL-2\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"}]\nuntracked_members_overflow_count: 0\nuntracked_members_by_provenance: {\"coordinator\":1,\"foreign\":1}\nunprojectable_epics: []\nunprojectable_epics_overflow_count: 0\nbinding_drift: {\"atlases\":0,\"slices\":0,\"orphan_lines\":0,\"reports\":0,\"report_codes\":{},\"remedy\":\"heal-epic-bindings --dry-run --json\"}\nlane_divergence: []\nlane_divergence_overflow_count: 0\nprojection_errors: []\nprojection_errors_overflow_count: 0\nforeign_writes: []\nforeign_writes_overflow_count: 0\n---\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"BoardHealth\" });\n```\n"
+ },
+ "ledgerless-overflow-absent": {
+  "receipt": {
+   "action": "board-health",
+   "ok": true,
+   "no_op": false,
+   "project": "test",
+   "ledger": "absent",
+   "checked": {
+    "epics": 23,
+    "slices": 27,
+    "records": 0
+   },
+   "findings": {
+    "untracked_members": [
+     {
+      "epic": "Member Epic",
+      "card": "XC-01",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-02",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-03",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-04",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-05",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-06",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-07",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-08",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-09",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-01",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-10",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-11",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-12",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-13",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-14",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-15",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-16",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-17",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-18",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-02",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-19",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-03",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-04",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-20",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-05",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-06",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-21",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     }
+    ],
+    "untracked_members_by_provenance": {
+     "coordinator": 21,
+     "foreign": 6
+    },
+    "unprojectable_epics": [
+     {
+      "epic": "Lost Epic 01",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 02",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 03",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 04",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 05",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 06",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 07",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 08",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 09",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 10",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 11",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 12",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 13",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 14",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 15",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 16",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 17",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 18",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 19",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 20",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 21",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 22",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     }
+    ],
+    "binding_drift": {
+     "error": "binding-drift plan is unreadable: EISDIR: illegal operation on a directory, read",
+     "remedy": "heal-epic-bindings --dry-run --json"
+    },
+    "lane_divergence": [],
+    "projection_errors": [],
+    "foreign_writes": []
+   },
+   "note": {
+    "path": "Board Health.md",
+    "changed": true,
+    "scaffolded": true
+   }
+  },
+  "raw": "---\n\ntype: \"board-health\"\nschema_version: \"1.0.0\"\nproject: \"test\"\nledger: \"absent\"\nno_op: false\nchecked: {\"epics\":23,\"slices\":27,\"records\":0}\nuntracked_members: [{\"epic\":\"Member Epic\",\"card\":\"XC-01\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-02\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-03\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-04\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-05\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-06\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-07\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-08\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-09\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"FM-01\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"XC-10\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-11\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-12\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-13\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-14\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-15\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-16\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-17\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-18\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"FM-02\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"}]\nuntracked_members_overflow_count: 7\nuntracked_members_by_provenance: {\"coordinator\":21,\"foreign\":6}\nunprojectable_epics: [{\"epic\":\"Lost Epic 01\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 02\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 03\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 04\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 05\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 06\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 07\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 08\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 09\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 10\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 11\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 12\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 13\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 14\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 15\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 16\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 17\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 18\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 19\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 20\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"}]\nunprojectable_epics_overflow_count: 2\nbinding_drift: {\"error\":\"binding-drift plan is unreadable: EISDIR: illegal operation on a directory, read\",\"remedy\":\"heal-epic-bindings --dry-run --json\"}\nlane_divergence: []\nlane_divergence_overflow_count: 0\nprojection_errors: []\nprojection_errors_overflow_count: 0\nforeign_writes: []\nforeign_writes_overflow_count: 0\n---\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"BoardHealth\" });\n```\n"
+ },
+ "ledgerless-overflow-empty": {
+  "receipt": {
+   "action": "board-health",
+   "ok": true,
+   "no_op": false,
+   "project": "test",
+   "ledger": "empty",
+   "checked": {
+    "epics": 23,
+    "slices": 27,
+    "records": 0
+   },
+   "findings": {
+    "untracked_members": [
+     {
+      "epic": "Member Epic",
+      "card": "XC-01",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-02",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-03",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-04",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-05",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-06",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-07",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-08",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-09",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-01",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-10",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-11",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-12",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-13",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-14",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-15",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-16",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-17",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-18",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-02",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-19",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-03",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-04",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-20",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-05",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-06",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-21",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     }
+    ],
+    "untracked_members_by_provenance": {
+     "coordinator": 21,
+     "foreign": 6
+    },
+    "unprojectable_epics": [
+     {
+      "epic": "Lost Epic 01",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 02",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 03",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 04",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 05",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 06",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 07",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 08",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 09",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 10",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 11",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 12",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 13",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 14",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 15",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 16",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 17",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 18",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 19",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 20",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 21",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     },
+     {
+      "epic": "Lost Epic 22",
+      "error": "board member has neither an epic scaffold nor a note",
+      "remedy": "heal-epic-bindings --dry-run --json"
+     }
+    ],
+    "binding_drift": {
+     "error": "binding-drift plan is unreadable: EISDIR: illegal operation on a directory, read",
+     "remedy": "heal-epic-bindings --dry-run --json"
+    },
+    "lane_divergence": [],
+    "projection_errors": [],
+    "foreign_writes": []
+   },
+   "note": {
+    "path": "Board Health.md",
+    "changed": true,
+    "scaffolded": true
+   }
+  },
+  "raw": "---\n\ntype: \"board-health\"\nschema_version: \"1.0.0\"\nproject: \"test\"\nledger: \"empty\"\nno_op: false\nchecked: {\"epics\":23,\"slices\":27,\"records\":0}\nuntracked_members: [{\"epic\":\"Member Epic\",\"card\":\"XC-01\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-02\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-03\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-04\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-05\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-06\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-07\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-08\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-09\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"FM-01\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"XC-10\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-11\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-12\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-13\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-14\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-15\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-16\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-17\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"XC-18\",\"note_status\":\"completed\",\"stamp\":\"2026-07-29T16:30:37.343Z\",\"provenance\":\"coordinator\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"cross-clone: no action in this clone\"},{\"epic\":\"Member Epic\",\"card\":\"FM-02\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"}]\nuntracked_members_overflow_count: 7\nuntracked_members_by_provenance: {\"coordinator\":21,\"foreign\":6}\nunprojectable_epics: [{\"epic\":\"Lost Epic 01\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 02\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 03\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 04\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 05\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 06\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 07\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 08\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 09\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 10\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 11\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 12\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 13\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 14\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 15\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 16\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 17\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 18\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 19\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"},{\"epic\":\"Lost Epic 20\",\"error\":\"board member has neither an epic scaffold nor a note\",\"remedy\":\"heal-epic-bindings --dry-run --json\"}]\nunprojectable_epics_overflow_count: 2\nbinding_drift: {\"error\":\"binding-drift plan is unreadable: EISDIR: illegal operation on a directory, read\",\"remedy\":\"heal-epic-bindings --dry-run --json\"}\nlane_divergence: []\nlane_divergence_overflow_count: 0\nprojection_errors: []\nprojection_errors_overflow_count: 0\nforeign_writes: []\nforeign_writes_overflow_count: 0\n---\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"BoardHealth\" });\n```\n"
+ },
+ "cross-clone-overflow": {
+  "receipt": {
+   "action": "board-health",
+   "ok": true,
+   "no_op": false,
+   "project": "test",
+   "ledger": "absent",
+   "checked": {
+    "epics": 1,
+    "slices": 23,
+    "records": 0
+   },
+   "findings": {
+    "untracked_members": [
+     {
+      "epic": "Member Epic",
+      "card": "FM-01",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-02",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-03",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-04",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-05",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-06",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-07",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-08",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-09",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-10",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-11",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-12",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-13",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-14",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-15",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-16",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-17",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-18",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-19",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "FM-20",
+      "note_status": "completed",
+      "stamp": null,
+      "provenance": "foreign",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "adopt"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-01",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-02",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     },
+     {
+      "epic": "Member Epic",
+      "card": "XC-03",
+      "note_status": "completed",
+      "stamp": "2026-07-29T16:30:37.343Z",
+      "provenance": "coordinator",
+      "issue": "board member has no ledger record; a completed note is never counted done",
+      "remedy": "cross-clone: no action in this clone"
+     }
+    ],
+    "untracked_members_by_provenance": {
+     "coordinator": 3,
+     "foreign": 20
+    },
+    "unprojectable_epics": [],
+    "binding_drift": {
+     "atlases": 0,
+     "slices": 0,
+     "orphan_lines": 0,
+     "reports": 0,
+     "report_codes": {},
+     "remedy": "heal-epic-bindings --dry-run --json"
+    },
+    "lane_divergence": [],
+    "projection_errors": [],
+    "foreign_writes": []
+   },
+   "note": {
+    "path": "Board Health.md",
+    "changed": true,
+    "scaffolded": true
+   }
+  },
+  "raw": "---\n\ntype: \"board-health\"\nschema_version: \"1.0.0\"\nproject: \"test\"\nledger: \"absent\"\nno_op: false\nchecked: {\"epics\":1,\"slices\":23,\"records\":0}\nuntracked_members: [{\"epic\":\"Member Epic\",\"card\":\"FM-01\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-02\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-03\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-04\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-05\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-06\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-07\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-08\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-09\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-10\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-11\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-12\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-13\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-14\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-15\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-16\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-17\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-18\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-19\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"},{\"epic\":\"Member Epic\",\"card\":\"FM-20\",\"note_status\":\"completed\",\"stamp\":null,\"provenance\":\"foreign\",\"issue\":\"board member has no ledger record; a completed note is never counted done\",\"remedy\":\"adopt\"}]\nuntracked_members_overflow_count: 3\nuntracked_members_by_provenance: {\"coordinator\":3,\"foreign\":20}\nunprojectable_epics: []\nunprojectable_epics_overflow_count: 0\nbinding_drift: {\"atlases\":0,\"slices\":0,\"orphan_lines\":0,\"reports\":0,\"report_codes\":{},\"remedy\":\"heal-epic-bindings --dry-run --json\"}\nlane_divergence: []\nlane_divergence_overflow_count: 0\nprojection_errors: []\nprojection_errors_overflow_count: 0\nforeign_writes: []\nforeign_writes_overflow_count: 0\n---\n```dataviewjs\nawait dv.view(\"ranch/views/customjs-guard\", { class: \"BoardHealth\" });\n```\n"
+ }
+}

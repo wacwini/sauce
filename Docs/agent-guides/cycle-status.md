@@ -10,7 +10,7 @@ load_when: Starting a session, picking the next cycle, or sanity-checking the cu
 ## Current
 
 - **Workshop version:** `0.295.1` (last closed release)
-- **Most recent narrated cycle:** engine reintegration (shipped v0.292.0) — the Sauce engine runtime (`platform/engine/`), the always-on `engine` mechanism, `sauce run` / `sauce audit --engine`, and the retirement of the autoloop cron surface. Design: `Docs/plans/engine-reintegration.md`; agent guide: `Docs/agent-guides/engine.md`. See `Docs/plans/2026-09-22-v0.292.0-engine-reintegration-result.md`. v0.293.0 then renamed the delivery plugin from `mayo` to `sauce` (`/sauce:loop` replaces `/mayo:run`).
+- **Most recent narrated cycle:** engine reintegration (shipped v0.292.0) — the Sauce engine runtime (`platform/engine/`), the always-on `engine` mechanism, `sauce run` / `sauce audit --engine`, and the retirement of the autoloop cron surface. Design: `Docs/plans/engine-reintegration.md`; agent guide: `Docs/agent-guides/engine.md`. See `Docs/plans/2026-09-22-v0.292.0-engine-reintegration-result.md`. v0.293.0 then renamed the delivery plugin from `mayo` to `sauce`; the plugin and its loop have since been retired.
 
 - **Workshop version (previous):** `0.283.0` (closed 2026-08-05) — loop-integrity workstream 3 — a rail that fits: the `adopt` verb (verified out-of-band completion carrying PR + merge-SHA provenance, new terminal `adopted` ledger phase, projection refresh), stamp-provenance classification of untracked board members in `board-health`, `card_note_sha`/`foreign_write` detection of non-coordinator card writes, and a stable `concurrent_modification` refusal across the bulk-rewrite verbs. See `Docs/plans/2026-08-04-v0.283.0-ws3-a-rail-that-fits-result.md`.
 - **Workshop version (previous):** `0.282.0` (closed 2026-08-04) — loop-integrity workstream 2 — one source of truth: canonical path derivation, board-vs-ledger authority, and the release bump each reduced to one physical implementation (`delivery.topology.*`, `resolveSliceAuthority`, PR-title bump gate). See `Docs/plans/2026-08-04-v0.282.1-ws2-one-source-of-truth-result.md`.
@@ -94,7 +94,7 @@ Engine harnesses (added in the engine-reintegration cycle; all in the preflight 
 
 ## In-flight / next-candidate queue
 
-Active work is tracked on the bound delivery board — run `/sauce:status` for the live queue. For the full FLN-numbered candidate/deferred backlog and closed-cycle detail, see `Docs/cycle-history.md`.
+The delivery board is retired; work in flight is the list of open pull requests. For the full FLN-numbered candidate/deferred backlog and closed-cycle detail, see `Docs/cycle-history.md`.
 
 ## Cycle order (chronological)
 

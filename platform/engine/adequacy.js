@@ -1,17 +1,14 @@
 #!/usr/bin/env node
 /**
- * gate.js — Gate B (the autoloop's verifier). Pure decisions + a
- * dependency-injected mutation-check orchestration; the CLI wires real
- * git/node. Runs in live Phase C before a PR opens.
+ * adequacy.js — the engine's `gate: adequacy` judge. Pure decisions plus a
+ * dependency-injected mutation check; the CLI wires real git and node.
  *
- * Repo-agnostic mode (loop-plugin bindings): an optional gate config —
  * `--cwd <worktree>` plus SAUCE_LOOP_GATE (JSON: test_globs[], exclude_globs[],
- * test_command with a {test} placeholder) — lets the same verifier classify and
- * exercise non-sauce repos (Python, IaC, …). With no config, behavior is
- * byte-identical to the historical sauce rules.
+ * test_command with a {test} placeholder) classify and exercise other repos
+ * (Python, IaC, ...). With no config, sauce's own rules apply.
  *
- * Exports: splitDiff, adequacyVerdict, gateVerdict, runAdequacyCheck, matchesGlob, parseGateConfig
- * CLI: node scripts/autoloop/gate.js verify-adequacy [--base main] [--cwd <dir>] [--json]
+ * Exports: splitDiff, adequacyVerdict, runAdequacyCheck, matchesGlob, parseGateConfig
+ * CLI: node platform/engine/adequacy.js verify-adequacy [--base main] [--cwd <dir>] [--json]
  */
 'use strict';
 
@@ -91,19 +88,6 @@ function adequacyVerdict(o) {
   return { adequate: true, reason: 'test goes red without the change and green with it' };
 }
 
-function gateVerdict(o) {
-  const { adequacy, votes = [] } = o || {};
-  if (!adequacy || adequacy.adequate !== true) {
-    return { gate: 'block', reason: `Gate B L1 (adequacy): ${adequacy ? adequacy.reason : 'no adequacy result'}` };
-  }
-  if (votes.length < 3) {
-    return { gate: 'block', reason: `Gate B L2 (panel): only ${votes.length}/3 verdicts received (fail-closed)` };
-  }
-  const refutes = votes.filter((v) => !v || v.refuted === true).length;
-  if (refutes >= 2) return { gate: 'block', reason: `Gate B L2 (panel): ${refutes}/${votes.length} lenses refuted` };
-  return { gate: 'pass', reason: `adequate + ${refutes}/${votes.length} refutes` };
-}
-
 function runAdequacyCheck(o) {
   const { paths, runTest, mutate, exists, config = null } = o || {};
   const split = splitDiff(paths, config);
@@ -129,7 +113,7 @@ function runAdequacyCheck(o) {
   return { behavioral: true, ...adequacyVerdict({ hasTest: true, redWithoutSource: red, greenWithSource: green }) };
 }
 
-module.exports = { splitDiff, adequacyVerdict, gateVerdict, runAdequacyCheck, matchesGlob, parseGateConfig };
+module.exports = { splitDiff, adequacyVerdict, runAdequacyCheck, matchesGlob, parseGateConfig };
 
 if (require.main === module) {
   const { execFileSync } = require('child_process');
@@ -138,14 +122,13 @@ if (require.main === module) {
   const cmd = argv[0];
   const args = {};
   for (let i = 1; i < argv.length; i++) { const a = argv[i]; if (a.startsWith('--')) { const k = a.slice(2); const v = argv[i + 1]; if (v && !v.startsWith('--')) { args[k] = v; i++; } else args[k] = true; } }
-  // --cwd binds the gate to an arbitrary worktree (loop-plugin bindings invoke
-  // this script by absolute path from the installed coordinator; __dirname
-  // ancestry only resolves the repo when the script lives INSIDE it).
+  // --cwd binds the gate to an arbitrary worktree; __dirname ancestry only
+  // resolves the repo when the script lives inside it.
   const ROOT = args.cwd ? path.resolve(args.cwd) : path.resolve(__dirname, '..', '..');
   const sh = (c, a, opts = {}) => execFileSync(c, a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
   const out = (obj) => { console.log(JSON.stringify(obj, null, 2)); process.exit(0); };
 
-  if (cmd !== 'verify-adequacy') { console.error('usage: gate.js verify-adequacy [--base main] [--cwd <dir>] [--json]'); process.exit(2); }
+  if (cmd !== 'verify-adequacy') { console.error('usage: adequacy.js verify-adequacy [--base main] [--cwd <dir>] [--json]'); process.exit(2); }
   const config = parseGateConfig(process.env.SAUCE_LOOP_GATE);
   const base = args.base || 'main';
   let paths = [];

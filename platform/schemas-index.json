@@ -3,50 +3,6 @@
   "schema_version": 1,
   "schemas": [
     {
-      "id": "sauce.review-bundle.v1",
-      "kind": "contract",
-      "owner": {
-        "type": "workshop",
-        "name": "sauce"
-      },
-      "source": "scripts/autoloop/review-contract.js",
-      "accepted_versions": [
-        "1.0.0"
-      ],
-      "validator": "scripts/autoloop/review-contract.js",
-      "consumers": [
-        "platform/test/run-scoped-reviews.js"
-      ],
-      "notes": "Pure versioned bundle provenance contract (validateReviewBundle); exact snapshots, explicit claim/evidence coverage and assessed adjacent inheritance. Structural validation only; does not activate live retention or alter delivery card schema."
-    },
-    {
-      "id": "sauce.review-authorization.v1",
-      "kind": "contract",
-      "owner": {
-        "type": "workshop",
-        "name": "sauce"
-      },
-      "source": "scripts/autoloop/review-contract.js",
-      "accepted_versions": [
-        "1.0.0"
-      ],
-      "validator": "scripts/autoloop/review-contract.js",
-      "consumers": [
-        "platform/test/run-scoped-reviews.js"
-      ],
-      "notes": "Pure versioned authorization provenance contract (validateAuthorization); exact snapshots, explicit claim/evidence coverage and assessed adjacent inheritance. Structural validation only; does not activate live retention or alter delivery card schema."
-    },
-    {
-      "id": "sauce.repair-history.v1",
-      "kind": "contract",
-      "owner": { "type": "workshop", "name": "sauce" },
-      "source": "scripts/autoloop/repair-history.js",
-      "accepted_versions": ["1.0.0"],
-      "validator": "scripts/autoloop/repair-history.js",
-      "consumers": ["platform/test/run-codex-autoloop.js"],
-      "notes": "Immutable ordered repair events. Snapshot identity is head_sha:base_sha, with unknown legacy base encoded as head_sha:unknown. Events and histories use schema_version 1.0.0. extension:<name> kinds remain uninterpreted; append refuses conflicting IDs and returns byte-preserving literal replay."
-    },
-    {
       "id": "cowork-eod-review-sidecar",
       "kind": "sidecar-schema",
       "owner": {
@@ -537,59 +493,9 @@
       "consumers": [
         "platform/mechanisms/delivery/index.js",
         "platform/mechanisms/delivery/scripts/delivery-schema-cli.js",
-        "scripts/autoloop/codex-coordinator.js",
         "platform/test/run-delivery-contract.js"
       ],
       "notes": "Delivery contract v1.2.0 (BGR redesign 2026-07-25): terminal discarded status excluded from epic rollups entirely; parked slices count in a new waiting bucket that rolls up like blocked, never active. v1.1 added explicit validateEpic/validateSlice APIs and ratification receipts; the v1.0 execution-card field set remains backward-compatible. deriveEpicLifecycle stays the single source for planned/active/blocked/done state and posture."
-    },
-    {
-      "id": "autoloop-durable-batch-ledger",
-      "kind": "contract",
-      "owner": {
-        "type": "workshop",
-        "name": "sauce"
-      },
-      "source": "scripts/autoloop/batch-runner.js",
-      "accepted_versions": [
-        "1.0.0"
-      ],
-      "validator": "scripts/autoloop/batch-runner.js",
-      "consumers": [
-        "platform/test/run-autoloop-batch.js"
-      ],
-      "notes": "A4 durable batch ledger v1.0.0. Stored below the Git common directory with immutable batch/attempt identity, wall-clock/card/retry/usage/intervention ceilings, exact engine and Delivery contract pins, atomic integrity-checked persistence, idempotent start/status/stop/resume controls, side-effect idempotency keys, and shadow-only unattended selection. A4 never claims or dispatches a card."
-    },
-    {
-      "id": "autoloop-card-lease",
-      "kind": "learned-state-schema",
-      "owner": {
-        "type": "workshop",
-        "name": "sauce"
-      },
-      "source": "scripts/autoloop/codex-coordinator.js",
-      "validator": "platform/test/run-autoloop-leases.js",
-      "consumers": [
-        "scripts/autoloop/batch-runner.js"
-      ],
-      "notes": "Per-card session lease on coordinator state records: lease {token, acquired_at, renewed_at, holder{host,label}}, TTL 2h from renewed_at, time-based only (coordinator processes are short-lived; pid liveness can't arbitrate). Acquired by claim/resume, required (--lease-token) + renewed by pipeline verbs, cleared on park/terminal/supervised paths, broken manually via break-lease. Audit trail in lease_breaks[]. Absent field = unleased (no migration). Registered here for discoverability, the same per-card coordinator state record also carries three other durable optional fields with independent lifecycles, all added in v0.283.0 (loop-integrity workstream 3) and all absent-means-nothing (no migration): (1) adoption {pr, merge_sha, reason, verified: 'git'|'git+gh', adopted_at} — written once by the adopt verb alongside the terminal, projectable phase 'adopted', never mutated or cleared, and the sole input to resolveSliceAuthority's adopted authority tier and effectiveProjectionMapping's demotion exemption; (2) card_note_sha — sha256 of the bytes actually on disk after any coordinator write of that card's note, stamped through the single stampCardNoteSha helper from every coordinator writer of a tracked card's note -- projectCard (including adopt's projection refresh), heal-epic-bindings --apply, the discard dependent scan, reconcile-metadata (single-card and --contract-frontmatter-restamp --apply), reconcile-dependencies --apply, and restructure (stamped in the card_path rebind, so the hash describes the bytes at the note's final path after the move; restructure's scaffold writes refuse any pre-existing target and so never touch a tracked card's note) -- so the coordinator never mistakes its own repair for a foreign write; (3) foreign_write {detected_at, expected_sha, actual_sha} — set by projectCard when the on-disk note diverges from card_note_sha (a writer outside the rail: KanbanStatusSync at vault boot, Obsidian Sync from another machine, a hand edit), deleted by the next projection that agrees, and surfaced by board-health's foreign_writes check for projectable phases only."
-    },
-    {
-      "id": "autoloop-cli-receipt-envelope",
-      "kind": "contract",
-      "owner": {
-        "type": "workshop",
-        "name": "sauce"
-      },
-      "source": "scripts/autoloop/cli-kit.js",
-      "accepted_versions": [
-        "1.0.0"
-      ],
-      "validator": "scripts/autoloop/cli-kit.js",
-      "consumers": [
-        "scripts/autoloop/codex-coordinator.js",
-        "platform/test/run-codex-autoloop.js"
-      ],
-      "notes": "Shared autoloop CLI grammar v1.0.0. Successful mutating receipts preserve action and add ok:true plus literal-replay no_op; refusals add ok:false, no_op:false, a stable code, and a message. Mutating verbs require --json and reject unknown options before reads, locks, or writes; record-review also requires one exact expected HEAD. Exit codes are 0 success/no-op, 1 refusal/failure, and 2 usage."
     },
     {
       "id": "sauce.loop-station.v1",
@@ -598,36 +504,15 @@
         "type": "workshop",
         "name": "sauce"
       },
-      "source": "scripts/autoloop/codex-coordinator.js",
+      "source": "platform/blueprints/project/helpers/operator-station.js",
       "accepted_versions": [
         "1.0.0"
       ],
-      "validator": "scripts/autoloop/codex-coordinator.js",
+      "validator": "platform/blueprints/project/helpers/operator-station.js",
       "consumers": [
-        "scripts/autoloop/delivery-status-digest.js",
-        "scripts/autoloop/delivery-review-triage.js",
-        "platform/test/run-codex-autoloop.js"
+        "platform/test/run-operator-station.js"
       ],
-      "notes": "Coordinator-owned Loop Station frontmatter projection. Every list is capped at 20 with an explicit overflow count; projection runs only on meaningful transitions, preserves the note body, and reads the delivery digest marker with peek semantics."
-    },
-    {
-      "id": "sauce.ratification-artifact.v1",
-      "kind": "contract",
-      "owner": {
-        "type": "workshop",
-        "name": "sauce"
-      },
-      "source": "scripts/autoloop/codex-coordinator.js",
-      "accepted_versions": [
-        "1.0.0"
-      ],
-      "validator": "scripts/autoloop/codex-coordinator.js",
-      "consumers": [
-        "scripts/autoloop/delivery-status-digest.js",
-        "platform/mechanisms/delivery/scripts/delivery-contract.js",
-        "platform/test/run-codex-autoloop.js"
-      ],
-      "notes": "Coordinator-owned ratification inbox note under spice/projects/sauce/ratifications/*.md. Pending frontmatter requires exactly type:ratification, schema_version:1.0.0, state:pending, canonical target_card, and ISO created_at; consumption adds state:consumed plus ISO consumed_at. The embedded delivery-ratification JSON block remains governed by the Delivery registry."
+      "notes": "Loop Station notes written by the retired delivery coordinator. Nothing writes them now; the widget still renders the ones in the vaults."
     },
     {
       "id": "sauce.board-health.v1",
@@ -636,15 +521,15 @@
         "type": "workshop",
         "name": "sauce"
       },
-      "source": "scripts/autoloop/codex-coordinator.js",
+      "source": "platform/blueprints/project/helpers/board-health.js",
       "accepted_versions": [
         "1.0.0"
       ],
-      "validator": "scripts/autoloop/codex-coordinator.js",
+      "validator": "platform/blueprints/project/helpers/board-health.js",
       "consumers": [
-        "platform/test/run-codex-autoloop.js"
+        "platform/test/run-board-health.js"
       ],
-      "notes": "Sweep-owned Board Health frontmatter projection at spice/projects/<slug>/Board Health.md, written only by the board-health coordinator verb (report-only, board-driven). Five capped lists, each with an explicit overflow count: untracked_members, unprojectable_epics, lane_divergence, projection_errors, and foreign_writes (records carrying a live foreign_write finding — a tracked card's note changed on disk since the coordinator's own recorded hash; ledger-driven, cleared once the projection resyncs). The payload deliberately carries NO timestamp: unchanged findings preserve the note byte-for-byte with zero writes, so mtime means when board health last changed. Scaffold-once body (BoardHealth customjs-guard); thereafter frontmatter only; a body-only note fails closed into the receipt's note_error."
+      "notes": "Board Health notes written by the retired delivery coordinator. Nothing writes them now; the widget still validates and renders the ones in the vaults."
     },
     {
       "id": "preflight-manifest",

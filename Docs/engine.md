@@ -6,7 +6,7 @@ The engine is just Sauce. The CLI verb is `sauce run`, the slash command is `/sa
 
 ## The problem
 
-Sauce already ran agents against a Kanban board: a launchd job fired a Claude session every two hours, later a deterministic coordinator claimed cards, isolated them in git worktrees, gated them behind a mutation check and a three-lens review quorum, and shipped them through CI, release, tag, tap, and deploy. That worked, and it is still here as the `sauce` plugin.
+Sauce already ran agents against a Kanban board: a launchd job fired a Claude session every two hours, later a deterministic coordinator claimed cards, isolated them in git worktrees, gated them behind a mutation check and a three-lens review quorum, and shipped them through CI, release, tag, tap, and deploy. That worked, and it has since been retired.
 
 What did not scale was the shape of the work. Every new shape (a review quorum, a retry with a budget, a handoff from one agent to another, a "wait for me" step) meant more prose in a prompt or more code in a coordinator that had grown past thirteen thousand lines. The engine moves the shape into data: a note declares typed nodes and edges, the engine runs it, and results land back in the note.
 
@@ -75,7 +75,7 @@ Every node has an `id` (letters, digits, `_`, `-`) and a `type`. Fields marked w
 | `human` | `ask` | | A person ticks the checkbox the engine wrote into the note. | `pass`, or the word given as `(decision: <word>)` on the line. |
 | `end` | | `outcome` (defaults to the node id) | Immediately. | The run's final status. |
 
-`gate: adequacy` calls the workshop's `scripts/autoloop/gate.js verify-adequacy` in the node's directory: the regression test must fail without the change and pass with it.
+`gate: adequacy` calls `platform/engine/adequacy.js verify-adequacy` in the node's directory: the regression test must fail without the change and pass with it.
 
 A graph may also carry a top-level `vars:` map of scalar defaults. `sauce run --var k=v` overrides them.
 
@@ -91,7 +91,7 @@ edges:
 
 - `on` is `pass`, `fail`, `always`, `exhausted`, or any lowercase hyphenated name a worker or receipt can produce.
 - `max` is a traversal budget for the run. Exceeding it produces the outcome `exhausted` on the source node, which follows an `on: exhausted` edge if there is one or ends the run as `failed`.
-- `budget: <name>` makes several edges share one `max` counter. Without it each edge counts alone, so five gates that each allow one repair allow five repairs in total. The shipped delivery graph puts every repair edge on `budget: repair`, which is how "one repair per card, then supersede" is expressed. An edge naming a budget must also carry `max`.
+- `budget: <name>` makes several edges share one `max` counter. Without it each edge counts alone, so five gates that each allow one repair allow five repairs in total. Putting every repair edge on `budget: repair` is how "one repair per run, then ask a person" is expressed. An edge naming a budget must also carry `max`.
 - Several matching edges all fire (fan-out). A node with several incoming edges starts when any one fires; joins are not implemented yet.
 - A handoff is an edge between two `agent` nodes. The downstream prompt receives the upstream summary, head, and artifacts under a `## Handoff context` heading, and its worktree branches from the upstream head when there is one.
 - The validator refuses a cycle that has no `max:` on any of its edges, an edge to an unknown node, an unknown node type, and a missing required field. `sauce run --dry-run` reports every error with the node or edge it belongs to.
@@ -104,7 +104,7 @@ The run starts at the first declared node, plus any node no edge points at.
 
 **Substitution into a command is shell-quoted.** In `run:`, every substituted value is wrapped in single quotes with embedded quotes escaped, so a card title, a path, or an agent's free-prose summary cannot break out of its operand and execute something. Write `--card ${vars.card}`, not `--card "${vars.card}"`. When a var holds a whole command fragment rather than an operand, opt that one reference out with `${raw:vars.name}`. It is deliberately conspicuous: every raw reference is a place the graph author has taken responsibility for the value.
 
-`shell` nodes with `capture: json` and `vars_from` are how a receipt from one tool feeds the next node. The shipped delivery graph captures `lease_token`, `worktree`, and `branch` from the coordinator's claim receipt this way.
+`shell` nodes with `capture: json` and `vars_from` are how a receipt from one tool feeds the next node. For example, a claim step can hand its `worktree` and `branch` to the nodes after it.
 
 ## Running
 
@@ -190,15 +190,9 @@ sauce run <note> --uninstall-launchd
 
 ## Isolation
 
-When the note declares `repo:`, an `agent` node runs in its own git worktree at `<repo>/.worktrees/sauce/<run-id>-<node-id>` on branch `sauce/<run-id>-<node-id>`, branched from `origin/main` or from the upstream node's head on a handoff. `isolate: none` runs in the repo root, and `cwd:` overrides both (the shipped delivery graph uses `cwd: ${vars.worktree}` to work inside the coordinator's own checkout).
+When the note declares `repo:`, an `agent` node runs in its own git worktree at `<repo>/.worktrees/sauce/<run-id>-<node-id>` on branch `sauce/<run-id>-<node-id>`, branched from `origin/main` or from the upstream node's head on a handoff. `isolate: none` runs in the repo root, and `cwd:` overrides both (for example `cwd: ${vars.worktree}`, a checkout an earlier node made).
 
 Workers run with the isolation scope as their working directory, stdin closed, a timeout, and `SAUCE_VAULT` exported. The Claude Code adapter runs `claude -p <prompt> --permission-mode acceptEdits --max-turns <n>`; the Codex adapter runs `codex exec --json <prompt>`. Every prompt ends with the same instruction: write `result.json` at a given path, by temp file and rename. The engine reads that file and nothing else. `sauce run <note> --sweep` removes worktrees of finished runs whose trees are clean and have no commits ahead of the base; anything else is kept and named. It fails closed: a dirty tree, a detached HEAD, or a base it cannot measure against all keep the worktree, because the alternative is deleting unmerged commits.
-
-## The shipped delivery graph
-
-`platform/engine/graphs/delivery-slice.md` is the coordinator's slice pipeline as a graph: claim, implement, adequacy gate, three review lenses each recorded through `record-review`, `verify-gates`, PR, and `advance` through CI, release, tag, tap, brew, and deploy to complete. One same-card repair per gate is an edge with `max: 1`; a second refutation parks on a `supersede` human node. Every action the coordinator's `advance` can return is a named edge, and a harness checks that against the coordinator source.
-
-The `sauce` plugin runs it on request (`/sauce:loop`, "run it through the engine"). The prose pipeline stays the default until one live epic completes cleanly through the graph and its ledger has been diffed against a coordinator run of the same shape.
 
 ## Limitations
 
@@ -209,7 +203,6 @@ The `sauce` plugin runs it on request (`/sauce:loop`, "run it through the engine
 - No join or fan-in nodes yet, and no sub-graphs. Fan-out works; waiting for all branches does not.
 - The `claude-code` and `codex` adapters are thin shell-outs; the only worker the harnesses exercise end to end is `fake`.
 - Agent workers run whatever a graph's prompt tells them to, with your local privileges. Treat a graph note from someone else the way you would treat a shell script from someone else.
-- The delivery-slice graph is opt-in and has not yet driven a live epic.
 - `sauce audit --engine` checks the install, not the graphs; a graph is validated when it runs.
 
 ## Where things live
@@ -221,6 +214,6 @@ The `sauce` plugin runs it on request (`/sauce:loop`, "run it through the engine
 | `platform/cli/cmd-run.js` | The `sauce run` verb |
 | `platform/audit/engine-walker.js` | `sauce audit --engine` |
 | `platform/engine/schemas/` | `sauce.graph.v1`, `sauce.run-ledger.v1`, `sauce.worker-result.v1` |
-| `platform/test/run-engine-*.js` | The harnesses (unit, smoke, install, delivery graph) |
+| `platform/test/run-engine-*.js` | The harnesses (unit, smoke, install, adequacy) |
 | `Docs/agent-guides/engine.md` | The agent-facing guide (invariants, layout) |
 | `Docs/comparison.md` | How Sauce compares to Gas Town, beads-superpowers, and plain loops |

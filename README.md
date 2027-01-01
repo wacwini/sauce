@@ -4,7 +4,7 @@
 
 Sauce is an operating system for an Obsidian vault that you and your agents both use.
 
-It installs a versioned set of **blueprints** (daily notes, projects, meetings, tasks, trips, wiki, reading queue, people, and more) and shared **mechanisms** into any vault through Homebrew. Every blueprint works by hand in Obsidian, with hubs, buttons, templates, and boards. Most also ship Claude Code slash commands and skills, so an agent can work on the same notes you do. On top of that sit scheduled briefings (cowork), a graph engine that runs agent work from a note (`sauce run`), and a delivery loop that drives a Kanban board through review and release.
+It installs a versioned set of **blueprints** (daily notes, projects, meetings, tasks, trips, wiki, reading queue, people, and more) and shared **mechanisms** into any vault through Homebrew. Every blueprint works by hand in Obsidian, with hubs, buttons, templates, and boards. Most also ship Claude Code slash commands and skills, so an agent can work on the same notes you do. On top of that sit scheduled briefings (cowork) and a graph engine that runs agent work from a note (`sauce run`).
 
 ## What you get
 
@@ -45,11 +45,10 @@ The same artifact answers to both:
 | --- | --- | --- |
 | Open today's note | The Daily nav button or hotkey | `/daily` |
 | Create a meeting | The "New meeting" button on the Meetings hub | The `new-meeting` skill, using the same template |
-| Move a task forward | Drag its card to another column | The delivery coordinator projects status onto the same card |
 | Approve agent work | Tick a checkbox in the note | The engine resumes the run on its next tick |
 | Check the vault for drift | Type `/audit` in the editor | `/audit` in Claude Code |
 
-Both writers are held to the same rules. The validator and the audit check notes regardless of who wrote them, and a schema registry covers the frontmatter both depend on. When a person changes something an agent is tracking, the agent side records it as a foreign write instead of overwriting it.
+Both writers are held to the same rules. The validator and the audit check notes regardless of who wrote them, and a schema registry covers the frontmatter both depend on.
 
 ## Install
 
@@ -115,28 +114,6 @@ sauce audit --engine                  # prove the install
 
 A worker's verdict is the `result.json` it publishes by rename, never a parsed transcript. State is one append-only file per run in the vault, so Obsidian Sync carries it between machines. The full reference is [`Docs/engine.md`](Docs/engine.md).
 
-### The delivery loop: a Kanban board that ships code
-
-The **sauce** plugin (`plugins/sauce`) binds a code repository to a project board in a vault. You turn requirements into epics and slices (`/sauce:propose`, `/sauce:plan`, `/sauce:intake`). A deterministic coordinator then drives each slice through an adequacy gate, a three-lens review quorum, a pull request, release, and deploy, with a receipt at every step (`/sauce:loop`, `/sauce:status`, `/sauce:review`). Install it with `/plugin marketplace add wacwini/sauce` then `/plugin install sauce@sauce`. See [`Docs/agent-guides/sauce-plugin.md`](Docs/agent-guides/sauce-plugin.md).
-
-The board is an ordinary project-blueprint board, so you read it the way you read any other note, including on a phone.
-
-<p align="center">
-  <img src="Docs/images/epic-atlas-slices-rollup.png" width="320" alt="An epic note titled Delivery Coordinator Rail Repairs. A dependency graph lists three slice cards, OPS-1, OPS-2b and OPS-3c, each marked done. Below them a rollup labelled done shows a full progress bar and a chip reading 3 deployed.">
-</p>
-
-One epic and its slices, with a rollup underneath. All three slices are done, and the rollup counts three deployed. Slices they superseded are not drawn and not counted.
-
-<p align="center">
-  <img src="Docs/images/dependency-graph-cross-epic.png" width="720" alt="A partial view of a dependency graph in Obsidian. Two slice cards are legible, PERF-9a in progress and PERF-10a done. To their right is a dashed node whose label is cut off by the edge of the screenshot. Further cards and an incoming arrow are partly hidden behind the mobile toolbar and the frame edge. Filter chips above read Stuck and Dim done.">
-</p>
-
-A wider graph, cropped. The dashed node is a stub standing in for a dependency that lives in another epic. `Stuck` and `Dim done` fade parts of the graph rather than removing them, so the shape stays put while your attention moves.
-
-Card status is a projection of the coordinator's ledger rather than something typed by hand. It can still be written by something else, and the loop expects that. Dragging a card in the Kanban board on your phone changes the note, and the coordinator records a foreign write against the hash it last wrote instead of quietly trusting it. A board-health check surfaces those, and the `adopt` verb is how out-of-band work gets back on the rail.
-
-The slice pipeline is also shipped as an engine graph, `platform/engine/graphs/delivery-slice.md`. Running the loop through the engine is opt-in in this release.
-
 ## How it is built
 
 **Mechanisms** are cross-cutting code. **Blueprints** are note-type bundles built on them. A vault keeps a subscription with a pinned version for each, and the installer materializes exactly that. If you have ever copy-pasted Templater scripts between vaults or lost a Dataview view in a sync conflict, this is the part that fixes it: author once, subscribe per vault, update on demand, audit drift always.
@@ -146,7 +123,6 @@ The slice pipeline is also shipped as an engine graph, `platform/engine/graphs/d
 | `platform/mechanisms/`, `platform/blueprints/` | Canonical platform source |
 | `platform/cli/` | The `sauce` CLI (`bootstrap`, `update`, `reinstall`, `status`, `audit`, `doctor`, `run`, ...) |
 | `platform/engine/` | The engine runtime (shipped in the brew `libexec`) |
-| `plugins/sauce/` | The delivery-loop plugin |
 | `ranch/` | Runtime plumbing materialized into consumer vaults (config, scripts, templates, views) |
 | `spice/` | Module-directory namespace for blueprint content (consumer-side) |
 | `Docs/` | All documentation; start at `Docs/Index.md` |
@@ -157,7 +133,6 @@ The slice pipeline is also shipped as an engine graph, `platform/engine/graphs/d
 - [`Docs/use.md`](Docs/use.md): daily operations, install, upgrade, and overrides.
 - [`Docs/how.md`](Docs/how.md) and [`Docs/why.md`](Docs/why.md): how the platform works and why it exists.
 - [`Docs/engine.md`](Docs/engine.md): the engine reference, including graph syntax, scheduling, isolation, limitations, and a real ledger.
-- [`Docs/agent-guides/sauce-plugin.md`](Docs/agent-guides/sauce-plugin.md): the delivery-loop plugin runbook.
 - [`Docs/comparison.md`](Docs/comparison.md): how the engine compares to Gas Town-style orchestration, beads-superpowers, and plain Claude Code loops.
 - [`Docs/Index.md`](Docs/Index.md): the full doc index.
 
@@ -168,7 +143,6 @@ Pre-1.0 and solo-developed. APIs, graph syntax, and blueprint shapes may change 
 - **Vault platform.** In daily use across the author's own vaults. Four blueprints (`boards`, `people`, `to-do`, `trips`) do not ship an agent command yet.
 - **Cowork.** Needs an external scheduler and MCP access to the vault. It is not self-contained.
 - **Engine.** The `fake` worker is exercised end to end by the harnesses. The Claude Code and Codex adapters are thin shell-outs. Worktrees are the only isolation; there is no sandbox.
-- **Delivery loop.** The coordinator-driven path is the default and is what ships this repository. The delivery-slice graph is opt-in and has not yet driven a live epic.
 
 Cycle history lives in [`Docs/cycle-history.md`](Docs/cycle-history.md), per-cycle design/plan/result docs in [`Docs/plans/`](Docs/plans/), and the changelog in [`CHANGELOG.md`](CHANGELOG.md).
 

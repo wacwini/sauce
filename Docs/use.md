@@ -125,7 +125,7 @@ An installed vault has two doors. Every blueprint works by hand in Obsidian: hub
 
 The installer writes a router table into the vault's `CLAUDE.md`, so an agent knows where each kind of note lives and which command owns it. The [README](../README.md#two-doors-into-the-same-vault) shows the two doors side by side.
 
-Cowork, the engine, and the delivery loop are optional layers on top. Cowork needs an external scheduler and MCP access to the vault (see "Connecting Claude Cowork" below). The engine is covered under "Running agent work through the engine" below, and the delivery loop in [agent-guides/sauce-plugin.md](agent-guides/sauce-plugin.md).
+Cowork and the engine are optional layers on top. Cowork needs an external scheduler and MCP access to the vault (see "Connecting Claude Cowork" below). The engine is covered under "Running agent work through the engine" below.
 
 ---
 
@@ -275,7 +275,7 @@ Set `status: halted` in the graph note's frontmatter. The next tick records the 
 
 `sauce audit --engine` is a read-only walk: `engine_dir_missing` / `engine_surface_missing` (HIGH), `engine_surface_stale` / `engine_version_drift` / `engine_ledger_unparsable` (MEDIUM), `engine_worktree_orphan` (LOW). It never modifies a ledger or a worktree.
 
-The engine never writes boards or cards. Delivery work still goes through the coordinator — `/sauce:loop` can opt into the shipped `platform/engine/graphs/delivery-slice.md` graph, where every coordinator call is a `shell` node.
+The engine never writes boards or cards.
 
 ## Connecting Claude Cowork (scheduled jobs)
 

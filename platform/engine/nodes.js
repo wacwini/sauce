@@ -10,7 +10,7 @@ const vars = require('./vars.js');
 const workers = require('./workers/index.js');
 const isolation = require('./isolation.js');
 
-const GATE_JS = path.resolve(__dirname, '..', '..', 'scripts', 'autoloop', 'gate.js');
+const GATE_JS = path.join(__dirname, 'adequacy.js');
 const DEFAULT_TIMEOUT_S = 3600;
 
 function expandHome(p) {

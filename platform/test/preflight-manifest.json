@@ -193,14 +193,6 @@
       "lane": "parallel"
     },
     {
-      "id": "audit-delivery",
-      "cmd": [
-        "node",
-        "platform/test/run-audit-delivery.js"
-      ],
-      "lane": "parallel"
-    },
-    {
       "id": "nav-launcher",
       "cmd": [
         "node",
@@ -246,14 +238,6 @@
       "cmd": [
         "node",
         "platform/test/run-claude-surface.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "card-intake",
-      "cmd": [
-        "node",
-        "platform/test/run-card-intake.js"
       ],
       "lane": "parallel"
     },
@@ -923,15 +907,18 @@
       "lane": "parallel"
     },
     {
-      "id": "scoped-reviews",
-      "cmd": ["node", "platform/test/run-scoped-reviews.js"],
+      "id": "deploy",
+      "cmd": [
+        "node",
+        "platform/test/run-deploy.js"
+      ],
       "lane": "parallel"
     },
     {
-      "id": "autoloop-select",
+      "id": "engine-adequacy",
       "cmd": [
         "node",
-        "platform/test/run-autoloop-select.js"
+        "platform/test/run-engine-adequacy.js"
       ],
       "lane": "parallel"
     },
@@ -944,42 +931,10 @@
       "lane": "parallel"
     },
     {
-      "id": "autoloop-leases",
-      "cmd": [
-        "node",
-        "platform/test/run-autoloop-leases.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "autoloop-batch",
-      "cmd": [
-        "node",
-        "platform/test/run-autoloop-batch.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "worktree-sweep",
-      "cmd": [
-        "node",
-        "platform/test/run-worktree-sweep.js"
-      ],
-      "lane": "parallel"
-    },
-    {
       "id": "coverage-rubric",
       "cmd": [
         "node",
         "platform/test/run-coverage-rubric.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "workstreams-analysis",
-      "cmd": [
-        "node",
-        "platform/test/run-workstreams-analysis.js"
       ],
       "lane": "parallel"
     },
@@ -1472,22 +1427,6 @@
       "lane": "parallel"
     },
     {
-      "id": "delivery-review",
-      "cmd": [
-        "node",
-        "platform/test/run-delivery-review.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "delivery-status",
-      "cmd": [
-        "node",
-        "platform/test/run-delivery-status.js"
-      ],
-      "lane": "parallel"
-    },
-    {
       "id": "graph-layout",
       "cmd": [
         "node",
@@ -1544,38 +1483,6 @@
       "lane": "parallel"
     },
     {
-      "id": "loop-config",
-      "cmd": [
-        "node",
-        "platform/test/run-loop-config.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "sauce-plugin-surface",
-      "cmd": [
-        "node",
-        "platform/test/run-sauce-plugin-surface.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "sauce-codex-routers",
-      "cmd": [
-        "node",
-        "platform/test/run-sauce-codex-routers.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "loop-binding",
-      "cmd": [
-        "node",
-        "platform/test/run-loop-binding.js"
-      ],
-      "lane": "parallel"
-    },
-    {
       "id": "preflight-runner",
       "cmd": [
         "node",
@@ -1604,14 +1511,6 @@
       "cmd": [
         "node",
         "platform/test/run-engine-install.js"
-      ],
-      "lane": "parallel"
-    },
-    {
-      "id": "engine-delivery-graph",
-      "cmd": [
-        "node",
-        "platform/test/run-engine-delivery-graph.js"
       ],
       "lane": "parallel"
     },

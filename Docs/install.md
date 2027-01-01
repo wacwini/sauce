@@ -1582,3 +1582,13 @@ The `smart-connections-bridge` mechanism no longer ships, and with it the `@xeno
 ## products and teams retired
 
 The `products` and `teams` blueprints no longer ship. The install drops them from `blueprints[]` and deletes `ranch/scripts/{products,teams}/` and `ranch/rules/{products,teams}.json`, after a snapshot. Notes under `spice/products/` and `spice/teams/` stay as plain Markdown. The `products:` and `teams:` keys on project notes still work.
+
+## Delivery loop retired
+
+The delivery loop no longer ships: the coordinator and its helpers in `scripts/autoloop/`, the `sauce` Claude/Codex plugin (`plugins/sauce/`), the `.agents/` skills, and the delivery-slice engine graph. `sauce update` needs no extra step, and no vault file is changed or deleted.
+
+- Epic, Loop Station and Board Health notes still render. Nothing updates them any more.
+- `sauce-plugin` (the Obsidian plugin that loads widgets) and `delivery` (which those notes render through) are separate mechanisms and stay.
+- If you scheduled `board-health`, unload that LaunchAgent: the script it runs is gone.
+- If you installed the plugin, run `/plugin uninstall sauce@sauce` and `/plugin marketplace remove sauce`.
+- Engine graphs that use `gate: adequacy` work as before.

@@ -26,7 +26,7 @@ const path = require('path');
 // PASS. assert is therefore a counting wrapper, and an exit guard fails the
 // run unless finishHarness() ran with at least ASSERTION_FLOOR assertions
 // counted and printed the pass line. Raise ASSERTION_FLOOR when assertions
-// are added. Pattern: platform/test/run-autoloop-leases.js.
+// are added.
 // MUTATION GUARD convention, for the PH-2 and PH2B guards: a guard turns its
 // named assertion RED when earlier assertions are neutralised, and in a
 // fail-fast run it may first fail at an earlier assertion.
@@ -48,7 +48,7 @@ const assert = Object.assign(counted(nodeAssert), nodeAssert, Object.fromEntries
   'ok', 'equal', 'notEqual', 'strictEqual', 'notStrictEqual', 'deepEqual', 'notDeepEqual', 'deepStrictEqual',
   'notDeepStrictEqual', 'throws', 'doesNotThrow', 'rejects', 'doesNotReject', 'match', 'doesNotMatch', 'fail',
 ].map((name) => [name, counted(nodeAssert[name])])));
-const ASSERTION_FLOOR = 4098;
+const ASSERTION_FLOOR = 4097;
 let harnessPassed = false;
 function finishHarness() {
   if (assertionCount < ASSERTION_FLOOR) {
@@ -9160,14 +9160,6 @@ async function main() {
     'release preflight registers the harness once');
   assert.strictEqual(preflightCmds.filter((cmd) => cmd.includes('run-graph-view-contract.js')).length, 1,
     'release preflight registers the independent contract sentinel once');
-
-  // Atlas mounts: fresh intake emits GraphView before EpicDashboard. Existing
-  // atlas migration remains a separately contracted installer slice.
-  const intakeSource = fs.readFileSync(path.join(ROOT, '.agents/skills/card-intake/scripts/card-intake.js'), 'utf8');
-  const dashboardMountAt = intakeSource.indexOf('{ class: "EpicDashboard" }');
-  const graphMountAt = intakeSource.indexOf('{ class: "GraphView" }');
-  assert(graphMountAt >= 0 && dashboardMountAt > graphMountAt,
-    'card-intake atlas scaffold mounts GraphView before EpicDashboard');
 
   const chromeOnlyAtlas = [
     '---', 'type: epic', 'schema_version: 1.1.0', '---', '',
