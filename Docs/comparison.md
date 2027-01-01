@@ -34,6 +34,6 @@ Where a plain loop is the better fit: one repo, one prompt, no branching. If a g
 
 ## Where Sauce stands
 
-Sauce is MIT, pre-1.0, and solo-developed. It runs on one machine. Isolation is worktrees only, with no container or VM sandbox. Workers block the tick. There are no join or fan-in nodes yet. The delivery-slice graph that expresses the delivery-loop pipeline is opt-in and has not yet finished a live epic. The strongest reason to pick it is that your work already lives in an Obsidian vault and you want the record of agent work to live there too.
+Sauce is MIT, pre-1.0, and solo-developed. It runs on one machine. Isolation is worktrees only, with no container or VM sandbox. Workers block the tick. There are no join or fan-in nodes yet. The strongest reason to pick it is that your work already lives in an Obsidian vault and you want the record of agent work to live there too.
 
 Sources: the Gas Town GitHub README and the beads-superpowers GitHub README were fetched on 2026-09-22; the Medium post "Welcome to Gas Town" returned 403 and the beads-superpowers GitHub Pages site returned 404, so claims about those two are kept generic.

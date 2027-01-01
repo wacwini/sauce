@@ -4,7 +4,6 @@
 const assert = require('assert');
 const childProcess = require('child_process');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { captureViewport, chromeExecutable } = require('./chrome-cdp');
@@ -14,8 +13,7 @@ process.env.TZ = 'UTC';
 const ROOT = path.resolve(__dirname, '..', '..');
 const HELPER = path.join(ROOT, 'platform/blueprints/project/helpers/board-health.js');
 const VISUAL = path.join(ROOT, 'platform/test/visual/board-health.html');
-const COORDINATOR = path.join(ROOT, 'scripts/autoloop/codex-coordinator.js');
-const ASSERTION_FLOOR = 805;
+const ASSERTION_FLOOR = 812;
 const VISUAL_CHECK_FLOOR = 158;
 const IN_PROCESS_HEADLINES = 76;
 const VALIDATION_TABLE_FIELDS = 44;
@@ -366,75 +364,13 @@ function isRecovery(rendered) {
     && byClass(rendered.container, 'board-health-headline').length === 0;
 }
 
-const LANES = ['In Planning', 'In Progress', 'Blocked', 'Completed'];
-const COORDINATOR_STAMP = '2026-07-29T16:30:37.343Z';
-function boardLines(lanes) {
-  const all = { ...Object.fromEntries(LANES.map((name) => [name, []])), ...lanes };
-  return Object.entries(all).flatMap(([name, cards]) => [
-    `## ${name}`, ...cards.map((card) => `- [${name === 'Completed' ? 'x' : ' '}] [[${card}]]`), '',
-  ]);
-}
-
-function scaffoldVault(root, parentLanes, epics) {
-  const projectRoot = path.join(root, 'spice', 'projects', 'test');
-  const cardsRoot = path.join(projectRoot, 'tasks');
-  const boardPath = path.join(projectRoot, 'project-board.md');
-  const prefix = 'spice/projects/test';
-  fs.mkdirSync(cardsRoot, { recursive: true });
-  fs.writeFileSync(boardPath, [
-    '---', 'kanban-plugin: board', '---', '',
-    ...boardLines(parentLanes),
-    '%% kanban:settings', '{}', '%%', '',
-  ].join('\n'));
-  for (const [epic, spec] of Object.entries(epics)) {
-    const boardDir = path.join(cardsRoot, epic, 'board');
-    fs.mkdirSync(boardDir, { recursive: true });
-    fs.mkdirSync(path.join(cardsRoot, epic, 'context', 'runs'), { recursive: true });
-    fs.writeFileSync(path.join(cardsRoot, epic, `${epic}.md`), [
-      '---', 'type: epic', 'schema_version: 1.1.0',
-      `source_board: ${prefix}/project-board.md`, `kanban_board: ${prefix}/project-board.md`,
-      `epic_board: ${prefix}/tasks/${epic}/board/${epic}-board.md`,
-      'status: planning', 'posture: claimable', '---', '', `${epic} atlas`, '',
-    ].join('\n'));
-    fs.writeFileSync(path.join(boardDir, `${epic}-board.md`), [
-      '---', 'kanban-plugin: board', 'board_role: epic', `epic: "[[${epic}]]"`, '---', '',
-      ...boardLines(spec.lanes),
-    ].join('\n'));
-    for (const [name, [status, stamp]] of Object.entries(spec.slices)) {
-      fs.writeFileSync(path.join(boardDir, `${name}.md`), [
-        '---', 'type: slice', 'schema_version: 1.1.0', `epic: "[[${epic}]]"`,
-        `parent_card: "[[${epic}]]"`, `task_parent: ${prefix}/tasks/${epic}/${epic}.md`,
-        `source_board: ${prefix}/tasks/${epic}/board/${epic}-board.md`,
-        `kanban_board: ${prefix}/tasks/${epic}/board/${epic}-board.md`,
-        `status: ${status}`, ...(stamp ? [`status_changed_at: ${stamp}`] : []),
-        'depends_on: []', '---', '', `${name} body`, '',
-      ].join('\n'));
-    }
-  }
-  return { projectRoot, cardsRoot, boardPath };
-}
-
-async function productionNote(parentLanes, epics, records, { stateFile = false, prepare = null } = {}) {
-  const coordinator = require(COORDINATOR);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-health-vault-'));
-  try {
-    const fixture = scaffoldVault(root, parentLanes, epics);
-    if (prepare) prepare(fixture);
-    if (stateFile) fs.writeFileSync(path.join(root, 'state.json'), '{}\n');
-    const state = coordinator.emptyState();
-    for (const record of records) state.cards[record.card] = record;
-    const receipt = await coordinator.commandBoardHealth(
-      { root, statePath: path.join(root, 'state.json') },
-      { json: true, 'write-note': true },
-      {
-        boardPath: fixture.boardPath, cardsRoot: fixture.cardsRoot,
-        withLock: async (_ctx, _name, fn) => fn(), readState: () => state,
-      },
-    );
-    return { receipt, raw: fs.readFileSync(path.join(fixture.projectRoot, 'Board Health.md'), 'utf8') };
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
+// Receipts and notes the retired delivery coordinator wrote for these scenarios,
+// recorded before its code was removed. Notes in this format are still in the
+// vaults, so the widget has to keep rendering them.
+const RECORDED_NOTES = require('./fixtures/board-health/coordinator-notes.json');
+function recordedNote(name) {
+  check(RECORDED_NOTES[name], `recorded coordinator note exists: ${name}`);
+  return RECORDED_NOTES[name];
 }
 
 function frontmatterJson(raw) {
@@ -451,19 +387,7 @@ function frontmatterJson(raw) {
 }
 
 async function classAndProduction() {
-  const { receipt, raw } = await productionNote({ 'In Planning': ['Stale Epic'], 'In Progress': ['Mixed Epic'] }, {
-    'Stale Epic': { lanes: { 'In Progress': ['ST-1'] }, slices: { 'ST-1': ['in_progress'] } },
-    'Mixed Epic': {
-      lanes: { 'In Progress': ['MX-2'], Completed: ['MX-1', 'MX-3'] },
-      slices: { 'MX-1': ['completed'], 'MX-2': ['in_progress'], 'MX-3': ['completed', COORDINATOR_STAMP] },
-    },
-  }, [
-    { card: 'ST-1', phase: 'implementing', projection_error: 'fixture projection refusal' },
-    {
-      card: 'MX-2', phase: 'implementing',
-      foreign_write: { detected_at: '2026-08-01T10:00:00.000Z', expected_sha: 'a'.repeat(64), actual_sha: 'b'.repeat(64) },
-    },
-  ]);
+  const { receipt, raw } = recordedNote('production');
   check(receipt.ok === true && receipt.note && receipt.note.scaffolded === true && !receipt.note_error,
     'BHV-CLASS-RESOLVES: the real coordinator scaffolds the Board Health note');
   const named = /customjs-guard", \{ class: "([A-Za-z0-9_]+)" \}/.exec(raw.slice(raw.indexOf('\n---', 4)));
@@ -508,28 +432,6 @@ async function classAndProduction() {
     'RR3C-SECTIONS-ASSERTED: binding_drift without reports and report_codes renders the same exact sections');
 }
 
-function laneOverflowBoard() {
-  const epics = Array.from({ length: 24 }, (_, index) => `Epic ${String(index + 1).padStart(2, '0')}`);
-  const specs = {};
-  const records = [];
-  epics.forEach((epic, index) => {
-    const live = `${epic} live`;
-    records.push({ card: live, phase: 'implementing' });
-    if (index >= 21) {
-      specs[epic] = { lanes: { 'In Progress': [live] }, slices: { [live]: ['in_progress'] } };
-      return;
-    }
-    const done = [`${epic} cross-clone`];
-    const slices = { [live]: ['in_progress'], [done[0]]: ['completed', COORDINATOR_STAMP] };
-    if (index === 20) {
-      done.push(`${epic} foreign`);
-      slices[done[1]] = ['completed'];
-    }
-    specs[epic] = { lanes: { 'In Progress': [live], Completed: done }, slices };
-  });
-  return productionNote({ 'In Progress': epics.slice(0, 21), Completed: epics.slice(21) }, specs, records);
-}
-
 function uncappedActions(findings) {
   const drift = findings.binding_drift;
   return findings.lane_divergence.filter((row) => row.agrees === false).length
@@ -539,7 +441,7 @@ function uncappedActions(findings) {
 }
 
 async function honestCount() {
-  const { receipt, raw } = await laneOverflowBoard();
+  const { receipt, raw } = recordedNote('lane-overflow');
   const { findings } = receipt;
   eq([receipt.ok, receipt.no_op, findings.lane_divergence.map((row) => row.agrees),
     findings.untracked_members_by_provenance],
@@ -850,14 +752,8 @@ async function ledgerSkipped() {
       `RR3C-SECTIONS-ASSERTED: an ${ledger} ledger with no_op false and a foreign-written member renders the foreign-written and no-action sections and the footer`);
   }
 
-  const board = [{ 'In Progress': ['Ledgerless Epic'] }, {
-    'Ledgerless Epic': {
-      lanes: { Completed: ['LL-1', 'LL-2'] },
-      slices: { 'LL-1': ['completed', COORDINATOR_STAMP], 'LL-2': ['completed'] },
-    },
-  }, []];
-  for (const [ledger, options] of [['absent', {}], ['empty', { stateFile: true }]]) {
-    const { receipt, raw } = await productionNote(...board, options);
+  for (const ledger of ['absent', 'empty']) {
+    const { receipt, raw } = recordedNote(`ledgerless-${ledger}`);
     const { parsed } = frontmatterJson(raw);
     eq([parsed.ledger, parsed.no_op, parsed.checked.records, parsed.untracked_members_by_provenance],
       [ledger, false, 0, { coordinator: 1, foreign: 1 }],
@@ -945,19 +841,8 @@ async function ledgerSkippedOverflow() {
     ...Array.from({ length: 9 }, (_, index) => cross(index + 10)), foreign(2),
     cross(19), foreign(3), foreign(4), cross(20), foreign(5), foreign(6), cross(21),
   ];
-  const board = [{ 'In Planning': lost, 'In Progress': ['Member Epic'] }, {
-    'Member Epic': {
-      lanes: { Completed: order },
-      slices: Object.fromEntries(order.map((name) => [name, name.startsWith('XC-') ? ['completed', COORDINATOR_STAMP] : ['completed']])),
-    },
-  }, []];
-  const unreadableAtlas = ({ cardsRoot }) => {
-    fs.mkdirSync(path.join(cardsRoot, 'Broken Epic', 'Broken Epic.md'), { recursive: true });
-    fs.mkdirSync(path.join(cardsRoot, 'Broken Epic', 'board'), { recursive: true });
-    fs.writeFileSync(path.join(cardsRoot, 'Broken Epic', 'board', 'Broken Epic-board.md'), 'unread\n');
-  };
-  for (const [ledger, options] of [['absent', {}], ['empty', { stateFile: true }]]) {
-    const { receipt, raw } = await productionNote(...board, { ...options, prepare: unreadableAtlas });
+  for (const ledger of ['absent', 'empty']) {
+    const { receipt, raw } = recordedNote(`ledgerless-overflow-${ledger}`);
     const { parsed } = frontmatterJson(raw);
     eq([receipt.ok, parsed.ledger, parsed.no_op, parsed.checked,
       parsed.untracked_members.length, parsed.untracked_members_overflow_count, parsed.untracked_members_by_provenance,
@@ -996,12 +881,7 @@ async function crossCloneOnlyInOverflow() {
   const foreign = Array.from({ length: 20 }, (_, index) => `FM-${String(index + 1).padStart(2, '0')}`);
   const cross = ['XC-01', 'XC-02', 'XC-03'];
   const order = [...foreign, ...cross];
-  const { receipt, raw } = await productionNote({ 'In Progress': ['Member Epic'] }, {
-    'Member Epic': {
-      lanes: { Completed: order },
-      slices: Object.fromEntries(order.map((name) => [name, name.startsWith('XC-') ? ['completed', COORDINATOR_STAMP] : ['completed']])),
-    },
-  }, []);
+  const { receipt, raw } = recordedNote('cross-clone-overflow');
   const { parsed } = frontmatterJson(raw);
   eq([receipt.ok, parsed.ledger, parsed.no_op, parsed.checked, parsed.untracked_members.map((item) => item.card),
     parsed.untracked_members.filter((item) => item.provenance === 'foreign').length, parsed.untracked_members_overflow_count,

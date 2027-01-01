@@ -1,6 +1,6 @@
 // platform/engine/launchd.js — unattended cadence for one graph note on
 // macOS: render sauce-engine.plist.sample, write it under
-// ~/Library/LaunchAgents, load it. Mirrors scripts/autoloop/board-health-launchd.js.
+// ~/Library/LaunchAgents, load it.
 'use strict';
 
 const fs = require('fs');

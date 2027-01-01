@@ -12,7 +12,6 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const HELPER = path.join(ROOT, 'platform/blueprints/project/helpers/epic-dashboard.js');
 const VISUAL = path.join(ROOT, 'platform/test/visual/epic-dashboard.html');
 const delivery = require(path.join(ROOT, 'platform/mechanisms/delivery'));
-const coordinator = require(path.join(ROOT, 'scripts/autoloop/codex-coordinator.js'));
 const { VAULTS } = require(path.join(ROOT, 'scripts/autoloop/deploy.js'));
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const installer = require(path.join(ROOT, 'platform/install.js'));
@@ -1552,10 +1551,9 @@ async function main() {
   for (const boardFixture of seededBoards) {
     for (const card of boardFixture.cards) {
       const lane = boardFixture.lane || boardFixture.laneByCard[card];
-      assert.doesNotThrow(
-        () => coordinator.moveBoardCard(boardFixture.md, card, lane, lane === 'Completed'),
-        `coordinator-checklist-board-cards: ${card} remains coordinator-addressable`,
-      );
+      const section = boardFixture.md.split(/^## /m).find((part) => part.startsWith(`${lane}\n`)) || '';
+      assert(section.split('\n').some((line) => /^- \[[ x]\] /.test(line) && line.includes(`[[${card}`)),
+        `checklist-board-cards: ${card} is a checklist card in ${lane}`);
     }
   }
   const seedFiles = fs.readdirSync(path.join(ROOT, seedRoot, 'tasks', 'Alpha Epic', 'context'));
@@ -1568,7 +1566,7 @@ async function main() {
     'seed-canonical-status: portable run and lesson context are present',
   );
   assert(read(`${seedRoot}/tasks/Degenerate Flat Card.md`).includes('type: task-hub'),
-    'coordinator-checklist-board-cards: degenerate flat card remains legacy work');
+    'checklist-board-cards: degenerate flat card remains legacy work');
 
   const subscription = JSON.parse(read('ranch/platform-subscription.json'));
   // Version comes from the mechanism manifest (the bumper sweeps manifest + pin together),

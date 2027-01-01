@@ -37,7 +37,9 @@ const pkg = JSON.parse(fs.readFileSync(PACKAGE, 'utf8'));
 // BL-6 recorder and the exactPredicates strings below are byte-unchanged in it.
 // Re-pinned for PH-2c: platform/test/run-graph-view.js changed; the
 // BL-6 recorder and the exactPredicates strings below are byte-unchanged in it.
-const EXPECTED_BEHAVIOR_SHA256 = '55451b384cc9c5eca7f4378ca95369bac62dfcc88b64b1f92ae77fdbdbfad713';
+// Re-pinned for the delivery-loop removal: platform/test/run-graph-view.js lost
+// its check of the deleted card-intake scaffold; the focus block is unchanged.
+const EXPECTED_BEHAVIOR_SHA256 = '7c1fc60c0756ee3354c3ad9dca82212b2d0a5e567e2c6e651ba38de2084c3a3e';
 
 const exactPredicates = [
   ["epic no-op", "bl6Check('epic-noop', () => byClass(root, 'graph-view-cluster-header').length === 0, 'BL6-EPIC-SCOPE-NOOP: epic scope renders no cluster header or focus affordance');"],

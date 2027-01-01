@@ -14,7 +14,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const GATE = path.resolve(__dirname, '..', '..', 'scripts', 'autoloop', 'gate.js');
+const GATE = path.resolve(__dirname, '..', '..', 'platform', 'engine', 'adequacy.js');
 const GATE_CONFIG = JSON.stringify({ test_globs: ['tests/**'], exclude_globs: ['docs/**', '*.md'], test_command: 'node {test}' });
 
 let pass = 0, fail = 0;
