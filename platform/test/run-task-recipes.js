@@ -549,6 +549,71 @@ function makeApp(seed, opts) {
   };
 }
 
+// ---------- Wording: every recipe's steps, word for word ----------
+// The saved text is the contract: a changed, moved or deleted word fails here.
+// After a wording change you mean to make, run
+//   node platform/test/run-task-recipes.js --update-wording
+// and read the fixture's diff.
+{
+  const FILE = path.join(ROOT, 'platform/test/fixtures/task-recipes-wording.txt');
+  const note = (kind, label, extra) => Object.assign({ path: `${P}/notes/${label} (Platform).md`, kind, title: label, blank: false, created_at: '2026-12-05T10:00:00-07:00' }, extra);
+  // A subtask with an empty task note, no notes, no project context and a
+  // validation task already made.
+  const bare = () => Object.assign(subData(), {
+    task: Object.assign(subData().task, { blank: true }), notes: [], projectNotes: [], subtasks: [], taken: ['platform', '1 - inventory', 'validate platform'],
+  });
+  // A project task whose context, status, questions, findings and prompt are filled.
+  const filled = () => Object.assign(projData(), {
+    notes: [note('context', 'Context'), note('status', 'Status'), note('questions', 'Questions'), note('findings', 'Findings'), note('findings', 'Review'), note('prompt', 'Prompt', { prompt: 'Migrate the platform.' })],
+  });
+  // A project task whose notes are all still blank, so a recipe fills them.
+  const blank = () => Object.assign(projData(), {
+    notes: [note('findings', 'Findings'), note('findings', 'Review'), note('findings', 'Dead end'), note('plan', 'Plan'), note('prompt', 'Prompt'), note('questions', 'Questions'), note('comms', 'Comms'), note('note', 'Runbook'), note('note', 'Brief')]
+      .map((n) => Object.assign(n, { blank: true })),
+  });
+  const meeting = { now: '2026-12-14 09:30', iso: '2026-12-14T09:30:00-07:00', today: '2026-12-14', weekStart: '2026-12-08', root: ROOT_DIR, vaultName: 'Work', tasks: [], meeting: { path: 'spice/meetings/Standup.md', title: 'Standup' } };
+  const CASES = [
+    ['a subtask', subData, KEYS],
+    ['a project task with no notes', projData, KEYS],
+    ['a subtask with an empty note, no notes and no project context', bare, ['plan', 'parallel', 'tomorrow']],
+    ['a project task with its notes filled', filled, ['run', 'review']],
+    ['a project task with blank notes', blank, ['stop']],
+  ];
+  const stepsOf = (text) => text.split(/\n\n(?:Task|Vault) facts \(read from the vault on /)[0];
+  const wording = (T) => {
+    const out = [];
+    for (const [name, data, keys] of CASES) for (const k of keys) out.push(`===== ${k}: ${name}\n${stepsOf(T.render(k, T.facts(data())))}\n`);
+    for (const k of ['day', 'week', 'meeting']) out.push(`===== ${k}: the whole vault\n${stepsOf(T.renderScope(k, T.scopeFacts(meeting)))}\n`);
+    return out.join('\n');
+  };
+  const now = wording(TR);
+  if (process.argv.includes('--update-wording')) { fs.writeFileSync(FILE, now); console.log('  wrote ' + path.relative(ROOT, FILE)); }
+  const saved = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
+  const a = saved.split('\n');
+  const b = now.split('\n');
+  const at = b.findIndex((l, i) => l !== a[i]);
+  const where = at < 0 ? a.length + ' saved lines, ' + b.length + ' now' : (b.slice(0, at + 1).filter((l) => l.indexOf('===== ') === 0).pop() || '') + '\n      saved: ' + a[at] + '\n      now:   ' + b[at];
+  ok('TR-WORDING every recipe reads word for word as saved in fixtures/task-recipes-wording.txt (--update-wording after a change you mean)', now === saved, where);
+
+  // The saved text only protects the phrases it holds, so each phrase in the
+  // step code is changed in turn, and the wording must notice every one.
+  const UNREACHABLE = ['For each new task: ', 'note']; // fallbacks no recipe reaches: a log step that is empty, a note with no kind
+  const missed = [];
+  let phrases = 0;
+  for (const fn of ['static _steps(', 'static _scopeSteps(', 'static logStep(', 'static _ask(', 'static _how(', 'static _readFirst(', 'static get FENCE(', 'static get STATE_NOW(', 'static get SAME_SESSION(']) {
+    const from = SRC.indexOf('    ' + fn);
+    const to = SRC.indexOf('\n    }\n', from);
+    for (const m of SRC.slice(from, to).matchAll(/'((?:[^'\\]|\\.)*[A-Za-z](?:[^'\\]|\\.)*)'/g)) {
+      phrases++;
+      const i = from + m.index + 1;
+      let text = '';
+      try { text = wording(loadTR(SRC.slice(0, i) + 'ZZ' + SRC.slice(i))); } catch (_e) { text = ''; }
+      if (text === now && UNREACHABLE.indexOf(m[1]) < 0) missed.push(fn.slice(7) + ' ' + m[1].slice(0, 70));
+    }
+  }
+  ok(`TR-WORDING-COVERS changing any phrase in the step code changes the saved wording (${phrases} phrases)`, phrases > 150 && missed.length === 0, missed.length + ' missed:\n      ' + missed.join('\n      '));
+}
+
 (async () => {
   const D = 'spice/tasks/_done/2026/12/Platform';
   const header = TD.compose('prompt', 'Prompt', 'x', '2026-12-01');
