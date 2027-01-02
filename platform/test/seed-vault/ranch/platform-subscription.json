@@ -55,7 +55,7 @@
     },
     {
       "name": "task-entity",
-      "version": "0.49.0"
+      "version": "0.49.1"
     },
     {
       "name": "modal",
@@ -133,7 +133,7 @@
     },
     {
       "name": "daily",
-      "version": "0.36.0"
+      "version": "0.36.1"
     },
     {
       "name": "meetings",
@@ -149,7 +149,7 @@
     },
     {
       "name": "to-do",
-      "version": "0.45.1"
+      "version": "0.45.2"
     },
     {
       "name": "journal",
