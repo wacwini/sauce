@@ -1232,6 +1232,48 @@ async function caseHC_EPI_6_EndToEndChain() {
     });
 }
 
+async function caseHC_EPI_8_DelistedPlugin() {
+    for (const c of [
+        { label: "HC-EPI-8a optional plugin missing from index -> warning, never an error", dep: { id: "delisted-plugin", required: false }, installed: false, event: "warning" },
+        { label: "HC-EPI-8b installed plugin missing from index -> info; not reinstalled, not re-enabled", dep: { id: "delisted-plugin", required: true }, installed: true, event: "info" },
+        { label: "HC-EPI-8c required plugin missing from index and vault -> error", dep: { id: "delisted-plugin", required: true }, installed: false, event: "error" },
+    ]) {
+        const indexMod = require("../bootstrap-lib/community-plugins-index.js");
+        if (typeof indexMod._clearCache === "function") indexMod._clearCache();
+        await withTempVault({}, async (vaultPath) => {
+            const sibling = fs.mkdtempSync(path.join(os.tmpdir(), "sauce-epi8-fixture-"));
+            try {
+                fs.mkdirSync(path.join(sibling, "platform/mechanisms/test-epi"), { recursive: true });
+                fs.writeFileSync(path.join(sibling, "platform/manifest.json"), JSON.stringify({
+                    workshop_version: "0.97.2", foundational_plugins: [],
+                    mechanisms: [{ name: "test-epi", version: "0.1.0", path: "mechanisms/test-epi" }], blueprints: []
+                }));
+                fs.writeFileSync(path.join(sibling, "platform/mechanisms/test-epi/manifest.json"), JSON.stringify({
+                    name: "test-epi", version: "0.1.0", kind: "mechanism", external_plugins: [c.dep], files: []
+                }));
+                seedConfig(vaultPath, {
+                    config: { workshop_relative_path: path.relative(vaultPath, sibling) },
+                    subscription: { workshop_version: "0.97.2", mechanisms: [{ name: "test-epi", version: "0.1.0" }], blueprints: [] }
+                });
+                fs.writeFileSync(path.join(vaultPath, ".obsidian/community-plugins.json"), "[]", "utf8");
+                const dir = path.join(vaultPath, ".obsidian/plugins/delisted-plugin");
+                if (c.installed) {
+                    fs.mkdirSync(dir, { recursive: true });
+                    fs.writeFileSync(path.join(dir, "manifest.json"), '{"id":"delisted-plugin","version":"1.0.0"}');
+                }
+                await withMockedHttps({ [MOCK_INDEX_URL]: { body: "[]" } }, async () => { await runInstallInProcess(vaultPath); });
+                const history = readJson(path.join(vaultPath, "ranch/platform-installed.json")).history || [];
+                const events = history.filter(h => h.step === "external_plugin_install" && h.plugin_id === "delisted-plugin").map(h => h.event);
+                assertTrue(events.length === 1 && events[0] === c.event, c.label + ": got " + JSON.stringify(events));
+                assertTrue(!readJson(path.join(vaultPath, ".obsidian/community-plugins.json")).includes("delisted-plugin"), c.label + ": not enabled");
+                assertTrue(fs.existsSync(dir) === c.installed, c.label + ": plugin folder unchanged");
+            } finally {
+                fs.rmSync(sibling, { recursive: true, force: true });
+            }
+        });
+    }
+}
+
 async function caseHC_EPI_7_AutoEnableFalseNotEnabled() {
     const label = "HC-EPI-7 external_plugins[auto_enable:false] fetches the dir but does NOT add id to community-plugins.json";
     const indexMod = require("../bootstrap-lib/community-plugins-index.js");
@@ -1857,6 +1899,7 @@ const cases = {
         caseHC_EPI_6_EndToEndChain,
         // v0.94.x — auto_enable:false installs the dir without enabling
         caseHC_EPI_7_AutoEnableFalseNotEnabled,
+        caseHC_EPI_8_DelistedPlugin,
         caseHC_NET_1_TransientIndexFailureRetried,
         caseHC_NET_2_NonTransientNotRetried,
         caseHC_NET_3_TransientExhaustedNoCacheThrows,

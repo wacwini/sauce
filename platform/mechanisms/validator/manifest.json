@@ -8,7 +8,7 @@
     { "source": "templates/Validate.md", "dest": "{{templates_path}}/Validate.md" }
   ],
   "external_plugins": [
-    { "id": "slash-commander", "required": true, "reason": "Surface /validate slash command for ad-hoc validation." }
+    { "id": "slash-commander", "required": false, "reason": "Surface /validate slash command for ad-hoc validation." }
   ],
   "templater_hotkeys": [
     { "template": "Validate.md" }
