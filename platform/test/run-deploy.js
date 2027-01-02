@@ -3,7 +3,7 @@
  */
 'use strict';
 const path = require('path');
-const { cmpVersion, deployPlan, verifyDeploy, pollTap, brewFailure } =
+const { cmpVersion, deployPlan, verifyDeploy, pollTap, brewFailure, latestTag } =
   require(path.resolve(__dirname, '..', '..', 'scripts', 'autoloop', 'deploy.js'));
 
 let pass = 0, fail = 0; const failures = [];
@@ -70,6 +70,28 @@ ok('DP-10 cmpVersion is numeric not lexical (0.9.0 < 0.10.0); unequal length com
     pollTap({ exec: () => {}, bottleVersion: () => '0.307.1' }) === 'polled tap → bottle still 0.307.1');
   ok('DP-15 brewFailure falls back to the last output line, then the message',
     brewFailure({ stderr: '', stdout: 'a\nb\n' }) === 'b' && brewFailure(new Error('spawnSync brew ENOENT')) === 'spawnSync brew ENOENT');
+}
+
+{
+  // The bottle sits inside Homebrew's own repo (/opt/homebrew) without being a
+  // repo itself, so a bare `git tag` there answered with Homebrew's version.
+  const fs = require('fs');
+  const { execFileSync } = require('child_process');
+  const root = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sauce-deploy-tag-'));
+  const git = (...args) => execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args], { stdio: 'pipe' });
+  try {
+    git('init', '-q');
+    git('commit', '-q', '--allow-empty', '-m', 'x');
+    git('tag', '7.0.25');
+    const nested = path.join(root, 'Cellar', 'sauce', 'libexec');
+    fs.mkdirSync(nested, { recursive: true });
+    ok('DP-16 a folder inside another repo has no sauce tag', latestTag(nested) === '', latestTag(nested));
+    ok('DP-17 a clone with no v-tag has no sauce tag', latestTag(root) === '', latestTag(root));
+    git('tag', 'v0.99.0');
+    git('tag', 'v0.346.0');
+    ok('DP-18 a clone answers with its highest v-tag, without the v', latestTag(root) === '0.346.0', latestTag(root));
+    ok('DP-19 a folder that is in no repo has no sauce tag', latestTag(path.join(root, 'absent')) === '');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
 
 console.log('');
