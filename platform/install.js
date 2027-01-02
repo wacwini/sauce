@@ -15331,10 +15331,17 @@ async function applyExternalPluginInstall(tp, manifest, vaultPath, workshopPath,
     const id = dep.id;
     const entry = index[id];
     if (!entry) {
-      failed.push({ id, reason: `plugin id '${id}' not found in obsidian-releases index` });
+      // Obsidian can delist a plugin at any time. One already in the vault
+      // keeps working and is left as it is, enabled or not; an optional one is
+      // a warning; only a required one that cannot be installed is an error.
+      const installed = !!vaultPath &&
+        require("fs").existsSync(path.join(vaultPath, ".obsidian", "plugins", id, "manifest.json"));
+      const event = installed ? "info" : dep.required === false ? "warning" : "error";
+      if (!installed) failed.push({ id, reason: `plugin id '${id}' not found in obsidian-releases index` });
       if (history) history.push({
-        event: "error", step: "external_plugin_install", name: manifest.name,
-        plugin_id: id, message: `not found in obsidian-releases index`,
+        event, step: "external_plugin_install", name: manifest.name,
+        plugin_id: id, ...(installed ? { action: "delisted_already_installed" } : {}),
+        message: `not found in obsidian-releases index` + (installed ? "; already installed, left as it is" : ""),
         git_commit: git.commit, git_tag: git.tag, git_dirty: git.dirty,
         attempted_at: new Date().toISOString(),
       });
