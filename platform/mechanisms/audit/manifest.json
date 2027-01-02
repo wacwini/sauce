@@ -37,7 +37,7 @@
   "external_plugins": [
     {
       "id": "slash-commander",
-      "required": true,
+      "required": false,
       "reason": "Surface /audit slash command for the audit walker."
     }
   ],
