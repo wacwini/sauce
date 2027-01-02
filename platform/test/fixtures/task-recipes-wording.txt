@@ -1,0 +1,669 @@
+===== run: a subtask
+Inventory every repo under ~/src.
+
+When the work is done:
+1. Check each result against the real thing (run the test, read the output, open the page). A result you could not check is not done: say so.
+2. Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2"): a verdict callout in three lines or fewer; what you changed, with links to commits and pull requests; the evidence (commands and their output, file:line); what is assumed and not checked; and the next steps.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+
+===== investigate: a subtask
+Investigate the task "Inventory the repos" and report. Change nothing outside the notes named here: no code, no infrastructure, no messages. Read-only commands and throwaway local experiments are fine; clean them up.
+Read first, in this order: spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md. The question is the task note's text.
+Work from primary sources (the code, the live system read-only, official docs), not from notes or memory. Find at least two real explanations or options before you settle, then try to disprove your leading answer and say what you tried.
+Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2") with these sections, in this order:
+1. Verdict: three lines or fewer, with your confidence (high, medium or low) and why.
+2. What is true today: each fact with its source (file:line, the command and its output, or a link), marked verified or assumed.
+3. Options: at least two, each with what it is, what it costs, what could go wrong, and what evidence would prove it wrong.
+4. Recommendation, and what would change it.
+5. Not verified: what you assumed, and why you could not check it.
+6. Questions for the owner.
+Then append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+
+===== plan: a subtask
+Plan the task "Inventory the repos" before doing it. Change nothing outside the notes named here: no code, no infrastructure, no messages.
+Read first, in this order: spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md. The ask is the task note's text.
+1. Read the files and systems the work will touch before you plan. Cite file:line, or a command and its output, for each assumption the plan rests on.
+2. Write spice/tasks/Platform/1 - Inventory/notes/Plan (1 - Inventory).md (create it from the note skeleton below, with kind: plan and title: "Plan"): the goal in one line; the steps in order, each one action with the files, repositories or systems it touches; the options you rejected and why; what could go wrong and how to undo it; how you will check that it worked; what is not verified; and what needs the owner's yes.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Plan (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+4. Stop. Reply with [[Plan (1 - Inventory)]] and its steps, one line each, and wait for the owner's yes before you change anything.
+
+===== review: a subtask
+Review the work on the task "Inventory the repos". Another session did it; check it, do not trust it. Change nothing outside the notes named here. Read-only commands and local tests are fine; run nothing that changes shared state.
+Read first, in this order: spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md. Then read the findings: spice/tasks/Platform/1 - Inventory/notes/Findings (1 - Inventory).md.
+1. Form your own view from the primary sources first (the code, the diff, the live system), then compare it with the findings. Re-run the commands they cite.
+2. Check each claim (each fact, each "done", each "works") and record how: file:line, or the command and its output. Look as well for what the task asked for that nobody claimed, and for evidence that contradicts the findings.
+3. Write spice/tasks/Platform/1 - Inventory/notes/Review (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Review"): a verdict callout (approve, approve with changes, or reject) in three lines or fewer; a table of claim, result (held, did not hold, not checked) and evidence; what is missing; and what to do next.
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Review (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+
+===== runbook: a subtask
+Turn the work on the task "Inventory the repos" into a runbook: the steps someone follows the next time this comes up, without reading the task.
+Read first, in this order: spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md, then the filled notes listed in the task facts.
+1. If the vault has a spice/wiki/ folder, read the vault's CLAUDE.md and the wiki rules it points to, and write the runbook as a wiki page where those rules put it; the wiki's rules then replace rules 3 and 5 and the note skeleton. Otherwise write it to spice/tasks/Platform/1 - Inventory/notes/Runbook (1 - Inventory).md (create it from the note skeleton below, with kind: note and title: "Runbook").
+2. The runbook has: when to use it; what you need first (access, tools); the steps in order with the exact commands; how to check each step worked; what went wrong last time and the fix; and a [[link]] back to [[1 - Inventory]].
+3. Take each command from the task's evidence, or run it read-only to confirm it; mark any you could not confirm.
+4. Leave out what was true only this once: dates, one-off names, this session's dead ends.
+5. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[<the runbook's note name>]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+
+===== setup: a subtask
+Set up the task "Inventory the repos" as a project that documents itself: one subtask per step, each with its own Context and Prompt, and one context note that every session reads.
+The plan comes from the task note, the notes listed in the task facts and what this session already knows. If that is not enough to plan from, say what is missing and stop.
+1. Rewrite this task's Context note spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: the goal, the state now, the decisions, the constraints, where things live, the steps in order (one line each, as [[links]] to the subtasks), and a Log section at the end.
+2. Make one subtask per step. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under spice/tasks/Platform/1 - Inventory/, from the task skeleton below.
+3. In each subtask, write notes/Context (<subtask name>).md (kind: context, title: "Context"): only what that step needs beyond [[Context (1 - Inventory)]]. Link it; do not restate it.
+4. In each subtask, write notes/Prompt (<subtask name>).md (kind: prompt, title: "Prompt") for a session with no memory: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; what to do; and what done looks like, ending with "write a Findings note with a verdict and the evidence". Check that every file, command and path it names exists. Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+5. Do not create Findings notes. The session that does the work writes them.
+6. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Context (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+7. Reply with a table: step, subtask, where to run it, what it waits on.
+
+Skeleton for a new subtask (set title and created_at):
+---
+type: task
+title:
+status: open
+due:
+recurrence:
+priority:
+project: "[[Sauce]]"
+project_slug: sauce
+trip:
+trip_slug:
+source:
+source_note:
+parent_task: "[[1 - Inventory]]"
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== split: a subtask
+Split the task "Inventory the repos" into subtasks: it has grown past one session. Keep the work under this task; do not make a new "Part 2" task.
+The split comes from the task note, the notes listed in the task facts and what this session already knows.
+1. Make one subtask per piece of work left. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under spice/tasks/Platform/1 - Inventory/, from the task skeleton below.
+2. In each new subtask, write notes/Context (<subtask name>).md (kind: context, title: "Context"): what that piece needs beyond [[Context (1 - Inventory)]]; link it, do not restate it. Then write notes/Prompt (<subtask name>).md (kind: prompt, title: "Prompt") for a session with no memory: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; what to do; and what done looks like, ending with "write a Findings note with a verdict and the evidence". Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+3. Update spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: what is done so far, and the subtasks in order as [[links]]. Keep its Log section.
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Context (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+5. Reply with a table: subtask, what it does, what it waits on.
+
+Skeleton for a new subtask (set title and created_at):
+---
+type: task
+title:
+status: open
+due:
+recurrence:
+priority:
+project: "[[Sauce]]"
+project_slug: sauce
+trip:
+trip_slug:
+source:
+source_note:
+parent_task: "[[1 - Inventory]]"
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== parallel: a subtask
+Run the open subtasks of "Inventory the repos" in parallel. You are the orchestrator: start one subagent per subtask, and do not do their work yourself. If you cannot start subagents, say so and stop.
+Open subtasks: [[Bravo]], [[Alpha]].
+1. Read spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md, then each subtask's note and the notes in its notes/ folder. A subtask that needs another one's result waits for it: say which ones wait, and why, before you start.
+2. Leave out a subtask with no filled Prompt note and no clear ask in its task note, and list it in your report.
+3. Give each subagent its subtask's Prompt note text (or its task note), the vault root, and the rules below word for word. Each subagent writes its own Findings in its subtask's notes folder (its oldest blank findings note, else "Findings (<subtask name>).md" from the note skeleton below), with a verdict callout and the evidence. Subagents do not touch the Log or the project context: that part of rules 10 and 11 is yours.
+4. Subagents bring questions to you, not to the owner. Where rule 7 says to ask first, ask the owner once, with every ask together.
+5. When every subagent is back, check that each wrote its Findings, and start a subagent again for any that did not. Then append one line per subtask to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[<subtask name>]] · <one sentence> · [[<its Findings note>]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+
+===== brief: a subtask
+Brief the owner on the project "Platform migration" and everything under it. Read only: change nothing outside the note named here.
+1. Read spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, then spice/tasks/Platform/1 - Inventory/1 - Inventory.md, then every task under spice/tasks/Platform/ and the notes in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.
+2. Notes go stale: check each "done", "blocked" and "in flight" against the real thing (the pull request, the branch, the ticket, the system) and link it. Mark what you could not check.
+3. Write spice/tasks/Platform/1 - Inventory/notes/Brief (1 - Inventory).md (create it from the note skeleton below, with kind: note and title: "Brief") with the date at the top, then: the state in three lines or fewer; done, each with its Findings as a [[link]]; in flight; blocked, and on what; the next three steps; what needs the owner.
+4. Add no Log line for this note.
+
+===== tidy: a subtask
+Tidy the records of the project "Platform migration" and every task under it. Change notes only: never a task's status, title or folder, and delete nothing. This recipe may edit any note in that tree; rule 3 gives way to it.
+1. Read spice/tasks/Platform/notes/Context (Platform).md, then every task under spice/tasks/Platform/ and every note in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.
+2. Rewrite each link that holds a full path, or that points at a note no longer where it says, as a [[wikilink]] to the note's name.
+3. For each filled Findings note that the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md does not link, append its line, oldest first: "- <its created_at date, YYYY-MM-DD> · [[<task name>]] · <one sentence> · [[<note name>]]".
+4. Read the State now section of spice/tasks/Platform/notes/Context (Platform).md against the Log lines and Findings that came after it, and correct what they show is no longer true.
+5. Find the blank notes (only frontmatter and the header) and the Findings notes that hold only headings. Do not fill or delete them; list them in your report with the task each belongs to.
+6. In your report, also list the tasks whose Findings say the work is done but which are still open. These lists may run past ten lines.
+
+===== checkpoint: a subtask
+Checkpoint this session for the task "Inventory the repos", so that a session with no memory can continue from the notes alone.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Rewrite spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md: the goal, the state now, the decisions made and why, what is verified and what is assumed (kept apart), where things live (repositories, branches, links) and the open questions. Keep its Log section.
+2. Write the continuation prompt to spice/tasks/Platform/1 - Inventory/notes/Prompt 2 (1 - Inventory).md (create it from the note skeleton below, with kind: prompt and title: "Prompt 2"). Start it with one line telling the agent which folder or repository to work in. Then what to read first (as [[wikilinks]]), where the work stands, the next steps in order, and what done looks like. Do not paste the context into the prompt; point at the Context note. Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Prompt 2 (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+4. Reply with [[Prompt 2 (1 - Inventory)]], so the owner can open it and use Copy for agent on it in a new session.
+
+===== questions: a subtask
+Stop work on the task "Inventory the repos" and put your open questions to the owner in a note. Do no more work after this.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Before you ask, check what you can: read the code and the docs, run read-only commands. Leave out anything you can answer that way.
+2. Write spice/tasks/Platform/1 - Inventory/notes/Questions (1 - Inventory).md (create it from the note skeleton below, with kind: questions and title: "Questions"). One section per decision you are blocked on, the most blocking first: the question in one line; the evidence you already gathered (file:line, output, links); the options, each with what it costs and what could go wrong; your recommended answer and why; then a line "Answer:" left empty for the owner.
+3. In the state-now part of spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, add that the work waits on the answers in [[Questions (1 - Inventory)]].
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Questions (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+5. Reply with [[Questions (1 - Inventory)]] and the questions, one line each. Once the owner has answered, Run this task reads the answers.
+
+===== draft: a subtask
+Draft a message about the task "Inventory the repos" for the owner to send. Do not send it, post it, or run anything that sends it.
+1. If this session does not know who the message is for and where it goes (Slack, email, Teams, a pull request or ticket comment), ask in one line before you write.
+2. Write it to spice/tasks/Platform/1 - Inventory/notes/Comms (1 - Inventory).md (create it from the note skeleton below, with kind: comms and title: "Comms"). In the frontmatter set to: (the person or channel) and via: (Slack, Email, Teams or Other; Other for a pull request or ticket comment), and leave sent_at empty. Below the header put the message and nothing else: no heading, no notes to the owner. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+3. Build it from spice/tasks/Platform/1 - Inventory/notes/Findings (1 - Inventory).md, not from memory. Keep it concise and technical: the point or the ask in the first line, then short bullet points with the specifics (what changed, the numbers, the names of systems). Put a link inline next to each claim wherever one exists: the pull request, the ticket, the commit, the run, the dashboard. Claim nothing you have not checked; put what is not known yet in its own bullet.
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Comms (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+5. Reply with the message as it reads in the note, then one line on anything in it you could not verify.
+
+===== park: a subtask
+Park the follow-ups this session noticed on the task "Inventory the repos" but did not do: make each one a task so nothing is lost, and start none of them.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. List the follow-ups first, one line each, and wait for the owner's yes or edits before you create anything.
+2. Make each one a task: a folder and a note named after its title, from the task skeleton below; if that name is taken anywhere in the vault, add " (Platform)". A follow-up of this project goes under spice/tasks/Platform/ with parent_task: "[[Platform]]"; anything else goes under spice/tasks/ with parent_task, project and project_slug left empty.
+3. Give each one notes/Context (<task name>).md (kind: context, title: "Context", from the note skeleton below) of three lines or fewer: what was noticed, where (as a [[link]] to [[1 - Inventory]] or a note), and why it matters.
+4. For each new task: Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[<new task name>]]".
+5. Reply with the new tasks as [[links]].
+
+Skeleton for a new task (set title and created_at):
+---
+type: task
+title:
+status: open
+due:
+recurrence:
+priority:
+project: "[[Sauce]]"
+project_slug: sauce
+trip:
+trip_slug:
+source:
+source_note:
+parent_task: "[[Platform]]"
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== stop: a subtask
+Stop work on the task "Inventory the repos" and record what happened, so the next session does not repeat it. Change nothing else, and undo nothing unless the owner asks.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Write spice/tasks/Platform/1 - Inventory/notes/Dead end (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Dead end"): the verdict in three lines or fewer; what you tried, in order, each with what happened and the evidence (the command, the error, the output); why you think it failed, marked as a guess where it is one; what is left changed (files, branches, systems) and how to undo it; and what to try next, or what to ask first.
+2. In the state-now part of spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md, add what not to try again, with a [[link]] to [[Dead end (1 - Inventory)]].
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Dead end (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+4. Reply with [[Dead end (1 - Inventory)]] and the one thing to try next.
+
+===== tomorrow: a subtask
+Close out today on the task "Inventory the repos" and set up tomorrow: a fresh session tomorrow must be able to check, from the notes alone, that everything still works, and know where to go if it does not.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Bring spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md up to date, keeping its Log section: the state now; what shipped and where (pull requests, deploys, versions, as links); the tests run, how to run them again, and their results; observability (the dashboards, alerts, log searches and queries that show whether it works, such as New Relic, as links or exact queries); the tickets or stories this work touches (Azure DevOps, Jira) and their state; and how to roll back, as exact steps or a [[link]] to where they live. Back each line with evidence (a link, a command and its output, file:line) and keep verified apart from assumed.
+2. Tickets: list each story or ticket this work touches and the update it needs (state, a comment, links to the pull request and the evidence). Ask the owner once, with every update listed, then make the ones approved; put the rest in your reply.
+3. Set up the next-day check as a top-level task, not a subtask: a subtask does not show on the day it is due. Create spice/tasks/Validate Platform/Validate Platform.md from the task skeleton below. Give it notes/Context (Validate Platform).md (kind: context, title: "Context") that links [[Context (1 - Inventory)]] and does not restate it.
+4. Write its notes/Prompt (Validate Platform).md (kind: prompt, title: "Prompt", from the note skeleton below) for a fresh session tomorrow: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; then one check for each thing that must work, each with where to look (the New Relic dashboard or query, the log search, the endpoint, the test command) and what healthy and broken look like; then, for a failure, the rollback steps or the fix path and who to tell, saying that a rollback, a change to production and a message need the owner's yes. Done looks like: a Findings note with a verdict (healthy, degraded or broken) and the evidence for each check. Check that every link, query and command in it is real. Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+5. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Validate Platform]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+6. Reply with the validation task as a [[link]] and its due date, the ticket updates made or proposed, and anything tomorrow's session cannot check without the owner.
+
+Skeleton for the validation task (set created_at):
+---
+type: task
+title: Validate Platform
+status: open
+due: 2026-12-15
+recurrence:
+priority:
+project: "[[Sauce]]"
+project_slug: sauce
+trip:
+trip_slug:
+source:
+source_note:
+parent_task:
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== wrapup: a subtask
+Wrap up this session's work on the task "Inventory the repos".
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Write spice/tasks/Platform/1 - Inventory/notes/Findings 2 (1 - Inventory).md (create it from the note skeleton below, with kind: findings and title: "Findings 2"): a verdict callout in three lines or fewer; what you changed, with links to pull requests and commits; what you learned; the evidence (commands and their output, file:line); what in the Context notes is now wrong; and the next steps.
+2. Bring the state-now part of spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md up to date.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Findings 2 (1 - Inventory)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+4. In your reply, list the tasks that are ready to mark done.
+
+===== run: a project task with no notes
+Do this task: "Platform migration".
+Read first, in this order: spice/tasks/Platform/Platform.md. The ask is the task note's text.
+
+When the work is done:
+1. Check each result against the real thing (run the test, read the output, open the page). A result you could not check is not done: say so.
+2. Write spice/tasks/Platform/notes/Findings (Platform).md (create it from the note skeleton below, with kind: findings and title: "Findings"): a verdict callout in three lines or fewer; what you changed, with links to commits and pull requests; the evidence (commands and their output, file:line); what is assumed and not checked; and the next steps.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Findings (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+
+===== investigate: a project task with no notes
+Investigate the task "Platform migration" and report. Change nothing outside the notes named here: no code, no infrastructure, no messages. Read-only commands and throwaway local experiments are fine; clean them up.
+Read first, in this order: spice/tasks/Platform/Platform.md. The question is the task note's text.
+Work from primary sources (the code, the live system read-only, official docs), not from notes or memory. Find at least two real explanations or options before you settle, then try to disprove your leading answer and say what you tried.
+Write spice/tasks/Platform/notes/Findings (Platform).md (create it from the note skeleton below, with kind: findings and title: "Findings") with these sections, in this order:
+1. Verdict: three lines or fewer, with your confidence (high, medium or low) and why.
+2. What is true today: each fact with its source (file:line, the command and its output, or a link), marked verified or assumed.
+3. Options: at least two, each with what it is, what it costs, what could go wrong, and what evidence would prove it wrong.
+4. Recommendation, and what would change it.
+5. Not verified: what you assumed, and why you could not check it.
+6. Questions for the owner.
+Then append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Findings (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+
+===== plan: a project task with no notes
+Plan the task "Platform migration" before doing it. Change nothing outside the notes named here: no code, no infrastructure, no messages.
+Read first, in this order: spice/tasks/Platform/Platform.md. The ask is the task note's text.
+1. Read the files and systems the work will touch before you plan. Cite file:line, or a command and its output, for each assumption the plan rests on.
+2. Write spice/tasks/Platform/notes/Plan (Platform).md (create it from the note skeleton below, with kind: plan and title: "Plan"): the goal in one line; the steps in order, each one action with the files, repositories or systems it touches; the options you rejected and why; what could go wrong and how to undo it; how you will check that it worked; what is not verified; and what needs the owner's yes.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Plan (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+4. Stop. Reply with [[Plan (Platform)]] and its steps, one line each, and wait for the owner's yes before you change anything.
+
+===== review: a project task with no notes
+Review the work on the task "Platform migration". Another session did it; check it, do not trust it. Change nothing outside the notes named here. Read-only commands and local tests are fine; run nothing that changes shared state.
+Read first, in this order: spice/tasks/Platform/Platform.md. This task has no filled Findings note: review the work the task note says was done.
+1. Form your own view from the primary sources first (the code, the diff, the live system), then compare it with the findings. Re-run the commands they cite.
+2. Check each claim (each fact, each "done", each "works") and record how: file:line, or the command and its output. Look as well for what the task asked for that nobody claimed, and for evidence that contradicts the findings.
+3. Write spice/tasks/Platform/notes/Review (Platform).md (create it from the note skeleton below, with kind: findings and title: "Review"): a verdict callout (approve, approve with changes, or reject) in three lines or fewer; a table of claim, result (held, did not hold, not checked) and evidence; what is missing; and what to do next.
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Review (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+
+===== runbook: a project task with no notes
+Turn the work on the task "Platform migration" into a runbook: the steps someone follows the next time this comes up, without reading the task.
+Read first, in this order: spice/tasks/Platform/Platform.md, then the filled notes listed in the task facts.
+1. If the vault has a spice/wiki/ folder, read the vault's CLAUDE.md and the wiki rules it points to, and write the runbook as a wiki page where those rules put it; the wiki's rules then replace rules 3 and 5 and the note skeleton. Otherwise write it to spice/tasks/Platform/notes/Runbook (Platform).md (create it from the note skeleton below, with kind: note and title: "Runbook").
+2. The runbook has: when to use it; what you need first (access, tools); the steps in order with the exact commands; how to check each step worked; what went wrong last time and the fix; and a [[link]] back to [[Platform]].
+3. Take each command from the task's evidence, or run it read-only to confirm it; mark any you could not confirm.
+4. Leave out what was true only this once: dates, one-off names, this session's dead ends.
+5. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[<the runbook's note name>]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+
+===== setup: a project task with no notes
+Set up the task "Platform migration" as a project that documents itself: one subtask per step, each with its own Context and Prompt, and one context note that every session reads.
+The plan comes from the task note, the notes listed in the task facts and what this session already knows. If that is not enough to plan from, say what is missing and stop.
+1. Create the project context spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context"): the goal, the state now, the decisions, the constraints, where things live, the steps in order (one line each, as [[links]] to the subtasks), and a Log section at the end.
+2. Make one subtask per step. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under spice/tasks/Platform/, from the task skeleton below.
+3. In each subtask, write notes/Context (<subtask name>).md (kind: context, title: "Context"): only what that step needs beyond [[Context (Platform)]]. Link it; do not restate it.
+4. In each subtask, write notes/Prompt (<subtask name>).md (kind: prompt, title: "Prompt") for a session with no memory: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; what to do; and what done looks like, ending with "write a Findings note with a verdict and the evidence". Check that every file, command and path it names exists. Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+5. Do not create Findings notes. The session that does the work writes them.
+6. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Context (Platform)]]".
+7. Reply with a table: step, subtask, where to run it, what it waits on.
+
+Skeleton for a new subtask (set title and created_at):
+---
+type: task
+title:
+status: open
+due:
+recurrence:
+priority:
+project:
+project_slug:
+trip:
+trip_slug:
+source:
+source_note:
+parent_task: "[[Platform]]"
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== split: a project task with no notes
+Split the task "Platform migration" into subtasks: it has grown past one session. Keep the work under this task; do not make a new "Part 2" task.
+The split comes from the task note, the notes listed in the task facts and what this session already knows.
+1. Make one subtask per piece of work left. The subtasks that exist are in the task facts: keep them and their names. Create a missing one as a folder and a note of the same name, "<n> - <Title>", under spice/tasks/Platform/, from the task skeleton below.
+2. In each new subtask, write notes/Context (<subtask name>).md (kind: context, title: "Context"): what that piece needs beyond [[Context (Platform)]]; link it, do not restate it. Then write notes/Prompt (<subtask name>).md (kind: prompt, title: "Prompt") for a session with no memory: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; what to do; and what done looks like, ending with "write a Findings note with a verdict and the evidence". Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+3. Create spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context"): what is done so far, and the subtasks in order as [[links]]. Keep its Log section.
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Context (Platform)]]".
+5. Reply with a table: subtask, what it does, what it waits on.
+
+Skeleton for a new subtask (set title and created_at):
+---
+type: task
+title:
+status: open
+due:
+recurrence:
+priority:
+project:
+project_slug:
+trip:
+trip_slug:
+source:
+source_note:
+parent_task: "[[Platform]]"
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== parallel: a project task with no notes
+Run the open subtasks of "Platform migration" in parallel. You are the orchestrator: start one subagent per subtask, and do not do their work yourself. If you cannot start subagents, say so and stop.
+Open subtasks: [[1 - Inventory]].
+1. Read spice/tasks/Platform/Platform.md, then each subtask's note and the notes in its notes/ folder. A subtask that needs another one's result waits for it: say which ones wait, and why, before you start.
+2. Leave out a subtask with no filled Prompt note and no clear ask in its task note, and list it in your report.
+3. Give each subagent its subtask's Prompt note text (or its task note), the vault root, and the rules below word for word. Each subagent writes its own Findings in its subtask's notes folder (its oldest blank findings note, else "Findings (<subtask name>).md" from the note skeleton below), with a verdict callout and the evidence. Subagents do not touch the Log or the project context: that part of rules 10 and 11 is yours.
+4. Subagents bring questions to you, not to the owner. Where rule 7 says to ask first, ask the owner once, with every ask together.
+5. When every subagent is back, check that each wrote its Findings, and start a subagent again for any that did not. Then append one line per subtask to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (that note is not written yet: create it first, kind: context, title: "Context", with the goal and the subtasks as [[links]]): "- <YYYY-MM-DD> · [[<subtask name>]] · <one sentence> · [[<its Findings note>]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is.
+
+===== brief: a project task with no notes
+Brief the owner on "Platform migration" and everything under it. Read only: change nothing outside the note named here.
+1. Read spice/tasks/Platform/Platform.md, then every task under spice/tasks/Platform/ and the notes in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.
+2. Notes go stale: check each "done", "blocked" and "in flight" against the real thing (the pull request, the branch, the ticket, the system) and link it. Mark what you could not check.
+3. Write spice/tasks/Platform/notes/Brief (Platform).md (create it from the note skeleton below, with kind: note and title: "Brief") with the date at the top, then: the state in three lines or fewer; done, each with its Findings as a [[link]]; in flight; blocked, and on what; the next three steps; what needs the owner.
+4. Add no Log line for this note.
+
+===== tidy: a project task with no notes
+Tidy the records of "Platform migration" and every task under it. Change notes only: never a task's status, title or folder, and delete nothing. This recipe may edit any note in that tree; rule 3 gives way to it.
+1. Read every task under spice/tasks/Platform/ and every note in their notes/ folders. Finished tasks may have moved under spice/tasks/_done/; find them by name.
+2. Rewrite each link that holds a full path, or that points at a note no longer where it says, as a [[wikilink]] to the note's name.
+3. The project context spice/tasks/Platform/notes/Context (Platform).md is not written yet. Create it (kind: context, title: "Context"), with the goal, the state now and the tasks as [[links]], and a Log section holding one line per filled Findings note, oldest first: "- <its created_at date, YYYY-MM-DD> · [[<task name>]] · <one sentence> · [[<note name>]]".
+4. Find the blank notes (only frontmatter and the header) and the Findings notes that hold only headings. Do not fill or delete them; list them in your report with the task each belongs to.
+5. In your report, also list the tasks whose Findings say the work is done but which are still open. These lists may run past ten lines.
+
+===== checkpoint: a project task with no notes
+Checkpoint this session for the task "Platform migration", so that a session with no memory can continue from the notes alone.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Create spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context"): the goal, the state now, the decisions made and why, what is verified and what is assumed (kept apart), where things live (repositories, branches, links) and the open questions. Keep its Log section.
+2. Write the continuation prompt to spice/tasks/Platform/notes/Prompt (Platform).md (create it from the note skeleton below, with kind: prompt and title: "Prompt"). Start it with one line telling the agent which folder or repository to work in. Then what to read first (as [[wikilinks]]), where the work stands, the next steps in order, and what done looks like. Do not paste the context into the prompt; point at the Context note. Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Prompt (Platform)]]".
+4. Reply with [[Prompt (Platform)]], so the owner can open it and use Copy for agent on it in a new session.
+
+===== questions: a project task with no notes
+Stop work on the task "Platform migration" and put your open questions to the owner in a note. Do no more work after this.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Before you ask, check what you can: read the code and the docs, run read-only commands. Leave out anything you can answer that way.
+2. Write spice/tasks/Platform/notes/Questions (Platform).md (create it from the note skeleton below, with kind: questions and title: "Questions"). One section per decision you are blocked on, the most blocking first: the question in one line; the evidence you already gathered (file:line, output, links); the options, each with what it costs and what could go wrong; your recommended answer and why; then a line "Answer:" left empty for the owner.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Questions (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+4. Reply with [[Questions (Platform)]] and the questions, one line each. Once the owner has answered, Run this task reads the answers.
+
+===== draft: a project task with no notes
+Draft a message about the task "Platform migration" for the owner to send. Do not send it, post it, or run anything that sends it.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. If this session does not know who the message is for and where it goes (Slack, email, Teams, a pull request or ticket comment), ask in one line before you write.
+2. Write it to spice/tasks/Platform/notes/Comms (Platform).md (create it from the note skeleton below, with kind: comms and title: "Comms"). In the frontmatter set to: (the person or channel) and via: (Slack, Email, Teams or Other; Other for a pull request or ticket comment), and leave sent_at empty. Below the header put the message and nothing else: no heading, no notes to the owner. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+3. Build it from this session's work, not from memory. Keep it concise and technical: the point or the ask in the first line, then short bullet points with the specifics (what changed, the numbers, the names of systems). Put a link inline next to each claim wherever one exists: the pull request, the ticket, the commit, the run, the dashboard. Claim nothing you have not checked; put what is not known yet in its own bullet.
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Comms (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+5. Reply with the message as it reads in the note, then one line on anything in it you could not verify.
+
+===== park: a project task with no notes
+Park the follow-ups this session noticed on the task "Platform migration" but did not do: make each one a task so nothing is lost, and start none of them.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. List the follow-ups first, one line each, and wait for the owner's yes or edits before you create anything.
+2. Make each one a task: a folder and a note named after its title, from the task skeleton below; if that name is taken anywhere in the vault, add " (Platform)". A follow-up of this project goes under spice/tasks/Platform/ with parent_task: "[[Platform]]"; anything else goes under spice/tasks/ with parent_task, project and project_slug left empty.
+3. Give each one notes/Context (<task name>).md (kind: context, title: "Context", from the note skeleton below) of three lines or fewer: what was noticed, where (as a [[link]] to [[Platform]] or a note), and why it matters.
+4. For each new task: Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[<new task name>]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+5. Reply with the new tasks as [[links]].
+
+Skeleton for a new task (set title and created_at):
+---
+type: task
+title:
+status: open
+due:
+recurrence:
+priority:
+project:
+project_slug:
+trip:
+trip_slug:
+source:
+source_note:
+parent_task: "[[Platform]]"
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== stop: a project task with no notes
+Stop work on the task "Platform migration" and record what happened, so the next session does not repeat it. Change nothing else, and undo nothing unless the owner asks.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Write spice/tasks/Platform/notes/Dead end (Platform).md (create it from the note skeleton below, with kind: findings and title: "Dead end"): the verdict in three lines or fewer; what you tried, in order, each with what happened and the evidence (the command, the error, the output); why you think it failed, marked as a guess where it is one; what is left changed (files, branches, systems) and how to undo it; and what to try next, or what to ask first.
+2. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Dead end (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+3. Reply with [[Dead end (Platform)]] and the one thing to try next.
+
+===== tomorrow: a project task with no notes
+Close out today on the task "Platform migration" and set up tomorrow: a fresh session tomorrow must be able to check, from the notes alone, that everything still works, and know where to go if it does not.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Create spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context"), keeping its Log section: the state now; what shipped and where (pull requests, deploys, versions, as links); the tests run, how to run them again, and their results; observability (the dashboards, alerts, log searches and queries that show whether it works, such as New Relic, as links or exact queries); the tickets or stories this work touches (Azure DevOps, Jira) and their state; and how to roll back, as exact steps or a [[link]] to where they live. Back each line with evidence (a link, a command and its output, file:line) and keep verified apart from assumed.
+2. Tickets: list each story or ticket this work touches and the update it needs (state, a comment, links to the pull request and the evidence). Ask the owner once, with every update listed, then make the ones approved; put the rest in your reply.
+3. Set up the next-day check as a top-level task, not a subtask: a subtask does not show on the day it is due. Create spice/tasks/Validate Platform/Validate Platform.md from the task skeleton below. Give it notes/Context (Validate Platform).md (kind: context, title: "Context") that links [[Context (Platform)]] and does not restate it.
+4. Write its notes/Prompt (Validate Platform).md (kind: prompt, title: "Prompt", from the note skeleton below) for a fresh session tomorrow: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; then one check for each thing that must work, each with where to look (the New Relic dashboard or query, the log search, the endpoint, the test command) and what healthy and broken look like; then, for a failure, the rollback steps or the fix path and who to tell, saying that a rollback, a change to production and a message need the owner's yes. Done looks like: a Findings note with a verdict (healthy, degraded or broken) and the evidence for each check. Check that every link, query and command in it is real. Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+5. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Validate Platform]]".
+6. Reply with the validation task as a [[link]] and its due date, the ticket updates made or proposed, and anything tomorrow's session cannot check without the owner.
+
+Skeleton for the validation task (set created_at):
+---
+type: task
+title: Validate Platform
+status: open
+due: 2026-12-15
+recurrence:
+priority:
+project:
+project_slug:
+trip:
+trip_slug:
+source:
+source_note:
+parent_task:
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== wrapup: a project task with no notes
+Wrap up this session's work on the task "Platform migration".
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Write spice/tasks/Platform/notes/Findings (Platform).md (create it from the note skeleton below, with kind: findings and title: "Findings"): a verdict callout in three lines or fewer; what you changed, with links to pull requests and commits; what you learned; the evidence (commands and their output, file:line); what in the Context notes is now wrong; and the next steps.
+2. Create spice/tasks/Platform/notes/Context (Platform).md (kind: context, title: "Context") with the goal and the state now, so the next session starts from it.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Findings (Platform)]]".
+4. In your reply, list the tasks that are ready to mark done.
+
+===== plan: a subtask with an empty note, no notes and no project context
+Plan the task "Inventory the repos" before doing it. Change nothing outside the notes named here: no code, no infrastructure, no messages.
+Read first, in this order: spice/tasks/Platform/1 - Inventory/1 - Inventory.md. The task note is empty, so the ask is the task's title and whatever the owner wrote alongside this prompt. If those and the notes above do not say what is wanted, ask the owner in one line and wait. Put the ask, as you understood it, in one line at the top of the note you write.
+1. Read the files and systems the work will touch before you plan. Cite file:line, or a command and its output, for each assumption the plan rests on.
+2. Write spice/tasks/Platform/1 - Inventory/notes/Plan (1 - Inventory).md (create it from the note skeleton below, with kind: plan and title: "Plan"): the goal in one line; the steps in order, each one action with the files, repositories or systems it touches; the options you rejected and why; what could go wrong and how to undo it; how you will check that it worked; what is not verified; and what needs the owner's yes.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Plan (1 - Inventory)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+4. Stop. Reply with [[Plan (1 - Inventory)]] and its steps, one line each, and wait for the owner's yes before you change anything.
+
+===== parallel: a subtask with an empty note, no notes and no project context
+The task "Inventory the repos" has no open subtasks, so there is nothing to run in parallel. Say so and stop.
+
+===== tomorrow: a subtask with an empty note, no notes and no project context
+Close out today on the task "Inventory the repos" and set up tomorrow: a fresh session tomorrow must be able to check, from the notes alone, that everything still works, and know where to go if it does not.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Create spice/tasks/Platform/1 - Inventory/notes/Context (1 - Inventory).md (kind: context, title: "Context"), keeping its Log section: the state now; what shipped and where (pull requests, deploys, versions, as links); the tests run, how to run them again, and their results; observability (the dashboards, alerts, log searches and queries that show whether it works, such as New Relic, as links or exact queries); the tickets or stories this work touches (Azure DevOps, Jira) and their state; and how to roll back, as exact steps or a [[link]] to where they live. Back each line with evidence (a link, a command and its output, file:line) and keep verified apart from assumed.
+2. Tickets: list each story or ticket this work touches and the update it needs (state, a comment, links to the pull request and the evidence). Ask the owner once, with every update listed, then make the ones approved; put the rest in your reply.
+3. Set up the next-day check as a top-level task, not a subtask: a subtask does not show on the day it is due. If [[Validate Platform]] is still open, use it: set its due: to 2026-12-15 and use its name wherever this prompt says "Validate Platform 2". Otherwise create spice/tasks/Validate Platform 2/Validate Platform 2.md from the task skeleton below. Give it notes/Context (Validate Platform 2).md (kind: context, title: "Context") that links [[Context (1 - Inventory)]] and does not restate it.
+4. Write its notes/Prompt (Validate Platform 2).md (kind: prompt, title: "Prompt", from the note skeleton below) for a fresh session tomorrow: a first line telling the agent which folder or repository to work in; what to read first, as [[wikilinks]]; then one check for each thing that must work, each with where to look (the New Relic dashboard or query, the log search, the endpoint, the test command) and what healthy and broken look like; then, for a failure, the rollback steps or the fix path and who to tell, saying that a rollback, a change to production and a message need the owner's yes. Done looks like: a Findings note with a verdict (healthy, degraded or broken) and the evidence for each check. Check that every link, query and command in it is real. Do not repeat these rules in it; the copy button adds them. Write it as plain markdown. Fence code only with a language (```bash, ```json, ```diff), never with a bare, text or markdown fence: the copy button copies only the first such block.
+5. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[1 - Inventory]] · <one sentence> · [[Validate Platform 2]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+6. Reply with the validation task as a [[link]] and its due date, the ticket updates made or proposed, and anything tomorrow's session cannot check without the owner.
+
+Skeleton for the validation task (set created_at):
+---
+type: task
+title: Validate Platform 2
+status: open
+due: 2026-12-15
+recurrence:
+priority:
+project: "[[Sauce]]"
+project_slug: sauce
+trip:
+trip_slug:
+source:
+source_note:
+parent_task:
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
+
+===== run: a project task with its notes filled
+Migrate the platform.
+
+Also read spice/tasks/Platform/notes/Questions (Platform).md: the owner's answers to earlier questions. Where they differ from the prompt, the answers win.
+
+When the work is done:
+1. Check each result against the real thing (run the test, read the output, open the page). A result you could not check is not done: say so.
+2. Write spice/tasks/Platform/notes/Findings 3 (Platform).md (create it from the note skeleton below, with kind: findings and title: "Findings 3"): a verdict callout in three lines or fewer; what you changed, with links to commits and pull requests; the evidence (commands and their output, file:line); what is assumed and not checked; and the next steps.
+3. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Findings 3 (Platform)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is. If this work changed what spice/tasks/Platform/notes/Status (Platform).md says, update that note in place.
+
+===== review: a project task with its notes filled
+Review the work on the task "Platform migration". Another session did it; check it, do not trust it. Change nothing outside the notes named here. Read-only commands and local tests are fine; run nothing that changes shared state.
+Read first, in this order: spice/tasks/Platform/notes/Context (Platform).md, spice/tasks/Platform/notes/Status (Platform).md, spice/tasks/Platform/Platform.md, then spice/tasks/Platform/notes/Questions (Platform).md (the owner's answers). Then read the findings: spice/tasks/Platform/notes/Findings (Platform).md.
+1. Form your own view from the primary sources first (the code, the diff, the live system), then compare it with the findings. Re-run the commands they cite.
+2. Check each claim (each fact, each "done", each "works") and record how: file:line, or the command and its output. Look as well for what the task asked for that nobody claimed, and for evidence that contradicts the findings.
+3. Write spice/tasks/Platform/notes/Review 2 (Platform).md (create it from the note skeleton below, with kind: findings and title: "Review 2"): a verdict callout (approve, approve with changes, or reject) in three lines or fewer; a table of claim, result (held, did not hold, not checked) and evidence; what is missing; and what to do next.
+4. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md (add the section if it is missing): "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Review 2 (Platform)]]". Then correct the State now section of that note where this work changed it (add the section if it is missing), and leave the rest of the note as it is. If this work changed what spice/tasks/Platform/notes/Status (Platform).md says, update that note in place.
+
+===== stop: a project task with blank notes
+Stop work on the task "Platform migration" and record what happened, so the next session does not repeat it. Change nothing else, and undo nothing unless the owner asks.
+This is for the session that did the work. If this conversation (or its summary) holds no work on the task, write nothing: say so in one line and stop.
+1. Write spice/tasks/Platform/notes/Dead end (Platform).md (fill it): the verdict in three lines or fewer; what you tried, in order, each with what happened and the evidence (the command, the error, the output); why you think it failed, marked as a guess where it is one; what is left changed (files, branches, systems) and how to undo it; and what to try next, or what to ask first.
+2. Append one line to the Log section at the end of spice/tasks/Platform/notes/Context (Platform).md: "- <YYYY-MM-DD> · [[Platform]] · <one sentence> · [[Dead end (Platform)]]". That note is not written yet: create it first (kind: context, title: "Context") with the goal, the state now and a Log section.
+3. Reply with [[Dead end (Platform)]] and the one thing to try next.
+
+===== day: the whole vault
+Plan my day for 2026-12-14. Read only: change nothing in the vault, and run nothing that changes state.
+1. Read each task listed in the vault facts, and the newest Context and Findings notes in its notes/ folder.
+2. Propose an order for today: the pinned Now task first unless something overdue is more urgent; the tasks marked "prompt ready" can run in an agent session while the owner does something else, so say which to start first; and what to move to another day, with the day.
+3. For each task in the order, one line: the first thing to do, a rough estimate of how long (call it an estimate), and what it waits on.
+4. Write no note. End your reply with the one task to start now.
+
+===== week: the whole vault
+Review the week from 2026-12-08 to 2026-12-14. Read only: change nothing in the vault.
+1. Read each finished task in the vault facts and its Findings notes, then each overdue task and its newest notes.
+2. Look for stalled work too: open tasks under spice/tasks/ whose note files were last modified seven or more days ago but within the last month. Use the files' modified times, not the frontmatter.
+3. Reply with text ready to paste into the weekly note: what got done (each as a [[link]] to the task, with one line on what it changed, taken from its Findings); what stalled, and why if the notes say; what is overdue; and the three things that matter most next week. Say where the notes left you guessing.
+4. Write no note.
+
+===== meeting: the whole vault
+Turn the meeting "Standup" into tasks: its action items, the decisions that need a follow-up, and what the owner said they would do.
+1. Read spice/meetings/Standup.md. Skip a line that already ends with ✓ [[<task name>]], and anything that is already a task (the vault facts list the tasks made from this meeting).
+2. Reply with the tasks you would make, one line each: the title, a due date only if one was said (YYYY-MM-DD), whose it is, and the line of the meeting it comes from, quoted. Wait for the owner's yes or edits before you create anything.
+3. Make each one a task under spice/tasks/: a folder and a note of the same name, "<Title>", from the task skeleton below (its source and source_note are set already). Something another person owes the owner is titled "Hear back from <Name>: <thing>".
+4. Give each one notes/Context (<task name>).md (kind: context, title: "Context", from the note skeleton below) of three lines or fewer: what was said, who asked, and the due date, with a [[link]] to [[Standup]].
+5. Where an item came from a line starting with -> or →, end that line with " ✓ [[<task name>]]", so Make tasks does not offer it again. Change nothing else in the meeting note.
+6. Reply with the new tasks as [[links]].
+
+Skeleton for a new task (set title, due and created_at):
+---
+type: task
+title:
+status: open
+due:
+recurrence:
+priority:
+project:
+project_slug:
+trip:
+trip_slug:
+source: meeting
+source_note: "[[Standup]]"
+parent_task:
+links: []
+created_at: "2026-12-14T09:30:00-07:00"
+completed_at:
+---
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskChromeBar" });
+```
+
+```dataviewjs
+await dv.view("ranch/views/customjs-guard", { class: "TaskNoteView" });
+```
+
+<!-- TASK_NOTES -->
