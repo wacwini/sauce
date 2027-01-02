@@ -1283,7 +1283,7 @@ class ToDoDailyFilterView {
             task.due = due || null;
             task.rank = null;
         };
-        const applyDone = (task) => {
+        const applyDone = (task, res) => {
             if (!task) return;
             selected.delete(task.path);
             // A recurring completion rolls `due` forward in place and never
@@ -1292,6 +1292,9 @@ class ToDoDailyFilterView {
             if (task.recurrence) { task.status = 'rolled'; return; }
             task.status = 'done';
             task.completed_at = todayStr;
+            // markDone says where the note went (_done/YYYY/MM/<Name>/, or in
+            // place for a subtask); Reopen needs that exact path.
+            if (res && res.path) { task.path = res.path; return; }
             try { if (TD && typeof TD.donePath === 'function') task.path = TD.donePath(task.path) || task.path; }
             catch (_e) { /* keep the open path */ }
         };
@@ -1429,8 +1432,8 @@ class ToDoDailyFilterView {
                     applyMoved(taskByPath(moved.path) || moved, due);
                     paint();
                 },
-                onDone: (doneTask) => {
-                    applyDone(taskByPath(doneTask && doneTask.path) || doneTask);
+                onDone: (doneTask, res) => {
+                    applyDone(taskByPath(doneTask && doneTask.path) || doneTask, res);
                     paint();
                 },
             };
@@ -1903,7 +1906,7 @@ class ToDoDailyFilterView {
         };
         const bulkDone = () => {
             if (!TD || typeof TD.markDone !== 'function') return undefined;
-            return bulk('complete', (p) => TD.markDone(p), (p) => patchTask(p, applyDone), true);
+            return bulk('complete', (p) => TD.markDone(p), (p, res) => patchTask(p, (t) => applyDone(t, res)), true);
         };
         const openPicker = (anchor, entries) => {
             const MP = CJS.MenuPopover;

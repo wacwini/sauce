@@ -208,6 +208,18 @@ class TaskFolders {
                 return res;
             }
 
+            // 0. A copy of every file this run will move or whose links will
+            // change, before the first write. No copy, no run.
+            try {
+                const b = await TaskFolders._backup(app, p, moves, o.now);
+                res.backup = b.dir;
+                res.backedUp = b.count;
+            } catch (e) {
+                res.refused = 'backup';
+                res.failed.push({ from: '', why: 'Nothing was moved: the backup could not be made. ' + TaskFolders._msg(e) });
+                return res;
+            }
+
             // 1. Settled ambiguous links → full path, before anything moves.
             // renameFile rewrites backlinks from metadataCache, so the index
             // must hold the rewritten links before the first move: listen for
@@ -315,6 +327,16 @@ class TaskFolders {
                 if ((i + 1) % 25 === 0) await TaskFolders._yield();
             }
 
+            // A task's notes/ folder (TaskDocs) goes with it. A notes/ that is
+            // itself a task's folder (notes/notes.md) was moved by the plan.
+            for (const m of done) {
+                const from = TaskFolders._notesDirOf(m.from);
+                const f = from ? get(from) : null;
+                if (!TaskFolders._isFolder(f) || get(from + '/notes.md')) continue;
+                try { await app.fileManager.renameFile(f, TaskFolders._dirOf(m.to) + '/notes'); }
+                catch (e) { res.failed.push({ from, why: 'the task moved but its notes did not: ' + TaskFolders._msg(e) }); }
+            }
+
             // 4. parent_task follows the folder: "[[<parent folder note>]]".
             for (const m of done) {
                 const parentName = TaskFolders.parentNameOf(m.to);
@@ -346,6 +368,12 @@ class TaskFolders {
                 try { await vault.delete(f); res.foldersRemoved++; } catch (_e) { /* left in place */ }
             }
 
+            const holding = Array.from(new Set(done.filter((m) => TaskFolders._isFolderNote(m.from)).map((m) => TaskFolders._dirOf(m.from))))
+                .filter((d) => TaskFolders._isFolder(get(d)) && get(d).children.length && !TaskFolders._isFile(get(d + '/' + TaskFolders._baseOf(d) + '.md')));
+            if (holding.length) {
+                res.warnings.push(`${TaskFolders._plural(holding.length, 'old task folder still holds', 'old task folders still hold')} files that were not moved: ${holding.join(', ')}`);
+            }
+
             // 6. The result, appended to the report: the applied anchor only
             // when something moved.
             if (TaskFolders._isFile(report)) {
@@ -362,6 +390,64 @@ class TaskFolders {
             if (waiter) waiter.stop();
         }
         return res;
+    }
+
+    static _isFolderNote(p) {
+        const d = TaskFolders._dirOf(p);
+        return d.indexOf(TaskFolders._root() + '/') === 0 && TaskFolders._baseOf(p) === TaskFolders._baseOf(d) + '.md';
+    }
+
+    // The notes/ folder that belongs to a task's own folder; '' for a flat note.
+    static _notesDirOf(p) { return TaskFolders._isFolderNote(p) ? TaskFolders._dirOf(p) + '/notes' : ''; }
+
+    // Copies every file apply() may change into a new
+    // .sauce-backup/task-folders/<stamp>/, each under its vault path: the notes
+    // that move, their notes/ files, the notes whose ambiguous links it
+    // rewrites, and the notes Obsidian will rewrite because they link to a
+    // moved one. Throws if any copy fails. Resolves { dir, count }.
+    static async _backup(app, plan, moves, now) {
+        const vault = app.vault;
+        const get = (p) => { try { return vault.getAbstractFileByPath(p); } catch (_e) { return null; } };
+        const moving = new Set();
+        const addTree = (f) => {
+            if (TaskFolders._isFile(f)) moving.add(f.path);
+            else if (TaskFolders._isFolder(f)) for (const c of f.children) addTree(c);
+        };
+        for (const m of moves) {
+            if (!TaskFolders._isFile(get(m.from))) continue;
+            moving.add(m.from);
+            const notes = TaskFolders._notesDirOf(m.from);
+            if (notes) addTree(get(notes));
+        }
+        const want = new Set(moving);
+        for (const a of (Array.isArray(plan.ambiguousLinks) ? plan.ambiguousLinks : [])) {
+            if (TaskFolders._settled(a) && TaskFolders._isFile(get(a.in))) want.add(a.in);
+        }
+        const resolved = (app.metadataCache && app.metadataCache.resolvedLinks) || {};
+        for (const [src, targets] of Object.entries(resolved)) {
+            if (!want.has(src) && Object.keys(targets || {}).some((t) => moving.has(t)) && TaskFolders._isFile(get(src))) want.add(src);
+        }
+        if (!want.size) return { dir: '', count: 0 };
+        const adapter = vault.adapter;
+        const base = '.sauce-backup/task-folders/' + String(now || new Date().toISOString()).replace(/[:.]/g, '-');
+        let dir = base;
+        for (let n = 2; await adapter.exists(dir); n++) dir = base + '-' + n;
+        const made = new Set();
+        const mkdirs = async (d) => {
+            if (!d || made.has(d)) return;
+            await mkdirs(TaskFolders._dirOf(d));
+            if (!(await adapter.exists(d))) await adapter.mkdir(d);
+            made.add(d);
+        };
+        let count = 0;
+        for (const p of want) {
+            const to = dir + '/' + p;
+            await mkdirs(TaskFolders._dirOf(to));
+            await adapter.copy(p, to);
+            count++;
+            if (count % 25 === 0) await TaskFolders._yield();
+        }
+        return { dir, count };
     }
 
     // Collects metadataCache "changed" events from the moment it is made.
@@ -419,7 +505,9 @@ class TaskFolders {
             `| Failed | ${res.failed.length} |`,
             `| Links rewritten | ${res.linksRewritten} |`,
             `| Parent links set | ${res.parentsSet} |`,
-            `| Folders removed | ${res.foldersRemoved} |`, '']);
+            `| Folders removed | ${res.foldersRemoved} |`,
+            `| Backed up | ${res.backedUp || 0} |`, '']);
+        if (res.backup) out.push(`The files as they were before this run are in ${code(res.backup)} in the vault folder.`, '');
         if (res.skips.length) {
             out.push('### Skipped', '');
             for (const s of res.skips) out.push(`- ${code(s.from)}: ${s.why}`);
