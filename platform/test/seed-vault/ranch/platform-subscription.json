@@ -7,7 +7,7 @@
     },
     {
       "name": "validator",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "name": "delivery",
@@ -27,7 +27,7 @@
     },
     {
       "name": "audit",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "backlink-panel",
