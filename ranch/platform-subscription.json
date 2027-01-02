@@ -1,6 +1,6 @@
 {
   "_comment": "Workshop self-subscription. Pinned to the workshop's own manifest version.",
-  "workshop_version": "0.346.0",
+  "workshop_version": "0.346.2",
   "mechanisms": [
     {
       "name": "editor-width",
@@ -16,7 +16,7 @@
     },
     {
       "name": "validator",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "name": "delivery",
@@ -24,7 +24,7 @@
     },
     {
       "name": "audit",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "nav-buttons",

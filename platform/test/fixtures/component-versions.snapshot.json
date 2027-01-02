@@ -1,5 +1,5 @@
 {
-  "workshop_version": "0.346.0",
+  "workshop_version": "0.346.2",
   "components": {
     "boards": "0.3.0",
     "cowork": "0.42.0",
@@ -17,11 +17,11 @@
     "editor-width": "0.2.0",
     "agent-embed": "0.2.0",
     "customjs-guard": "1.0.3",
-    "validator": "0.3.0",
+    "validator": "0.3.1",
     "activity-feed": "0.11.0",
     "kanban-status-sync": "0.2.3",
     "code-fence-button": "0.4.0",
-    "audit": "0.4.0",
+    "audit": "0.4.1",
     "backlink-panel": "0.1.4",
     "breadcrumb": "0.4.0",
     "doc-search": "0.3.0",
