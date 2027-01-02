@@ -1,6 +1,6 @@
 {
   "_comment": "Workshop platform manifest. Each mechanism + blueprint has its own version.",
-  "workshop_version": "0.346.0",
+  "workshop_version": "0.346.3",
   "date": "2026-05-23",
   "foundational_plugins": [
     {
@@ -54,7 +54,7 @@
     },
     {
       "name": "validator",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "path": "mechanisms/validator"
     },
     {
@@ -74,7 +74,7 @@
     },
     {
       "name": "audit",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "path": "mechanisms/audit"
     },
     {
@@ -174,7 +174,7 @@
     },
     {
       "name": "task-entity",
-      "version": "0.49.0",
+      "version": "0.49.1",
       "path": "mechanisms/task-entity"
     },
     {
@@ -221,7 +221,7 @@
     },
     {
       "name": "daily",
-      "version": "0.36.0",
+      "version": "0.36.1",
       "path": "blueprints/daily"
     },
     {
@@ -241,7 +241,7 @@
     },
     {
       "name": "to-do",
-      "version": "0.45.1",
+      "version": "0.45.2",
       "path": "blueprints/to-do"
     },
     {

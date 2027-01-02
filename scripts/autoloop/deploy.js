@@ -99,7 +99,18 @@ function pollTap(o) {
   return moved + (updateError ? ` (brew update failed: ${updateError})` : '');
 }
 
-module.exports = { cmpVersion, deployPlan, verifyDeploy, pollTap, brewFailure, VAULTS };
+// The newest sauce release tag, or '' when `root` is not itself a clone. The
+// installed bottle lives inside Homebrew's repo, so without the prefix check git
+// walks up and answers with Homebrew's own tag.
+function latestTag(root) {
+  const git = (...args) => require('child_process').execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: 'pipe' }).trim();
+  try {
+    if (git('rev-parse', '--show-prefix') !== '') return '';
+    return git('tag', '--list', 'v[0-9]*', '--sort=-version:refname').split('\n')[0].replace(/^v/, '');
+  } catch (_) { return ''; }
+}
+
+module.exports = { cmpVersion, deployPlan, verifyDeploy, pollTap, brewFailure, latestTag, VAULTS };
 
 if (require.main === module) {
   const fs = require('fs');
@@ -116,11 +127,6 @@ if (require.main === module) {
   };
   const installedVersion = (vaultPath) => readVersion(path.join(vaultPath, 'ranch', 'platform-installed.json'));
   const bottleVersion = () => readVersion('/opt/homebrew/opt/sauce/libexec/platform/manifest.json');
-  const latestTag = () => {
-    try { return execFileSync('git', ['-C', ROOT, 'tag', '--sort=-creatordate'], { encoding: 'utf8', maxBuffer: MAXBUF }).split('\n')[0].trim().replace(/^v/, ''); }
-    catch (_) { return ''; }
-  };
-
   // "shipped" = what is actually INSTALLABLE (the brew bottle), NOT the git
   // tag. The release pipeline's brew-ship leg lags the tag, so targeting the
   // tag would try to install a version the tap hasn't published yet and fail
@@ -129,8 +135,9 @@ if (require.main === module) {
   // catches up. The poll MUST `brew update` first — without it the local tap
   // clone is stale and `brew upgrade` never sees newly-published versions
   // (so NO HOMEBREW_NO_AUTO_UPDATE here — that flag is exactly what would
-  // pin the deployer to whatever it last saw).
-  const tag = latestTag();
+  // pin the deployer to whatever it last saw). Run from the bottle there is no
+  // tag and so no poll: ~/bin/sauce-vault-deploy.sh has just upgraded it.
+  const tag = latestTag(ROOT);
   let brewOut = 'current';
   if (!dry && cmpVersion(bottleVersion(), tag) < 0) {
     brewOut = pollTap({

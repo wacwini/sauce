@@ -1792,13 +1792,15 @@ class SpaceDailyDashboard {
       };
       // A checkbox completion: the row leaves its section and, unless it is a
       // recurring task (which rolls its due date forward instead of reaching
-      // _done/), shows up at the top of Done today.
-      const onDone = (task) => {
+      // _done/), shows up at the top of Done today under the path markDone
+      // reported, which is the one Reopen needs.
+      const onDone = (task, res) => {
         if (!task || !task.path) return;
         dropFromModel(task.path);
         if (!task.recurrence) {
-          let donePath = task.path;
-          try { if (TD && typeof TD.donePath === "function") donePath = TD.donePath(task.path) || task.path; } catch (_e) {}
+          let donePath = (res && res.path) || "";
+          if (!donePath) try { if (TD && typeof TD.donePath === "function") donePath = TD.donePath(task.path); } catch (_e) {}
+          donePath = donePath || task.path;
           let stamp = todayStr;
           try {
             const M = (typeof window !== "undefined" && window.moment)

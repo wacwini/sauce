@@ -1643,7 +1643,8 @@ class TaskTodayList {
      * `window.customJS.TaskTodayList.renderTaskRow(container, task)` cross-class.
      * Draws:
      *   - a functional done-checkbox → TaskDialog.markDone(path) (revert on fail;
-     *     options.onDone(task) after a successful completion)
+     *     options.onDone(task, res) after a successful completion;
+     *     res.path is where markDone left the note)
      *   - a title (title click → opens the task NOTE via app.workspace.openLinkText(path))
      *   - metadata chips for project(name) / priority / due when present.
      * `TDref` is an OPTIONAL TaskDialog reference; when omitted the method reads
@@ -1770,7 +1771,7 @@ class TaskTodayList {
                 } else {
                     // On success the file moves to _done/; the row is already
                     // gone. options.onDone lets the host repaint its counts.
-                    try { if (typeof opts.onDone === 'function') opts.onDone(task); } catch (_e) {}
+                    try { if (typeof opts.onDone === 'function') opts.onDone(task, res); } catch (_e) {}
                 }
             } catch (e) {
                 revert();

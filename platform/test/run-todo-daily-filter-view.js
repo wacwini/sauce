@@ -1035,6 +1035,27 @@ process.exitCode = 1;
       'markDone has no Notice of its own, so its failures are summarised');
   });
 
+  await okAsync('RD-DV-DONE-PATH Undo after Mark done reopens the path markDone reported', async () => {
+    const filed = 'spice/tasks/_done/2026/07/Today high/Today high.md';
+    const env = makeRenderHarness({ markDone: () => ({ ok: true, path: filed }) });
+    const { root } = await mount(env);
+    await findButton(controlsOf(root), 'Select').fire('click');
+    select(env, 'Today high');
+    await bulkButton(root, 'Mark done').fire('click');
+    await byClass(root, 'sauce-today-undo').find((b) => b.attributes['aria-label'] === 'Undo: Today high').fire('click');
+    assert.deepStrictEqual(env.reopened, [filed]);
+  });
+
+  await okAsync('RD-DV-DONE-PATH Undo after a row checkbox reopens the path the row reported', async () => {
+    const filed = 'spice/tasks/_done/2026/07/Today high/Today high.md';
+    const env = makeRenderHarness();
+    const { root } = await mount(env);
+    const { task, options } = lastRow(env, 'Today high');
+    options.onDone(task, { ok: true, path: filed });
+    await byClass(root, 'sauce-today-undo').find((b) => b.attributes['aria-label'] === 'Undo: Today high').fire('click');
+    assert.deepStrictEqual(env.reopened, [filed]);
+  });
+
   await okAsync('RD-DV-MOVE manual order: onMove(task, -1) on the second Today row renumbers', async () => {
     const env = makeRenderHarness();
     const { root } = await mount(env);

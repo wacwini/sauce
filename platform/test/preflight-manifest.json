@@ -1235,6 +1235,54 @@
       "lane": "parallel"
     },
     {
+      "id": "project-dashboard",
+      "cmd": [
+        "node",
+        "platform/test/run-project-dashboard.js"
+      ],
+      "lane": "parallel"
+    },
+    {
+      "id": "project-dashboard-heal",
+      "cmd": [
+        "node",
+        "platform/test/run-project-dashboard-heal.js"
+      ],
+      "lane": "parallel"
+    },
+    {
+      "id": "task-trip-list",
+      "cmd": [
+        "node",
+        "platform/test/run-task-trip-list.js"
+      ],
+      "lane": "parallel"
+    },
+    {
+      "id": "trip-dashboard",
+      "cmd": [
+        "node",
+        "platform/test/run-trip-dashboard.js"
+      ],
+      "lane": "parallel"
+    },
+    {
+      "id": "trip-entry-list",
+      "cmd": [
+        "node",
+        "platform/test/run-trip-entry-list.js"
+      ],
+      "lane": "parallel"
+    },
+    {
+      "id": "trip-links",
+      "cmd": [
+        "node",
+        "platform/test/run-trip-links.js"
+      ],
+      "lane": "parallel"
+    },
+    {
       "id": "reader-chrome-bar",
       "cmd": [
         "node",

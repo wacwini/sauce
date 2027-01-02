@@ -7,8 +7,9 @@
  * renderTaskFoldersReport. A fake app records every renameFile, vault.process,
  * createFolder, delete and processFrontMatter call and actually moves paths: it
  * refuses a rename into a missing folder or onto an existing file, a folder
- * whose parent is missing, and the deletion of a folder that is not empty. Any
- * adapter call throws, so a move that bypasses fileManager.renameFile fails.
+ * whose parent is missing, and the deletion of a folder that is not empty. The
+ * adapter may only make folders, test for and copy into .sauce-backup/; any
+ * other call throws, so a move that bypasses fileManager.renameFile fails.
  * Zero-dep; exit 0 iff all pass.
  */
 'use strict';
@@ -67,6 +68,8 @@ function fixture() {
     [`${T}/Old Folder/Old Folder.md`]: task({ title: 'Old Folder', status: 'done', created_at: '2026-04-01T09:00:00-07:00', completed_at: '2026-04-20' }),
     [`${T}/Keep/Keep.md`]: task({ title: 'Keep', status: 'done', created_at: '2026-04-02T09:00:00-07:00', completed_at: '2026-04-21' }),
     [`${T}/Keep/sketch.png`]: 'PNG',
+    [`${T}/Keep/notes/Keep plan.md`]: '---\ntype: task-doc\nkind: plan\ntask: "[[Keep]]"\n---\nThe plan.\n',
+    'spice/daily/2026-11-09.md': '---\ntype: daily\n---\nAsk about [[Help Henry]].\n',
   };
 }
 
@@ -150,9 +153,31 @@ function makeApp(files, opt) {
     }
     return { fm, rest: m ? text.slice(m[0].length) : text };
   };
+  const backups = new Map();
+  const backupDirs = new Set();
+  const inBackup = (p) => p === '.sauce-backup' || String(p).startsWith('.sauce-backup/');
+  const backupOps = {
+    async exists(p) { return backupDirs.has(p) || backups.has(p); },
+    async mkdir(p) {
+      if (dirOf(p) && !backupDirs.has(dirOf(p))) throw new Error('parent folder missing for ' + p);
+      backupDirs.add(p);
+    },
+    async copy(from, to) {
+      calls.push(['backup', from, to]);
+      if (o.failBackup && o.failBackup === from) throw new Error('simulated full disk');
+      if (!content.has(from)) throw new Error('no such file ' + from);
+      if (!backupDirs.has(dirOf(to))) throw new Error('parent folder missing for ' + to);
+      if (backups.has(to)) throw new Error('Destination file already exists: ' + to);
+      backups.set(to, content.get(from));
+    },
+  };
   const adapter = new Proxy({}, {
     get(_t, prop) {
       if (typeof prop === 'symbol' || prop === 'then') return undefined;
+      if (backupOps[prop]) return async (...a) => {
+        if (!inBackup(a[a.length - 1])) { calls.push(['adapter', String(prop)]); throw new Error('adapter.' + String(prop) + ' outside .sauce-backup'); }
+        return backupOps[prop](...a);
+      };
       return () => { calls.push(['adapter', String(prop)]); throw new Error('adapter.' + String(prop) + ' must not be used'); };
     },
   });
@@ -195,6 +220,17 @@ function makeApp(files, opt) {
     },
     fileManager: {
       async renameFile(file, to) {
+        if (file && folders.has(file.path) && !content.has(file.path)) {
+          const dir = file.path;
+          calls.push(['renameFolder', dir, to]);
+          if (o.failRename && o.failRename.has(dir)) throw new Error('simulated rename failure');
+          if (content.has(to) || folders.has(to)) throw new Error('Destination file already exists: ' + to);
+          if (!folders.has(dirOf(to))) throw new Error('parent folder missing for ' + to);
+          const rebase = (p) => to + p.slice(dir.length);
+          for (const p of Array.from(content.keys())) if (p.startsWith(dir + '/')) { content.set(rebase(p), content.get(p)); content.delete(p); fileObjs.delete(p); }
+          for (const d of Array.from(folders)) if (d === dir || d.startsWith(dir + '/')) { folders.delete(d); folders.add(rebase(d)); }
+          return;
+        }
         const from = need(file);
         calls.push(['rename', from, to]);
         stats.inFlight++;
@@ -220,6 +256,7 @@ function makeApp(files, opt) {
     },
     _alwaysUpdateLinks: true,
   };
+  if (o.links) app.metadataCache = { resolvedLinks: o.links };
   if (o.cache) {
     app.metadataCache = {
       on(name, cb) { const ref = { id: ++nextRef, name }; if (name === 'changed') listeners.set(ref.id, cb); return ref; },
@@ -227,7 +264,7 @@ function makeApp(files, opt) {
       get listenerCount() { return listeners.size; },
     };
   }
-  return { app, calls, content, folders, stats };
+  return { app, calls, content, folders, stats, backups };
 }
 
 // A tolerant element tree with enough of Obsidian's createEl API for render().
@@ -526,7 +563,7 @@ const orderOf = (calls, pred) => calls.findIndex(pred);
       JSON.stringify(calls.slice(0, 20)));
     ok('TF-APPLY-CACHE renames are strictly sequential and the listener is removed',
       stats.maxInFlight === 1 && app.metadataCache.listenerCount === 0 && res.moved === plan.moves.length &&
-      !(res.warnings || []).length, JSON.stringify({ stats, warnings: res.warnings }));
+      !(res.warnings || []).some((w) => /index/i.test(w)), JSON.stringify({ stats, warnings: res.warnings }));
   }
   {
     const { app, content } = makeApp(Object.assign({}, files, { [REPORT]: report }), { cache: 'never' });
@@ -551,6 +588,50 @@ const orderOf = (calls, pred) => calls.findIndex(pred);
     await inst.render(dv);
     ok('TF-APPLY-MOBILE on a phone the report says "Run this on your desktop" and draws no Apply button',
       /Run this on your desktop/.test(dv.container.textContent) && !buttonOf(dv.container), dv.container.textContent);
+  }
+
+  {
+    const KEEP_DOC = `${T}/Keep/notes/Keep plan.md`;
+    const links = { 'spice/daily/2026-11-09.md': { [`${T}/Help Henry.md`]: 1 }, 'spice/wiki/ems/other-stuff/Yup.md': { 'spice/other.md': 1 } };
+    const env = makeApp(Object.assign({}, files, { [REPORT]: report }), { links });
+    const res = await inst.apply(env.app, plan, { reportPath: REPORT, now: '2026-11-11T12:00:00.000Z' });
+    const dir = '.sauce-backup/task-folders/2026-11-11T12-00-00-000Z';
+    const saved = (p) => env.backups.get(`${dir}/${p}`) === files[p];
+    ok('TF-APPLY-BACKUP every note that moves is copied unchanged to .sauce-backup/task-folders/<stamp>/<its path>',
+      plan.moves.every((m) => saved(m.from)) && res.backup === dir, JSON.stringify(Array.from(env.backups.keys())));
+    ok('TF-APPLY-BACKUP notes whose links are rewritten are copied too: settled links, and notes linking to a moved task',
+      settled.every((a) => saved(a.in)) && saved('spice/daily/2026-11-09.md'));
+    ok('TF-APPLY-BACKUP a task\'s notes/ files are copied, and a note Apply does not touch is not',
+      saved(KEEP_DOC) && !env.backups.has(`${dir}/spice/wiki/ems/other-stuff/Yup.md`));
+    const firstWrite = orderOf(env.calls, (c) => c[0] !== 'backup');
+    ok('TF-APPLY-BACKUP every copy is made before the first write, folder or move',
+      firstWrite === env.backups.size && !env.calls.slice(firstWrite).some((c) => c[0] === 'backup'), JSON.stringify(env.calls.slice(0, firstWrite + 2)));
+    ok('TF-APPLY-BACKUP the report names the backup folder and how many files it holds',
+      env.content.get(REPORT).includes(`\`${dir}\``) && env.content.get(REPORT).includes(`| Backed up | ${env.backups.size} |`), env.content.get(REPORT).slice(report.length));
+
+    const full = makeApp(Object.assign({}, files, { [REPORT]: report }), { failBackup: plan.moves[plan.moves.length - 1].from });
+    const stopped = await inst.apply(full.app, plan, { reportPath: REPORT, now: '2026-11-11T12:00:00.000Z' });
+    ok('TF-APPLY-BACKUP when a copy fails nothing is written or moved, and the reason is given',
+      stopped.refused === 'backup' && stopped.moved === 0 && /simulated full disk/.test(JSON.stringify(stopped.failed)) &&
+      full.calls.every((c) => c[0] === 'backup') && full.content.get(REPORT) === report, JSON.stringify(stopped));
+    const retry = makeApp(Object.assign({}, files, { [REPORT]: report }));
+    await retry.app.vault.adapter.mkdir('.sauce-backup');
+    await retry.app.vault.adapter.mkdir('.sauce-backup/task-folders');
+    await retry.app.vault.adapter.mkdir(dir);
+    const second = await inst.apply(retry.app, plan, { now: '2026-11-11T12:00:00.000Z' });
+    ok('TF-APPLY-BACKUP an earlier backup with the same stamp is never written into', second.backup === dir + '-2', String(second.backup));
+
+    const keepTo = dirOf(plan.moves.find((m) => m.from === `${T}/Keep/Keep.md`).to);
+    ok('TF-APPLY-NOTES a task\'s notes/ folder moves with it, through renameFile',
+      env.content.get(`${keepTo}/notes/Keep plan.md`) === files[KEEP_DOC] && !env.content.has(KEEP_DOC) &&
+      env.calls.some((c) => c[0] === 'renameFolder' && c[1] === `${T}/Keep/notes`), JSON.stringify(env.calls.filter((c) => c[0] === 'renameFolder')));
+    ok('TF-APPLY-NOTES other files left in an old task folder are named in the result',
+      res.warnings.some((w) => w.includes(`${T}/Keep`) && /still holds? files/.test(w)) && /### Notes[\s\S]*still holds files/.test(env.content.get(REPORT)), JSON.stringify(res.warnings));
+
+    const bad = makeApp(files, { failRename: new Set([`${T}/Keep/notes`]) });
+    const kept = await inst.apply(bad.app, plan, {});
+    ok('TF-APPLY-NOTES a notes/ folder that cannot move stays put and is reported as failed',
+      bad.content.has(KEEP_DOC) && kept.failed.some((f) => f.from === `${T}/Keep/notes`) && kept.moved === plan.moves.length, JSON.stringify(kept.failed));
   }
 
   {
