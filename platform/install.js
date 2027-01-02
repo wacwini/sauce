@@ -13208,7 +13208,7 @@ function renderTaskFoldersReport(plan, dateStr) {
   out.push(`| Query refs | ${list("queryRefs").length} |`);
   out.push(`| Unresolved | ${list("unresolved").length} |`, "");
   out.push("## Apply", "",
-    "There is no undo button. Obsidian Sync's version history is the undo for a move.", "",
+    "There is no undo button. Apply first copies every file it will change to `.sauce-backup/task-folders/` in the vault folder; Obsidian Sync's version history is the other undo for a move.", "",
     "```dataviewjs", 'await dv.view("ranch/views/customjs-guard", { class: "TaskFolders" });', "```", "");
   const section = (title, intro, rows) => {
     out.push(`## ${title}`, "");

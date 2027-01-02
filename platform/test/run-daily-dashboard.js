@@ -1142,7 +1142,7 @@ process.exitCode = 1;
       },
       markDone: async (p) => {
         (calls.markDone || (calls.markDone = [])).push(p);
-        return { ok: true };
+        return o.markDoneResult ? o.markDoneResult(p) : { ok: true };
       },
       donePath: (p) => String(p).replace('spice/tasks/', 'spice/tasks/_done/'),
     };
@@ -1939,6 +1939,22 @@ process.exitCode = 1;
       assert(!r.rowPaths('upnext').includes('spice/tasks/water.md'), 'recurring row leaves Up next');
       assert(!r.section('done'), 'a recurring completion never reaches Done today');
     } finally { r.cleanup(); }
+  });
+
+  await ok('RD-P-DONE-PATH Undo on a just-finished row reopens the path markDone reported', async () => {
+    const filed = 'spice/tasks/_done/2026/07/today-a/today-a.md';
+    const f = await renderLivePanel({ taskPages: sectionPages, donePages: sectionDone, markDoneResult: () => ({ ok: true, path: filed }) });
+    try {
+      const cb = findInput(f.rowFor('upnext', 'spice/tasks/today-a.md'), 'checkbox');
+      cb.checked = true;
+      await cb._fire('change');
+      await new Promise((r) => setTimeout(r, 2));
+      const row = f.section('done').querySelectorAll('.sauce-today-done-row')[0];
+      assert(row.dataset.sauceTaskPath === filed, 'done row path: ' + row.dataset.sauceTaskPath);
+      await row.querySelector('.sauce-today-undo')._fire('click');
+      await new Promise((r) => setTimeout(r, 2));
+      assert(JSON.stringify(f.calls.reopen) === JSON.stringify([filed]), 'reopen path: ' + JSON.stringify(f.calls.reopen));
+    } finally { f.cleanup(); }
   });
 
   await ok('RD-P-LABELS Sort / Group use the To-Do view wording; any grouping (incl. Due day) turns reorder off', async () => {

@@ -84,8 +84,12 @@ spice/tasks/
   an `## Applied <ISO>` section; a run that moved nothing appends an
   `## Apply attempt <ISO>` section without the anchor, so Apply stays
   available. Re-running the installer never overwrites an applied report.
-- **Undo.** There is no undo button: Obsidian Sync's version history is the
-  undo for a move.
+- **Task notes move too.** A task's `notes/` folder goes with it. Any other
+  file left in an old task folder stays there, and the result names the folder.
+- **Backup and undo.** Before its first write, Apply copies every file it will
+  move or whose links will change to `.sauce-backup/task-folders/<stamp>/`,
+  each under its vault path. If a copy fails, nothing moves. There is no undo
+  button: that folder and Obsidian Sync's version history are the undo.
 
 ## Task notes
 

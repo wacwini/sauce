@@ -3079,6 +3079,17 @@ async function runOptimisticRemovalTests() {
     assert(notices.some((m) => /complete/i.test(m)), 'Notice shown: ' + JSON.stringify(notices));
   });
 
+  await okAsync('RTR-5b complete hands onDone the task and markDone\'s own result', async () => {
+    const res = { ok: true, path: 'spice/tasks/_done/2026/07/A/A.md' };
+    const got = [];
+    const container = makeTreeNode('div');
+    const task = { path: 'spice/tasks/A/A.md', title: 'A' };
+    const row = TaskTodayList.renderTaskRow(container, task, { markDone: async () => res }, { onDone: (...a) => got.push(a) });
+    const cb = findInput(row); cb.checked = true;
+    await fireChange(cb);
+    assert(got.length === 1 && got[0][0] === task && got[0][1] === res, JSON.stringify(got));
+  });
+
   await okAsync('RTR-6 markDone throwing re-inserts + unchecks (no unhandled rejection)', async () => {
     global.window = { customJS: { RenderSafe: { captureScroll: () => {} } } };
     global.Notice = function () {};
