@@ -1,6 +1,6 @@
 {
   "_comment": "Workshop platform manifest. Each mechanism + blueprint has its own version.",
-  "workshop_version": "0.346.0",
+  "workshop_version": "0.346.1",
   "date": "2026-05-23",
   "foundational_plugins": [
     {
@@ -54,7 +54,7 @@
     },
     {
       "name": "validator",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "path": "mechanisms/validator"
     },
     {
@@ -74,7 +74,7 @@
     },
     {
       "name": "audit",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "path": "mechanisms/audit"
     },
     {
